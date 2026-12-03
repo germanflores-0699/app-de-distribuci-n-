@@ -1,0 +1,127 @@
+// Esquema de la plataforma de mini mercado.
+// Multi-empresa: cada marca o comercio es una Organization y sus datos cuelgan de ella.
+// En desarrollo se usa SQLite; en producción se cambia el provider a "postgresql" (Supabase).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id          String   @id @default(cuid())
+  kind        String   // "BRAND" (marca que vende) | "SHOP" (comercio / punto de venta)
+  name        String
+  slug        String   @unique
+  description String?
+  city        String?
+  state       String?
+  country     String   @default("MX")
+  lat         Float?
+  lng         Float?
+  phone       String?
+  website     String?
+  instagram   String?
+  // Arquitectura lista para cobros (etapa 2): estado de suscripción de la marca
+  subscriptionStatus String @default("TRIAL") // TRIAL | ACTIVE | PAST_DUE | CANCELED
+  createdAt   DateTime @default(now())
+
+  users       User[]
+  products    Product[]
+  inviteLinks InviteLink[]
+  usage       UsageEvent[]
+  place       Place?   @relation(fields: [placeId], references: [id])
+  placeId     String?  @unique // un comercio registrado puede reclamar su ficha del directorio
+  invitedBy   Organization?  @relation("Invites", fields: [invitedById], references: [id])
+  invitedById String?  // marca cuyo link usó el comercio para registrarse
+  invited     Organization[] @relation("Invites")
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  name           String
+  passwordHash   String
+  role           String   @default("OWNER") // OWNER | SELLER | PR
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  createdAt      DateTime @default(now())
+  sessions       Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  expiresAt DateTime
+}
+
+// Link de registro. Una marca comparte su link y los comercios se registran con él.
+model InviteLink {
+  id             String   @id @default(cuid())
+  token          String   @unique
+  kind           String   // tipo de cuenta que crea: "BRAND" | "SHOP"
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  organizationId String?  // marca que invitó (null = link general de la plataforma)
+  uses           Int      @default(0)
+  createdAt      DateTime @default(now())
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  keywords  String   // palabras clave separadas por coma, para categorizar productos
+  shopTypes String   // tipos de comercio donde encaja, separados por coma (coinciden con Place.types)
+  products  Product[]
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  name           String
+  description    String
+  priceMxn       Float?
+  tags           String   @default("") // separadas por coma
+  category       Category? @relation(fields: [categoryId], references: [id])
+  categoryId     String?
+  categorySource String   @default("rules") // rules | claude | manual
+  categoryReason String?
+  published      Boolean  @default(true)
+  createdAt      DateTime @default(now())
+}
+
+// Directorio de comercios (puntos de venta), llenado por un proveedor (Google Places, CSV, semilla).
+model Place {
+  id         String   @id @default(cuid())
+  source     String   // google | seed | csv
+  externalId String?  @unique // place_id de Google para no duplicar
+  name       String
+  address    String?
+  city       String
+  state      String?
+  lat        Float
+  lng        Float
+  types      String   // tipos de comercio separados por coma (cafe, gym, healthy_market...)
+  rating     Float?
+  reviews    Int?
+  phone      String?
+  website    String?
+  createdAt  DateTime @default(now())
+  claimedBy  Organization?
+}
+
+// Uso medido por empresa, para cobrar después por plan.
+model UsageEvent {
+  id             String   @id @default(cuid())
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  kind           String   // places_search | claude_call | message_sent | order
+  quantity       Int      @default(1)
+  createdAt      DateTime @default(now())
+}

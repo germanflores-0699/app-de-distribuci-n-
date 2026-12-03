@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mini Mercado
 
-## Getting Started
+Plataforma donde las marcas nuevas suben su producto, la app lo categoriza y les muestra los
+comercios cercanos donde encaja. Los comercios se registran con el link de cada marca.
 
-First, run the development server:
+**Etapa 1** (esta versión): registro por link, categorización, directorio de comercios con mapa,
+puntos de venta por afinidad y productos similares. Los cobros (suscripción mensual y comisión
+por pedido) llegan en la etapa 2; el esquema ya trae `subscriptionStatus` y `UsageEvent` para medir uso por empresa.
+
+## Cómo correrla
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env
+npm run db:setup     # crea la base local (SQLite) y carga categorías y comercios de ejemplo
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Registro de marcas: `http://localhost:3000/registro/marcas`
+- Cada marca recibe en su panel su propio link para registrar comercios.
+- `npm test` corre las pruebas (categorización, distancias y afinidad).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Llaves (todas opcionales en esta etapa)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Para qué | Sin ella |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | Categorizar productos con Claude | Se categoriza por palabras clave |
+| `GOOGLE_PLACES_API_KEY` | Llenar el directorio con comercios reales (Panel → Directorio) | Se usan 22 comercios de ejemplo en CDMX y Torreón |
 
-## Learn More
+Las llaves van en `.env`, que nunca se sube al repositorio.
 
-To learn more about Next.js, take a look at the following resources:
+## Estructura
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `prisma/schema.prisma`: modelo de datos multi-empresa (marcas y comercios son `Organization`).
+- `prisma/seed-data.ts`: categorías, tipos de comercio que encajan con cada una y comercios de ejemplo.
+- `src/lib/categorize*.ts`: categorización por reglas y con Claude.
+- `src/lib/match.ts`: score de afinidad 0 a 100 (tipo de comercio 50, cercanía 30, reputación 20).
+- `src/lib/places.ts`: proveedor de Google Places (patrón intercambiable).
+- `src/app/`: páginas (registro, panel, producto con mapa, directorio, mercado).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Producción
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Cambiar el `provider` de `prisma/schema.prisma` a `postgresql` y apuntar `DATABASE_URL` a Supabase.
