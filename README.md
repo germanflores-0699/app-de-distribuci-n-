@@ -4,7 +4,10 @@ Plataforma donde las marcas nuevas suben su producto, la app lo categoriza y les
 comercios cercanos donde encaja. Los comercios se registran con el link de cada marca.
 
 **Etapa 1** (esta versión): registro por link, categorización, directorio de comercios con mapa,
-puntos de venta por afinidad y productos similares. Los cobros (suscripción mensual y comisión
+puntos de venta por afinidad en toda la República (o por estado, o cerca), productos similares
+y **oferta de prueba por link**: cada marca define su prueba (ej. 12 piezas de regalo y 12 a
+consignación) y a qué estados envía; los negocios se registran con su link, dejan su dirección y
+piden la prueba; la marca las aprueba, marca enviadas y recibidas, y las descarga en CSV. Los cobros (suscripción mensual y comisión
 por pedido) llegan en la etapa 2; el esquema ya trae `subscriptionStatus` y `UsageEvent` para medir uso por empresa.
 
 ## Cómo correrla
@@ -17,7 +20,9 @@ npm run dev          # http://localhost:3000
 ```
 
 - Registro de marcas: `http://localhost:3000/registro/marcas`
-- Cada marca recibe en su panel su propio link para registrar comercios.
+- Cada marca recibe en su panel su propio link para que los negocios le pidan prueba.
+- Panel → Oferta de prueba: qué incluye la prueba y a qué estados envías.
+- Panel → Solicitudes de prueba: aprobar, marcar enviada o recibida, nota de guía y CSV.
 - `npm test` corre las pruebas (categorización, distancias y afinidad).
 
 ## Llaves (todas opcionales en esta etapa)
@@ -25,7 +30,7 @@ npm run dev          # http://localhost:3000
 | Variable | Para qué | Sin ella |
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | Categorizar productos con Claude | Se categoriza por palabras clave |
-| `GOOGLE_PLACES_API_KEY` | Llenar el directorio con comercios reales (Panel → Directorio) | Se usan 22 comercios de ejemplo en CDMX y Torreón |
+| `GOOGLE_PLACES_API_KEY` | Llenar el directorio con comercios reales (Panel → Directorio) | Se usan 34 comercios de ejemplo en CDMX, Torreón, Guadalajara, Monterrey, Puebla, Querétaro y Mérida |
 
 Las llaves van en `.env`, que nunca se sube al repositorio.
 
@@ -34,7 +39,9 @@ Las llaves van en `.env`, que nunca se sube al repositorio.
 - `prisma/schema.prisma`: modelo de datos multi-empresa (marcas y comercios son `Organization`).
 - `prisma/seed-data.ts`: categorías, tipos de comercio que encajan con cada una y comercios de ejemplo.
 - `src/lib/categorize*.ts`: categorización por reglas y con Claude.
-- `src/lib/match.ts`: score de afinidad 0 a 100 (tipo de comercio 50, cercanía 30, reputación 20).
+- `src/lib/match.ts`: score de afinidad 0 a 100. Cerca de ti: tipo de comercio 50, cercanía 30, reputación 20. Por estado o en toda la República la distancia no cuenta.
+- `src/lib/geo.ts`: los 32 estados y ciudades principales, para ubicar marcas y negocios.
+- `src/lib/trials.ts`: estados de una solicitud de prueba, cobertura de envío y CSV.
 - `src/lib/places.ts`: proveedor de Google Places (patrón intercambiable).
 - `src/app/`: páginas (registro, panel, producto con mapa, directorio, mercado).
 

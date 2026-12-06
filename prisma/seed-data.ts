@@ -1,3 +1,5 @@
+import { CITIES } from "../src/lib/geo";
+
 // Datos iniciales: categorías y un directorio de comercios de EJEMPLO (nombres ficticios)
 // para probar sin llave de Google Places. Con llave, el directorio real se llena desde el panel.
 
@@ -89,10 +91,37 @@ const TORREON: Row[] = [
   ["Cervecería Lagunera (ejemplo)", "bar,restaurant", 0.005, -0.015, 4.5, 520],
 ];
 
-function expand(rows: Row[], city: string, state: string, center: { lat: number; lng: number }) {
+const GUADALAJARA: Row[] = [
+  ["Mercado Orgánico Chapultepec (ejemplo)", "healthy_market", 0.01, -0.02, 4.6, 410],
+  ["Café Providencia (ejemplo)", "cafe", 0.03, -0.04, 4.7, 620],
+  ["CrossFit Andares (ejemplo)", "gym", 0.05, -0.07, 4.5, 160],
+];
+
+const MONTERREY: Row[] = [
+  ["Healthy Store San Pedro (ejemplo)", "healthy_market,supermarket", -0.03, -0.08, 4.6, 520],
+  ["Club de Pádel Valle (ejemplo)", "sports_club", -0.04, -0.06, 4.7, 240],
+  ["Juice Bar Barrio Antiguo (ejemplo)", "juice_bar,cafe", 0.0, 0.01, 4.4, 130],
+];
+
+const PUEBLA: Row[] = [
+  ["Café Angelópolis (ejemplo)", "cafe", -0.04, -0.06, 4.6, 380],
+  ["Gimnasio Hyrox Puebla (ejemplo)", "gym", -0.02, -0.03, 4.5, 110],
+];
+
+const QUERETARO: Row[] = [
+  ["Tienda Natural Juriquilla (ejemplo)", "healthy_market", 0.1, -0.04, 4.6, 200],
+  ["Café Centro Histórico Qro (ejemplo)", "cafe,bakery", 0.0, 0.0, 4.8, 700],
+];
+
+const MERIDA: Row[] = [
+  ["Súper Saludable Montejo (ejemplo)", "supermarket,healthy_market", 0.02, -0.01, 4.5, 450],
+  ["Box Funcional Mérida Norte (ejemplo)", "gym", 0.06, -0.02, 4.6, 150],
+];
+
+function expand(rows: Row[], code: string, city: string, state: string, center: { lat: number; lng: number }) {
   return rows.map(([name, types, dLat, dLng, rating, reviews], i) => ({
     source: "seed",
-    externalId: `seed-${state}-${i}`,
+    externalId: `seed-${code}-${i}`,
     name,
     city,
     state,
@@ -106,6 +135,11 @@ function expand(rows: Row[], city: string, state: string, center: { lat: number;
 }
 
 export const PLACES = [
-  ...expand(CDMX, "Ciudad de México", "CDMX", { lat: 19.4326, lng: -99.1332 }),
-  ...expand(TORREON, "Torreón", "Coahuila", { lat: 25.5428, lng: -103.4068 }),
+  ...expand(CDMX, "CDMX", "Ciudad de México", "Ciudad de México", CITIES["Ciudad de México"]),
+  ...expand(TORREON, "Coahuila", "Torreón", "Coahuila", CITIES["Torreón"]),
+  ...expand(GUADALAJARA, "GDL", "Guadalajara", "Jalisco", CITIES.Guadalajara),
+  ...expand(MONTERREY, "MTY", "Monterrey", "Nuevo León", CITIES.Monterrey),
+  ...expand(PUEBLA, "PUE", "Puebla", "Puebla", CITIES.Puebla),
+  ...expand(QUERETARO, "QRO", "Querétaro", "Querétaro", CITIES.Querétaro),
+  ...expand(MERIDA, "MID", "Mérida", "Yucatán", CITIES.Mérida),
 ];

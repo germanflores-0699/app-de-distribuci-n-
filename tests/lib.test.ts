@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { categorizeByRules } from "../src/lib/categorize";
-import { distanceKm } from "../src/lib/geo";
+import { MX_STATES, STATE_NAMES, distanceKm, locate } from "../src/lib/geo";
+import { canMove, offerSummary, shipsTo, toCsv, whatsappLink } from "../src/lib/trials";
 import { matchPlaces } from "../src/lib/match";
 import { normalize, slugify } from "../src/lib/text";
 import { CATEGORIES } from "../prisma/seed-data";
@@ -65,5 +66,71 @@ describe("matchPlaces", () => {
     expect(m.find((p) => p.id === "c")).toBeUndefined();
     expect(m.every((p) => p.score >= 0 && p.score <= 100)).toBe(true);
     expect(m[0].score).toBeGreaterThanOrEqual(m[m.length - 1].score);
+  });
+});
+
+describe("matchPlaces sin radio (toda la República)", () => {
+  const origin = { lat: 25.54, lng: -103.41 }; // Torreón
+  const places = [
+    { id: "cdmx", name: "Market CDMX", lat: 19.43, lng: -99.13, types: "healthy_market,cafe", rating: 4.8, reviews: 600 },
+    { id: "trc", name: "Café Torreón", lat: 25.55, lng: -103.4, types: "cafe", rating: 4.0, reviews: 50 },
+    { id: "bar", name: "Bar", lat: 25.55, lng: -103.4, types: "bar", rating: 5, reviews: 900 },
+  ];
+
+  it("incluye negocios lejanos y la distancia no pesa", () => {
+    const m = matchPlaces(origin, ["cafe", "healthy_market"], places, null);
+    expect(m.map((p) => p.id)).toEqual(["cdmx", "trc"]);
+    expect(m[0].distanceKm).toBeGreaterThan(700);
+    expect(m.every((p) => p.score >= 0 && p.score <= 100)).toBe(true);
+  });
+
+  it("un negocio ideal llega a 100", () => {
+    const ideal = [{ id: "x", name: "X", lat: 0, lng: 0, types: "cafe,healthy_market", rating: 5, reviews: 1000 }];
+    expect(matchPlaces(origin, ["cafe", "healthy_market"], ideal, null)[0].score).toBe(100);
+  });
+});
+
+describe("locate", () => {
+  it("usa la ciudad si la conoce y si no la capital del estado", () => {
+    expect(locate("torreon", "Coahuila")).toEqual({ lat: 25.5428, lng: -103.4068 });
+    expect(locate("Monclova", "Coahuila")).toEqual({ lat: MX_STATES.Coahuila.lat, lng: MX_STATES.Coahuila.lng });
+    expect(STATE_NAMES).toHaveLength(32);
+  });
+});
+
+describe("pruebas", () => {
+  it("avanza en orden y no se salta pasos", () => {
+    expect(canMove("REQUESTED", "APPROVED")).toBe(true);
+    expect(canMove("REQUESTED", "SHIPPED")).toBe(false);
+    expect(canMove("APPROVED", "SHIPPED")).toBe(true);
+    expect(canMove("SHIPPED", "RECEIVED")).toBe(true);
+    expect(canMove("RECEIVED", "REJECTED")).toBe(false);
+  });
+
+  it("respeta la cobertura de la marca", () => {
+    expect(shipsTo({ shipsNationwide: true, shipStates: "" }, "Yucatán")).toBe(true);
+    expect(shipsTo({ shipsNationwide: false, shipStates: "Coahuila,Durango" }, "Durango")).toBe(true);
+    expect(shipsTo({ shipsNationwide: false, shipStates: "Coahuila,Durango" }, "Jalisco")).toBe(false);
+    expect(shipsTo({ shipsNationwide: false, shipStates: "Coahuila" }, null)).toBe(false);
+  });
+
+  it("resume la oferta", () => {
+    expect(offerSummary({ freeUnits: 12, consignmentUnits: 12 })).toBe("12 piezas de regalo + 12 piezas a consignación");
+    expect(offerSummary({ unit: "PACK", packSize: 6, freeUnits: 1, consignmentUnits: 2 })).toBe(
+      "1 paquete de 6 piezas de regalo + 2 paquetes de 6 piezas a consignación",
+    );
+    expect(offerSummary({ unit: "PACK", freeUnits: 0, consignmentUnits: 1 })).toBe("1 paquete a consignación");
+  });
+
+  it("arma CSV con comas, comillas y sin fórmulas", () => {
+    const csv = toCsv([{ a: 'Café "La 1", Centro', b: "=HYPERLINK()" }], { a: "Negocio", b: "Nota" });
+    expect(csv).toBe('Negocio,Nota\n"Café ""La 1"", Centro",\'=HYPERLINK()');
+  });
+
+  it("arma el link de WhatsApp solo con números válidos", () => {
+    expect(whatsappLink("871 212 2465", "Hola")).toBe("https://wa.me/528712122465?text=Hola");
+    expect(whatsappLink("+52 1 871 212 2465", "x")).toBe("https://wa.me/528712122465?text=x");
+    expect(whatsappLink("123", "x")).toBeNull();
+    expect(whatsappLink(null, "x")).toBeNull();
   });
 });
