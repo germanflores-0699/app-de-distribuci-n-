@@ -16,7 +16,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="antialiased">
         <header className="border-b border-stone-200 bg-white">
           <nav className="mx-auto flex max-w-5xl items-center gap-5 px-4 py-3">
-            <Link href="/" className="text-lg font-bold text-emerald-800">
+            <Link href="/" className="text-lg font-bold text-brand-800">
               Mini Mercado
             </Link>
             <Link href="/mercado" className="text-stone-700 hover:text-black">

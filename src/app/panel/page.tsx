@@ -30,7 +30,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
       <div className="space-y-6">
         <h1 className="text-3xl font-bold">Hola, {org.name}</h1>
         {(sp.bienvenida || sp.prueba) && (
-          <p className="card bg-emerald-50 text-emerald-900">
+          <p className="card bg-brand-50 text-brand-900">
             {trials.length > 0
               ? "Listo, recibimos tu solicitud. La marca la revisa y te avisa cuando la envíe."
               : "Listo, ya tienes cuenta."}
@@ -57,7 +57,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-xl font-semibold">{b.name}</h3>
                 {b.id === org.invitedById && (
-                  <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs text-emerald-800">Te invitó</span>
+                  <span className="rounded bg-brand-100 px-2 py-0.5 text-xs text-brand-800">Te invitó</span>
                 )}
                 {canAsk && (
                   <Link href={`/registro/${b.inviteLinks[0].token}`} className="btn ml-auto">Pedir prueba</Link>
@@ -65,7 +65,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
               </div>
               <p className="text-sm text-stone-500">{b.city}{b.state ? `, ${b.state}` : ""} · Envía a: {coverageLabel(b)}</p>
               {b.trialOffer?.active && (
-                <p className="text-sm text-emerald-800">{b.trialOffer.title}{offerSummary(b.trialOffer) ? ` · ${offerSummary(b.trialOffer)}` : ""}</p>
+                <p className="text-sm text-brand-800">{b.trialOffer.title}{offerSummary(b.trialOffer) ? ` · ${offerSummary(b.trialOffer)}` : ""}</p>
               )}
               <ul className="list-disc pl-5">
                 {b.products.map((p) => (
@@ -132,7 +132,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
         </div>
       </div>
 
-      <Link href="/panel/pruebas" className="card flex flex-wrap items-center gap-4 hover:border-emerald-600">
+      <Link href="/panel/pruebas" className="card flex flex-wrap items-center gap-4 hover:border-brand-600">
         <h2 className="font-semibold">Solicitudes de prueba</h2>
         {["REQUESTED", "APPROVED", "SHIPPED", "RECEIVED"].map((s) => (
           <span key={s} className="text-sm text-stone-600">
@@ -148,7 +148,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           <p className="text-stone-600">Todavía no subes productos. Sube el primero para ver dónde venderlo.</p>
         )}
         {products.map((p) => (
-          <Link key={p.id} href={`/panel/productos/${p.id}`} className="card block hover:border-emerald-600">
+          <Link key={p.id} href={`/panel/productos/${p.id}`} className="card block hover:border-brand-600">
             <div className="font-semibold">{p.name}</div>
             <div className="text-sm text-stone-500">{p.category?.name ?? "Sin categoría"}</div>
           </Link>

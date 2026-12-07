@@ -39,7 +39,7 @@ export default function PlacesMap({
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       {radiusKm != null && (
-        <Circle center={[center.lat, center.lng]} radius={radiusKm * 1000} pathOptions={{ color: "#047857", fillOpacity: 0.05 }} />
+        <Circle center={[center.lat, center.lng]} radius={radiusKm * 1000} pathOptions={{ color: "#024FC0", fillOpacity: 0.05 }} />
       )}
       <CircleMarker center={[center.lat, center.lng]} radius={8} pathOptions={{ color: "#1c1917", fillOpacity: 1 }}>
         <Popup>Tu marca</Popup>
@@ -49,7 +49,7 @@ export default function PlacesMap({
           key={p.id}
           center={[p.lat, p.lng]}
           radius={6 + p.score / 15}
-          pathOptions={{ color: "#047857", fillColor: "#10b981", fillOpacity: 0.8 }}
+          pathOptions={{ color: "#024FC0", fillColor: "#03BFFC", fillOpacity: 0.8 }}
         >
           <Popup>
             <strong>{p.name}</strong>

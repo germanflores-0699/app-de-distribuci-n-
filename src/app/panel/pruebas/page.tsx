@@ -11,7 +11,7 @@ const BADGE: Record<string, string> = {
   REQUESTED: "bg-amber-100 text-amber-900",
   APPROVED: "bg-sky-100 text-sky-900",
   SHIPPED: "bg-indigo-100 text-indigo-900",
-  RECEIVED: "bg-emerald-100 text-emerald-900",
+  RECEIVED: "bg-brand-100 text-brand-900",
   REJECTED: "bg-stone-200 text-stone-700",
 };
 
@@ -45,11 +45,11 @@ export default async function TrialsPage({ searchParams }: { searchParams: Promi
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Link href={qs({ estatus: "" })} className={`rounded-full px-3 py-1 text-sm ${!filters.estatus ? "bg-emerald-700 text-white" : "bg-stone-200"}`}>
+        <Link href={qs({ estatus: "" })} className={`rounded-full px-3 py-1 text-sm ${!filters.estatus ? "bg-brand-700 text-white" : "bg-stone-200"}`}>
           Todas ({total})
         </Link>
         {Object.entries(TRIAL_STATUS).map(([k, label]) => (
-          <Link key={k} href={qs({ estatus: k })} className={`rounded-full px-3 py-1 text-sm ${filters.estatus === k ? "bg-emerald-700 text-white" : "bg-stone-200"}`}>
+          <Link key={k} href={qs({ estatus: k })} className={`rounded-full px-3 py-1 text-sm ${filters.estatus === k ? "bg-brand-700 text-white" : "bg-stone-200"}`}>
             {label} ({counts[k] ?? 0})
           </Link>
         ))}

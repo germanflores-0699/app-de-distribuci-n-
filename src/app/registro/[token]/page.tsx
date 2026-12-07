@@ -35,7 +35,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ token
             <p className="text-sm text-stone-600">Productos: {brand.products.map((p) => p.name).join(", ")}</p>
           )}
           {offer ? (
-            <div className="rounded-lg bg-emerald-50 p-3 text-emerald-900">
+            <div className="rounded-lg bg-brand-50 p-3 text-brand-900">
               <div className="font-semibold">{offer.title}</div>
               {offerSummary(offer) && <div className="text-sm">{offerSummary(offer)}</div>}
               {offer.details && <p className="mt-1 whitespace-pre-line text-sm">{offer.details}</p>}

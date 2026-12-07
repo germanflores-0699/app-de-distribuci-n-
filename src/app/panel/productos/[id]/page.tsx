@@ -111,7 +111,7 @@ export default async function ProductPage({
               ["cerca", "Cerca de mí"],
             ] as const).map(([k, label]) => (
               <Link key={k} href={href({ alcance: k })}
-                className={`rounded-lg px-3 py-1 text-sm ${k === scope ? "bg-emerald-700 text-white" : "bg-stone-200"}`}>
+                className={`rounded-lg px-3 py-1 text-sm ${k === scope ? "bg-brand-700 text-white" : "bg-stone-200"}`}>
                 {label}
               </Link>
             ))}
@@ -130,7 +130,7 @@ export default async function ProductPage({
           <div className="flex gap-1">
             {RADII.map((r) => (
               <Link key={r} href={href({ alcance: "cerca", radio: String(r) })}
-                className={`rounded-lg px-3 py-1 text-sm ${r === radiusKm ? "bg-emerald-700 text-white" : "bg-stone-200"}`}>
+                className={`rounded-lg px-3 py-1 text-sm ${r === radiusKm ? "bg-brand-700 text-white" : "bg-stone-200"}`}>
                 {r} km
               </Link>
             ))}
@@ -203,7 +203,7 @@ function Relation({
   brandName: string;
   link: string | null;
 }) {
-  if (trialStatus) return <span className="text-emerald-800">Prueba: {TRIAL_STATUS[trialStatus]}</span>;
+  if (trialStatus) return <span className="text-brand-800">Prueba: {TRIAL_STATUS[trialStatus]}</span>;
   if (place.claimedBy) {
     return <span className="text-stone-600">{place.claimedBy.invitedById === brandId ? "Registrado con tu link" : "En la plataforma"}</span>;
   }
