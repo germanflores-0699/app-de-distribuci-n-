@@ -1,51 +1,55 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { currentUser } from "@/lib/session";
 import { logout } from "./entrar/actions";
+import { Avatar, Logo } from "@/components/ui";
+import { TabBar } from "@/components/TabBar";
+
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Mu9",
   description: "Lleva tu producto a negocios de todo México y ve dónde se mueve.",
 };
 
+export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   return (
-    <html lang="es">
-      <body className="antialiased">
-        <header className="border-b border-stone-200 bg-white">
-          <nav className="mx-auto flex max-w-5xl items-center gap-5 px-4 py-3">
-            <Link href="/" className="text-lg font-bold text-brand-800">
-              Mu9
-            </Link>
-            <Link href="/mercado" className="text-stone-700 hover:text-black">
-              Mercado
-            </Link>
-            <div className="ml-auto flex items-center gap-4">
+    <html lang="es" className={jakarta.variable}>
+      <body>
+        <header className="sticky top-0 z-[1000] border-b border-line bg-white/90 backdrop-blur">
+          <nav className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
+            <Link href="/"><Logo /></Link>
+            <div className="hidden items-center gap-1 md:flex">
+              <Link href="/mercado" className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink">Mercado</Link>
+              {user && <Link href="/panel" className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink">Panel</Link>}
+            </div>
+            <div className="ml-auto flex items-center gap-2">
               {user ? (
                 <>
-                  <Link href="/panel" className="text-stone-700 hover:text-black">
-                    {user.organization.name}
+                  <Link href="/panel" className="flex items-center gap-2 rounded-full py-1 pr-3 pl-1 ring-1 ring-line hover:shadow-soft">
+                    <Avatar name={user.organization.name} className="h-8 w-8 rounded-full text-sm" />
+                    <span className="hidden max-w-40 truncate text-sm font-semibold sm:block">{user.organization.name}</span>
                   </Link>
                   <form action={logout}>
-                    <button className="text-sm text-stone-500 hover:text-black">Salir</button>
+                    <button className="rounded-full px-3 py-2 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink">Salir</button>
                   </form>
                 </>
               ) : (
                 <>
-                  <Link href="/entrar" className="text-stone-700 hover:text-black">
-                    Entrar
-                  </Link>
-                  <Link href="/registro/marcas" className="btn">
-                    Registra tu marca
-                  </Link>
+                  <Link href="/entrar" className="hidden rounded-full px-4 py-2 text-sm font-semibold hover:bg-canvas sm:block">Entrar</Link>
+                  <Link href="/registro/marcas" className="btn btn-sm">Registra tu marca</Link>
                 </>
               )}
             </div>
           </nav>
         </header>
-        <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+        <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 md:pt-10 md:pb-16">{children}</main>
+        <TabBar loggedIn={Boolean(user)} />
       </body>
     </html>
   );

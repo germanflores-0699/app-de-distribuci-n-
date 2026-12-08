@@ -7,7 +7,7 @@ export function LoginForm({ next }: { next: string }) {
   const [error, action, pending] = useActionState(login, null);
   return (
     <form action={action} className="card mx-auto max-w-sm space-y-4">
-      <h1 className="text-2xl font-bold">Entrar</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight">Entrar</h1>
       <input type="hidden" name="next" value={next} />
       <div>
         <label className="label" htmlFor="email">Correo</label>

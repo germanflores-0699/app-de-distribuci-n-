@@ -14,9 +14,9 @@ export default async function OfferPage({ searchParams }: { searchParams: Promis
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <Link href="/panel" className="text-sm text-stone-500 hover:text-black">← Tu panel</Link>
-        <h1 className="mt-1 text-3xl font-bold">Oferta de prueba y cobertura</h1>
-        <p className="text-stone-600">
+        <Link href="/panel" className="text-sm text-muted hover:text-ink">← Tu panel</Link>
+        <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Oferta de prueba y cobertura</h1>
+        <p className="text-muted">
           {isNew ? "¡Bienvenido! " : ""}Esto es lo que ven los negocios cuando abren tu link. Ahí se registran,
           dejan su dirección y te piden la prueba. Tú decides a quién se la mandas.
         </p>

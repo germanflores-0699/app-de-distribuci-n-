@@ -23,7 +23,7 @@ export function RequestTrialForm({
   return (
     <form action={action} className="card space-y-4">
       <input type="hidden" name="brandId" value={brandId} />
-      <p className="text-stone-600">Confirma a dónde te enviamos la prueba.</p>
+      <p className="text-muted">Confirma a dónde te enviamos la prueba.</p>
       <ShippingFields states={states} cities={cities} state={state} onStateChange={setState} defaults={defaults} />
       <div>
         <label className="label" htmlFor="comments">Comentarios (opcional)</label>

@@ -31,25 +31,25 @@ export default function PlacesMap({
     <MapContainer
       key={`${radiusKm}-${points.length}-${bounds.flat().join(",")}`}
       {...view}
-      className="h-96 w-full rounded-xl"
+      className="h-72 w-full md:h-[34rem]"
       scrollWheelZoom={false}
     >
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
       />
       {radiusKm != null && (
-        <Circle center={[center.lat, center.lng]} radius={radiusKm * 1000} pathOptions={{ color: "#024FC0", fillOpacity: 0.05 }} />
+        <Circle center={[center.lat, center.lng]} radius={radiusKm * 1000} pathOptions={{ color: "#024FC0", weight: 1.5, fillOpacity: 0.06, dashArray: "6 6" }} />
       )}
-      <CircleMarker center={[center.lat, center.lng]} radius={8} pathOptions={{ color: "#1c1917", fillOpacity: 1 }}>
+      <CircleMarker center={[center.lat, center.lng]} radius={9} pathOptions={{ color: "#ffffff", weight: 3, fillColor: "#0b0d12", fillOpacity: 1 }}>
         <Popup>Tu marca</Popup>
       </CircleMarker>
       {points.map((p) => (
         <CircleMarker
           key={p.id}
           center={[p.lat, p.lng]}
-          radius={6 + p.score / 15}
-          pathOptions={{ color: "#024FC0", fillColor: "#03BFFC", fillOpacity: 0.8 }}
+          radius={6 + p.score / 20}
+          pathOptions={{ color: "#ffffff", weight: 2.5, fillColor: "#024FC0", fillOpacity: 0.95 }}
         >
           <Popup>
             <strong>{p.name}</strong>

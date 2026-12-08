@@ -113,7 +113,7 @@ export function RegisterForm({ token, kind, states, cities, places, shopTypes, o
       <button className="btn w-full" disabled={pending}>
         {isShop && offerTitle && covered ? "Registrarme y pedir la prueba" : "Crear cuenta"}
       </button>
-      <p className="text-xs text-stone-500">
+      <p className="text-xs text-muted">
         Al registrarte aceptas el aviso de privacidad. Solo usamos los datos de tu negocio para
         conectarte con marcas y enviarte producto.
       </p>

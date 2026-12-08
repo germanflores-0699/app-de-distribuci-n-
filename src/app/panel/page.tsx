@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { addReorder, reportSales } from "./desempeno/actions";
+import { Avatar, Icon, ProductVisual, Stat } from "@/components/ui";
 import { OPEN_STATUSES, TRIAL_STATUS, coverageLabel, offerSummary, shipsTo } from "@/lib/trials";
 
 export default async function Panel({ searchParams }: { searchParams: Promise<{ bienvenida?: string; prueba?: string }> }) {
@@ -33,7 +34,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
     );
     return (
       <div className="space-y-6">
-        <h1 className="text-3xl font-bold">Hola, {org.name}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Hola, {org.name}</h1>
         {(sp.bienvenida || sp.prueba) && (
           <p className="card bg-brand-50 text-brand-900">
             {trials.length > 0
@@ -44,7 +45,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
 
         {trials.length > 0 && (
           <section className="space-y-2">
-            <h2 className="text-xl font-semibold">Tus pruebas</h2>
+            <h2 className="text-xl font-extrabold tracking-tight">Tus pruebas</h2>
             {trials.map((t) => (
               <div key={t.id} className="card space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -52,7 +53,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
                   <span className="ml-auto text-sm">{TRIAL_STATUS[t.status]}</span>
                 </div>
                 {t.status === "RECEIVED" && (
-                  <div className="flex flex-wrap gap-2 border-t border-stone-100 pt-3">
+                  <div className="flex flex-wrap gap-2 border-t border-line pt-3">
                     <form action={reportSales} className="flex flex-wrap items-center gap-2">
                       <input type="hidden" name="trialId" value={t.id} />
                       <label htmlFor={`sold-${t.id}`} className="text-sm">
@@ -70,7 +71,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
                   </div>
                 )}
                 {t.reorders.map((o) => (
-                  <p key={o.id} className="text-sm text-stone-600">
+                  <p key={o.id} className="text-sm text-muted">
                     Pediste {o.units} piezas el {o.createdAt.toLocaleDateString("es-MX")} ·{" "}
                     {o.status === "DELIVERED" ? "entregado" : "la marca lo está preparando"}
                   </p>
@@ -80,13 +81,13 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           </section>
         )}
 
-        <h2 className="text-xl font-semibold">Marcas del mercado</h2>
+        <h2 className="text-xl font-extrabold tracking-tight">Marcas del mercado</h2>
         {invitedFirst.map((b) => {
           const canAsk = b.trialOffer?.active && b.inviteLinks[0] && !openWith.has(b.id) && shipsTo(b, org.state);
           return (
             <div key={b.id} className="card space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-xl font-semibold">{b.name}</h3>
+                <h3 className="text-xl font-extrabold tracking-tight">{b.name}</h3>
                 {b.id === org.invitedById && (
                   <span className="rounded bg-brand-100 px-2 py-0.5 text-xs text-brand-800">Te invitó</span>
                 )}
@@ -94,14 +95,14 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
                   <Link href={`/registro/${b.inviteLinks[0].token}`} className="btn ml-auto">Pedir prueba</Link>
                 )}
               </div>
-              <p className="text-sm text-stone-500">{b.city}{b.state ? `, ${b.state}` : ""} · Envía a: {coverageLabel(b)}</p>
+              <p className="text-sm text-muted">{b.city}{b.state ? `, ${b.state}` : ""} · Envía a: {coverageLabel(b)}</p>
               {b.trialOffer?.active && (
                 <p className="text-sm text-brand-800">{b.trialOffer.title}{offerSummary(b.trialOffer) ? ` · ${offerSummary(b.trialOffer)}` : ""}</p>
               )}
               <ul className="list-disc pl-5">
                 {b.products.map((p) => (
                   <li key={p.id}>
-                    {p.name} <span className="text-stone-500">· {p.category?.name ?? "Sin categoría"}</span>
+                    {p.name} <span className="text-muted">· {p.category?.name ?? "Sin categoría"}</span>
                   </li>
                 ))}
               </ul>
@@ -127,69 +128,106 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
   const h = await headers();
   const base = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
 
+  const totalTrials = Object.values(counts).reduce((a: number, b) => a + Number(b), 0);
+  const shareLink = invite ? `${base}/registro/${invite.token}` : null;
+
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-bold">{org.name}</h1>
-        <Link href="/panel/directorio" className="btn-secondary ml-auto">Directorio</Link>
-        <Link href="/panel/productos/nuevo" className="btn">Subir producto</Link>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        {invite && (
-          <div className="card space-y-2">
-            <h2 className="font-semibold">Tu link para que te pidan prueba</h2>
-            <p className="text-sm text-stone-600">
-              Compártelo por WhatsApp, correo o Instagram. El negocio se registra, deja su dirección y te pide la prueba.
-            </p>
-            <code className="block break-all rounded bg-stone-100 px-3 py-2">{`${base}/registro/${invite.token}`}</code>
-            <p className="text-sm text-stone-500">Negocios registrados con tu link: {shopsInvited}</p>
-          </div>
-        )}
-        <div className="card space-y-2">
-          <div className="flex items-center">
-            <h2 className="font-semibold">Oferta de prueba</h2>
-            <Link href="/panel/oferta" className="ml-auto text-sm underline">Editar</Link>
-          </div>
-          {offer ? (
-            <>
-              <p>{offer.title} {offer.active ? "" : <span className="text-sm text-stone-500">(pausada)</span>}</p>
-              {offerSummary(offer) && <p className="text-sm text-stone-600">{offerSummary(offer)}</p>}
-            </>
-          ) : (
-            <p className="text-sm text-amber-800">Todavía no tienes oferta. Configúrala para que tu link pida la prueba.</p>
-          )}
-          <p className="text-sm text-stone-500">Envías a: {coverageLabel(org)}</p>
+      <div className="flex flex-wrap items-center gap-4">
+        <Avatar name={org.name} className="h-14 w-14 text-xl" />
+        <div>
+          <p className="text-sm font-medium text-muted">Hola de nuevo</p>
+          <h1 className="text-3xl font-extrabold tracking-tight">{org.name}</h1>
+        </div>
+        <div className="ml-auto flex gap-2">
+          <Link href="/panel/directorio" className="btn-secondary btn-sm">Directorio</Link>
+          <Link href="/panel/productos/nuevo" className="btn-brand btn-sm"><Icon name="plus" className="h-4 w-4" /> Subir producto</Link>
         </div>
       </div>
 
-      <Link href="/panel/pruebas" className="card flex flex-wrap items-center gap-4 hover:border-brand-600">
-        <h2 className="font-semibold">Solicitudes de prueba</h2>
-        {["REQUESTED", "APPROVED", "SHIPPED", "RECEIVED"].map((s) => (
-          <span key={s} className="text-sm text-stone-600">
-            {TRIAL_STATUS[s]}: <strong>{counts[s] ?? 0}</strong>
-          </span>
-        ))}
-        <span className="ml-auto text-sm underline">Ver todas</span>
-      </Link>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat label="Productos" value={products.length} icon="box" />
+        <Stat label="Negocios con tu link" value={shopsInvited} icon="store" />
+        <Stat label="Pruebas" value={totalTrials} icon="gift" />
+        <Stat label="Enviadas" value={(counts.SHIPPED ?? 0) + (counts.RECEIVED ?? 0)} icon="truck" />
+      </div>
 
-      <Link href="/panel/desempeno" className="card flex flex-wrap items-center gap-4 hover:border-brand-600">
-        <h2 className="font-semibold">¿Dónde se mueve tu producto?</h2>
-        <span className="text-sm text-stone-600">Ventas de cada prueba y quién volvió a pedir</span>
-        <span className="ml-auto text-sm underline">Ver desempeño</span>
-      </Link>
-
-      <div className="space-y-3">
-        <h2 className="text-xl font-semibold">Tus productos</h2>
-        {products.length === 0 && (
-          <p className="text-stone-600">Todavía no subes productos. Sube el primero para ver dónde venderlo.</p>
+      <div className="grid gap-4 md:grid-cols-2">
+        {shareLink && (
+          <div className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white">
+            <div className="absolute -top-16 -right-16 h-48 w-48 rounded-full bg-brand-700/60 blur-2xl" />
+            <div className="relative space-y-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-white/70"><Icon name="link" className="h-4 w-4" /> Tu link de prueba</div>
+              <p className="text-lg font-bold">Compártelo y los negocios te piden la prueba solos.</p>
+              <code className="block truncate rounded-2xl bg-white/10 px-4 py-3 text-sm ring-1 ring-white/15">{shareLink}</code>
+              <a href={`https://wa.me/?text=${encodeURIComponent(`Pide una prueba de ${org.name} aquí: ${shareLink}`)}`} target="_blank" rel="noreferrer"
+                className="btn bg-white text-ink hover:bg-white/90 btn-sm"><Icon name="whatsapp" className="h-4 w-4" /> Compartir por WhatsApp</a>
+            </div>
+          </div>
         )}
-        {products.map((p) => (
-          <Link key={p.id} href={`/panel/productos/${p.id}`} className="card block hover:border-brand-600">
-            <div className="font-semibold">{p.name}</div>
-            <div className="text-sm text-stone-500">{p.category?.name ?? "Sin categoría"}</div>
+        <div className="card space-y-3">
+          <div className="flex items-center gap-2">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-50 text-brand-700"><Icon name="gift" /></span>
+            <h2 className="font-bold">Oferta de prueba</h2>
+            <Link href="/panel/oferta" className="ml-auto text-sm font-semibold underline-offset-4 hover:underline">Editar</Link>
+          </div>
+          {offer ? (
+            <>
+              <p className="text-lg font-bold">{offer.title} {offer.active ? "" : <span className="text-sm font-medium text-muted">(pausada)</span>}</p>
+              {offerSummary(offer) && <p className="text-sm text-muted">{offerSummary(offer)}</p>}
+            </>
+          ) : (
+            <p className="rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">Todavía no tienes oferta. Configúrala para que tu link pida la prueba.</p>
+          )}
+          <p className="flex items-center gap-1.5 text-sm text-muted"><Icon name="truck" className="h-4 w-4" /> Envías a: {coverageLabel(org)}</p>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Link href="/panel/pruebas" className="card card-hover space-y-4">
+          <div className="flex items-center gap-2">
+            <h2 className="font-bold">Solicitudes de prueba</h2>
+            <Icon name="arrow" className="ml-auto h-5 w-5 text-muted" />
+          </div>
+          <div className="grid grid-cols-4 gap-2">
+            {["REQUESTED", "APPROVED", "SHIPPED", "RECEIVED"].map((s) => (
+              <div key={s} className="rounded-2xl bg-canvas p-3 text-center">
+                <div className="text-2xl font-extrabold">{counts[s] ?? 0}</div>
+                <div className="text-[11px] leading-tight font-medium text-muted">{TRIAL_STATUS[s]}</div>
+              </div>
+            ))}
+          </div>
+        </Link>
+        <Link href="/panel/desempeno" className="card card-hover flex items-center gap-4">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white"><Icon name="chart" className="h-7 w-7" /></span>
+          <div>
+            <h2 className="font-bold">¿Dónde se mueve tu producto?</h2>
+            <p className="text-sm text-muted">Ventas de cada prueba y quién volvió a pedir</p>
+          </div>
+          <Icon name="arrow" className="ml-auto h-5 w-5 text-muted" />
+        </Link>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-extrabold tracking-tight">Tus productos</h2>
+        {products.length === 0 && (
+          <Link href="/panel/productos/nuevo" className="card card-hover flex flex-col items-center gap-3 border-2 border-dashed border-line py-12 text-center shadow-none">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-700"><Icon name="plus" className="h-7 w-7" /></span>
+            <span className="font-bold">Sube tu primer producto</span>
+            <span className="text-sm text-muted">Te mostramos en segundos dónde venderlo.</span>
           </Link>
-        ))}
+        )}
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {products.map((p) => (
+            <Link key={p.id} href={`/panel/productos/${p.id}`} className="group space-y-3">
+              <ProductVisual slug={p.category?.slug} className="aspect-[4/3] transition group-hover:scale-[1.02]" />
+              <div>
+                <div className="font-bold">{p.name}</div>
+                <div className="text-sm text-muted">{p.category?.name ?? "Sin categoría"}</div>
+              </div>
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   );
