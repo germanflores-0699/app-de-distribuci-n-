@@ -2,55 +2,62 @@
 
 import { useActionState, useState } from "react";
 import { register } from "./actions";
+import { CoverageNote, ShippingFields } from "./shipping-fields";
 
 type Props = {
   token: string;
   kind: "BRAND" | "SHOP";
-  cities: string[];
-  places: { id: string; name: string; city: string }[];
+  states: string[];
+  cities: Record<string, string[]>;
+  places: { id: string; name: string; state: string }[];
   shopTypes: Record<string, string>;
+  offerTitle: string | null;
+  coverage: string[] | null; // null = la marca envía a toda la República
 };
 
-export function RegisterForm({ token, kind, cities, places, shopTypes }: Props) {
+export function RegisterForm({ token, kind, states, cities, places, shopTypes, offerTitle, coverage }: Props) {
   const [error, action, pending] = useActionState(register, null);
-  const [city, setCity] = useState(cities[0]);
+  const [state, setState] = useState("");
   const [placeId, setPlaceId] = useState("");
-  const cityPlaces = places.filter((p) => p.city === city);
+  const statePlaces = places.filter((p) => p.state === state);
+  const isShop = kind === "SHOP";
+  const covered = !coverage || !state || coverage.includes(state);
 
   return (
     <form action={action} className="card space-y-4">
       <input type="hidden" name="token" value={token} />
+
       <div>
-        <label className="label" htmlFor="city">Ciudad</label>
-        <select className="input" id="city" name="city" value={city} onChange={(e) => setCity(e.target.value)}>
-          {cities.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
+        <label className="label" htmlFor="orgName">{isShop ? "Nombre de tu negocio" : "Nombre de tu marca"}</label>
+        <input className="input" id="orgName" name="orgName" required />
       </div>
 
-      {kind === "SHOP" && (
+      <ShippingFields
+        states={states}
+        cities={cities}
+        state={state}
+        onStateChange={(s) => {
+          setState(s);
+          setPlaceId("");
+        }}
+        withAddress={isShop}
+      />
+
+      {isShop && statePlaces.length > 0 && (
         <div>
-          <label className="label" htmlFor="placeId">¿Ya aparece tu comercio?</label>
+          <label className="label" htmlFor="placeId">¿Ya aparece tu negocio en el directorio?</label>
           <select className="input" id="placeId" name="placeId" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
             <option value="">No aparece, es nuevo</option>
-            {cityPlaces.map((p) => (
+            {statePlaces.map((p) => (
               <option key={p.id} value={p.id}>{p.name}</option>
             ))}
           </select>
         </div>
       )}
 
-      <div>
-        <label className="label" htmlFor="orgName">
-          {kind === "BRAND" ? "Nombre de tu marca" : "Nombre de tu comercio"}
-        </label>
-        <input className="input" id="orgName" name="orgName" required />
-      </div>
-
-      {kind === "SHOP" && !placeId && (
+      {isShop && !placeId && (
         <div>
-          <label className="label" htmlFor="shopType">Tipo de comercio</label>
+          <label className="label" htmlFor="shopType">Tipo de negocio</label>
           <select className="input" id="shopType" name="shopType">
             {Object.entries(shopTypes).map(([k, v]) => (
               <option key={k} value={k}>{v}</option>
@@ -59,11 +66,17 @@ export function RegisterForm({ token, kind, cities, places, shopTypes }: Props) 
         </div>
       )}
 
-      {kind === "BRAND" && (
-        <div>
-          <label className="label" htmlFor="description">¿Qué vende tu marca? (opcional)</label>
-          <textarea className="input" id="description" name="description" rows={2} />
-        </div>
+      {!isShop && (
+        <>
+          <div>
+            <label className="label" htmlFor="description">¿Qué vende tu marca? (opcional)</label>
+            <textarea className="input" id="description" name="description" rows={2} />
+          </div>
+          <div>
+            <label className="label" htmlFor="phone">WhatsApp (opcional)</label>
+            <input className="input" id="phone" name="phone" type="tel" placeholder="10 dígitos" />
+          </div>
+        </>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -80,11 +93,29 @@ export function RegisterForm({ token, kind, cities, places, shopTypes }: Props) 
         <label className="label" htmlFor="password">Contraseña (mínimo 8 caracteres)</label>
         <input className="input" id="password" name="password" type="password" minLength={8} required />
       </div>
+
+      {isShop && (
+        <div>
+          <label className="label" htmlFor="comments">Comentarios (opcional)</label>
+          <textarea className="input" id="comments" name="comments" rows={2} placeholder="Horario para recibir, referencias, etc." />
+        </div>
+      )}
+
+      {isShop && offerTitle && covered && (
+        <label className="flex items-start gap-2 rounded-lg bg-brand-50 p-3 text-brand-900">
+          <input type="checkbox" name="wantsTrial" defaultChecked className="mt-1" />
+          <span>Quiero recibir la prueba: <strong>{offerTitle}</strong></span>
+        </label>
+      )}
+      {isShop && <CoverageNote coverage={coverage} state={state} />}
+
       {error && <p className="text-sm text-red-700">{error}</p>}
-      <button className="btn w-full" disabled={pending}>Crear cuenta</button>
+      <button className="btn w-full" disabled={pending}>
+        {isShop && offerTitle && covered ? "Registrarme y pedir la prueba" : "Crear cuenta"}
+      </button>
       <p className="text-xs text-stone-500">
         Al registrarte aceptas el aviso de privacidad. Solo usamos los datos de tu negocio para
-        conectarte con marcas y comercios.
+        conectarte con marcas y enviarte producto.
       </p>
     </form>
   );

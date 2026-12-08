@@ -1,14 +1,16 @@
 // Esquema de la plataforma de mini mercado.
 // Multi-empresa: cada marca o comercio es una Organization y sus datos cuelgan de ella.
-// En desarrollo se usa SQLite; en producción se cambia el provider a "postgresql" (Supabase).
+// Base de datos: Postgres (local en desarrollo, Neon en producción con Vercel).
+// DATABASE_URL es la conexión con pooler; DATABASE_URL_UNPOOLED la directa, para migraciones.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 model Organization {
@@ -22,9 +24,15 @@ model Organization {
   country     String   @default("MX")
   lat         Float?
   lng         Float?
+  address      String?  // calle y número
+  neighborhood String?  // colonia
+  postalCode   String?
   phone       String?
   website     String?
   instagram   String?
+  // Cobertura de la marca: a qué estados envía. Por defecto, a toda la República.
+  shipsNationwide Boolean @default(true)
+  shipStates      String  @default("") // estados separados por coma, si no envía a todo el país
   // Arquitectura lista para cobros (etapa 2): estado de suscripción de la marca
   subscriptionStatus String @default("TRIAL") // TRIAL | ACTIVE | PAST_DUE | CANCELED
   createdAt   DateTime @default(now())
@@ -38,6 +46,9 @@ model Organization {
   invitedBy   Organization?  @relation("Invites", fields: [invitedById], references: [id])
   invitedById String?  // marca cuyo link usó el comercio para registrarse
   invited     Organization[] @relation("Invites")
+  trialOffer     TrialOffer?
+  trialsAsBrand  TrialRequest[] @relation("BrandTrials")
+  trialsAsShop   TrialRequest[] @relation("ShopTrials")
 }
 
 model User {
@@ -124,4 +135,67 @@ model UsageEvent {
   kind           String   // places_search | claude_call | message_sent | order
   quantity       Int      @default(1)
   createdAt      DateTime @default(now())
+}
+
+// Oferta de prueba de una marca (ej. LYTO: 12 botellas de regalo y 12 a consignación).
+// Se muestra en el link de registro de la marca.
+model TrialOffer {
+  id               String   @id @default(cuid())
+  organization     Organization @relation(fields: [organizationId], references: [id])
+  organizationId   String   @unique
+  title            String
+  details          String   @default("")
+  unit             String   @default("PIECE") // PIECE (por pieza) | PACK (por paquete)
+  packSize         Int?     // piezas por paquete, si unit = PACK
+  freeUnits        Int      @default(0) // en la unidad elegida
+  consignmentUnits Int      @default(0)
+  active           Boolean  @default(true)
+  updatedAt        DateTime @updatedAt
+}
+
+// Solicitud de prueba: un comercio pide producto a una marca. La marca la aprueba, la envía
+// y la marca como recibida. Es el registro de a quién se le mandó producto.
+model TrialRequest {
+  id           String   @id @default(cuid())
+  brand        Organization @relation("BrandTrials", fields: [brandId], references: [id])
+  brandId      String
+  shop         Organization @relation("ShopTrials", fields: [shopId], references: [id])
+  shopId       String
+  status       String   @default("REQUESTED") // REQUESTED | APPROVED | SHIPPED | RECEIVED | REJECTED
+  sentUnits    Int      @default(0) // piezas de la prueba (se calcula de la oferta al pedirla)
+  soldUnits    Int?     // piezas vendidas que reporta el negocio o la marca
+  soldReportedAt DateTime?
+  // Copia de los datos de envío al momento de pedir, para que no cambie si el comercio edita su perfil
+  contactName  String
+  phone        String
+  email        String
+  address      String
+  neighborhood String
+  postalCode   String
+  city         String
+  state        String
+  socials      String?
+  comments     String?
+  brandNote    String?  // nota interna de la marca (guía de paquetería, etc.)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  shippedAt    DateTime?
+  receivedAt   DateTime?
+  reorders     Reorder[]
+
+  @@index([brandId, status])
+}
+
+// Recompra: el negocio vuelve a pedir después de la prueba. Es la base de la comisión por pedido (etapa 2).
+model Reorder {
+  id          String   @id @default(cuid())
+  trial       TrialRequest @relation(fields: [trialId], references: [id])
+  trialId     String
+  units       Int      // piezas
+  status      String   @default("REQUESTED") // REQUESTED (lo pidió el negocio) | DELIVERED (entregado)
+  note        String?
+  createdAt   DateTime @default(now())
+  deliveredAt DateTime?
+
+  @@index([trialId])
 }
