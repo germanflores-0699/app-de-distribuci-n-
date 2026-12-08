@@ -160,6 +160,9 @@ model TrialRequest {
   shop         Organization @relation("ShopTrials", fields: [shopId], references: [id])
   shopId       String
   status       String   @default("REQUESTED") // REQUESTED | APPROVED | SHIPPED | RECEIVED | REJECTED
+  sentUnits    Int      @default(0) // piezas de la prueba (se calcula de la oferta al pedirla)
+  soldUnits    Int?     // piezas vendidas que reporta el negocio o la marca
+  soldReportedAt DateTime?
   // Copia de los datos de envío al momento de pedir, para que no cambie si el comercio edita su perfil
   contactName  String
   phone        String
@@ -176,6 +179,21 @@ model TrialRequest {
   updatedAt    DateTime @updatedAt
   shippedAt    DateTime?
   receivedAt   DateTime?
+  reorders     Reorder[]
 
   @@index([brandId, status])
+}
+
+// Recompra: el negocio vuelve a pedir después de la prueba. Es la base de la comisión por pedido (etapa 2).
+model Reorder {
+  id          String   @id @default(cuid())
+  trial       TrialRequest @relation(fields: [trialId], references: [id])
+  trialId     String
+  units       Int      // piezas
+  status      String   @default("REQUESTED") // REQUESTED (lo pidió el negocio) | DELIVERED (entregado)
+  note        String?
+  createdAt   DateTime @default(now())
+  deliveredAt DateTime?
+
+  @@index([trialId])
 }

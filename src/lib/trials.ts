@@ -34,8 +34,11 @@ export const STATUS_ACTION: Record<string, string> = {
   REJECTED: "Rechazar",
 };
 
-/** Solicitudes que siguen abiertas: el comercio no puede pedir otra a la misma marca. */
-export const OPEN_STATUSES = ["REQUESTED", "APPROVED", "SHIPPED"];
+/**
+ * Con una solicitud en estos estados el comercio no puede pedir otra prueba a la misma marca
+ * (si ya la recibió, lo que sigue es volver a pedir). Solo una rechazada deja pedir de nuevo.
+ */
+export const OPEN_STATUSES = ["REQUESTED", "APPROVED", "SHIPPED", "RECEIVED"];
 
 export type Coverage = { shipsNationwide: boolean; shipStates: string };
 

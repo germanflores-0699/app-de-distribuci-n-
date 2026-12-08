@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { categorizeByRules } from "../src/lib/categorize";
 import { MX_STATES, STATE_NAMES, distanceKm, locate } from "../src/lib/geo";
+import { classify, offerPieces, summarize, summarizeBy } from "../src/lib/performance";
 import { canMove, offerSummary, shipsTo, toCsv, whatsappLink } from "../src/lib/trials";
 import { matchPlaces } from "../src/lib/match";
 import { normalize, slugify } from "../src/lib/text";
@@ -132,5 +133,39 @@ describe("pruebas", () => {
     expect(whatsappLink("+52 1 871 212 2465", "x")).toBe("https://wa.me/528712122465?text=x");
     expect(whatsappLink("123", "x")).toBeNull();
     expect(whatsappLink(null, "x")).toBeNull();
+  });
+});
+
+describe("desempeño", () => {
+  const now = new Date("2026-12-08T12:00:00Z");
+  const daysAgo = (d: number) => new Date(now.getTime() - d * 86400_000);
+
+  it("cuenta las piezas de la prueba, también por paquete", () => {
+    expect(offerPieces({ freeUnits: 12, consignmentUnits: 12 })).toBe(24);
+    expect(offerPieces({ unit: "PACK", packSize: 12, freeUnits: 1, consignmentUnits: 1 })).toBe(24);
+  });
+
+  it("clasifica cada prueba", () => {
+    const base = { sentUnits: 24, receivedAt: daysAgo(20), reorders: 0 };
+    expect(classify({ ...base, soldUnits: 3, reorders: 1 }, now)).toBe("REORDERED");
+    expect(classify({ ...base, soldUnits: 12 }, now)).toBe("MOVING");
+    expect(classify({ ...base, soldUnits: 4 }, now)).toBe("SLOW");
+    expect(classify({ ...base, soldUnits: 0 }, now)).toBe("SLOW");
+    expect(classify({ ...base, soldUnits: 0, receivedAt: daysAgo(40) }, now)).toBe("NOT_MOVING");
+    expect(classify({ ...base, soldUnits: null }, now)).toBe("ASK");
+    expect(classify({ ...base, soldUnits: null, receivedAt: daysAgo(3) }, now)).toBe("NEW");
+  });
+
+  it("resume ventas y recompras, y agrupa por estado", () => {
+    const trials = [
+      { sentUnits: 24, soldUnits: 24, receivedAt: daysAgo(20), reorders: 2, state: "Jalisco" },
+      { sentUnits: 24, soldUnits: 6, receivedAt: daysAgo(20), reorders: 0, state: "Coahuila" },
+      { sentUnits: 24, soldUnits: null, receivedAt: daysAgo(5), reorders: 0, state: "Coahuila" },
+    ];
+    const s = summarize(trials);
+    expect(s).toMatchObject({ received: 3, reported: 2, sent: 48, sold: 30, sellThrough: 63, reordered: 1, reorderRate: 33 });
+    const byState = summarizeBy(trials, (t) => t.state);
+    expect(byState.map((g) => g.name)).toEqual(["Jalisco", "Coahuila"]);
+    expect(byState[1]).toMatchObject({ received: 2, sellThrough: 25, reorderRate: 0 });
   });
 });

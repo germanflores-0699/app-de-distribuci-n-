@@ -69,7 +69,12 @@ export default async function RegisterPage({ params }: { params: Promise<{ token
       <div className="mx-auto max-w-lg space-y-4">
         {header}
         {open ? (
-          <p className="card">Ya pediste esta prueba. Estado: <strong>{TRIAL_STATUS[open.status]}</strong>.</p>
+          <div className="card space-y-2">
+            <p>Ya pediste esta prueba. Estado: <strong>{TRIAL_STATUS[open.status]}</strong>.</p>
+            {open.status === "RECEIVED" && (
+              <Link href="/panel" className="btn">Reportar ventas o volver a pedir</Link>
+            )}
+          </div>
         ) : offer && brand ? (
           <RequestTrialForm
             brandId={brand.id}

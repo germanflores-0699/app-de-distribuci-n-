@@ -2,6 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { addReorder, reportSales } from "./desempeno/actions";
 import { OPEN_STATUSES, TRIAL_STATUS, coverageLabel, offerSummary, shipsTo } from "@/lib/trials";
 
 export default async function Panel({ searchParams }: { searchParams: Promise<{ bienvenida?: string; prueba?: string }> }) {
@@ -20,7 +21,11 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
         },
         orderBy: { createdAt: "desc" },
       }),
-      db.trialRequest.findMany({ where: { shopId: org.id }, include: { brand: true }, orderBy: { createdAt: "desc" } }),
+      db.trialRequest.findMany({
+        where: { shopId: org.id },
+        include: { brand: true, reorders: { orderBy: { createdAt: "desc" } } },
+        orderBy: { createdAt: "desc" },
+      }),
     ]);
     const openWith = new Set(trials.filter((t) => OPEN_STATUSES.includes(t.status)).map((t) => t.brandId));
     const invitedFirst = brands.sort((a, b) =>
@@ -41,9 +46,35 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           <section className="space-y-2">
             <h2 className="text-xl font-semibold">Tus pruebas</h2>
             {trials.map((t) => (
-              <div key={t.id} className="card flex flex-wrap items-center gap-2">
-                <span className="font-medium">{t.brand.name}</span>
-                <span className="ml-auto text-sm">{TRIAL_STATUS[t.status]}</span>
+              <div key={t.id} className="card space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{t.brand.name}</span>
+                  <span className="ml-auto text-sm">{TRIAL_STATUS[t.status]}</span>
+                </div>
+                {t.status === "RECEIVED" && (
+                  <div className="flex flex-wrap gap-2 border-t border-stone-100 pt-3">
+                    <form action={reportSales} className="flex flex-wrap items-center gap-2">
+                      <input type="hidden" name="trialId" value={t.id} />
+                      <label htmlFor={`sold-${t.id}`} className="text-sm">
+                        ¿Cuántas piezas has vendido{t.sentUnits ? ` de ${t.sentUnits}` : ""}?
+                      </label>
+                      <input id={`sold-${t.id}`} name="soldUnits" type="number" min={0} max={t.sentUnits || undefined}
+                        defaultValue={t.soldUnits ?? ""} className="input w-24!" required />
+                      <button className="btn-secondary">Guardar</button>
+                    </form>
+                    <form action={addReorder} className="flex flex-wrap items-center gap-2">
+                      <input type="hidden" name="trialId" value={t.id} />
+                      <input name="units" type="number" min={1} placeholder="Piezas" className="input w-24!" required />
+                      <button className="btn">Volver a pedir</button>
+                    </form>
+                  </div>
+                )}
+                {t.reorders.map((o) => (
+                  <p key={o.id} className="text-sm text-stone-600">
+                    Pediste {o.units} piezas el {o.createdAt.toLocaleDateString("es-MX")} ·{" "}
+                    {o.status === "DELIVERED" ? "entregado" : "la marca lo está preparando"}
+                  </p>
+                ))}
               </div>
             ))}
           </section>
@@ -140,6 +171,12 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           </span>
         ))}
         <span className="ml-auto text-sm underline">Ver todas</span>
+      </Link>
+
+      <Link href="/panel/desempeno" className="card flex flex-wrap items-center gap-4 hover:border-brand-600">
+        <h2 className="font-semibold">¿Dónde se mueve tu producto?</h2>
+        <span className="text-sm text-stone-600">Ventas de cada prueba y quién volvió a pedir</span>
+        <span className="ml-auto text-sm underline">Ver desempeño</span>
       </Link>
 
       <div className="space-y-3">

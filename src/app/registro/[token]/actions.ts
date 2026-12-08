@@ -9,6 +9,7 @@ import { STATE_NAMES, locate } from "@/lib/geo";
 import { createSession, currentUser, hashPassword } from "@/lib/session";
 import { slugify } from "@/lib/text";
 import { OPEN_STATUSES, shipsTo } from "@/lib/trials";
+import { offerPieces } from "@/lib/performance";
 
 const phone = z
   .string()
@@ -67,11 +68,12 @@ async function createTrialRequest(brandId: string, shopId: string, contact: { na
   if (!brand?.trialOffer?.active) return "Esta marca no tiene una prueba disponible por ahora.";
   if (!shipsTo(brand, s.state)) return `${brand.name} todavía no envía a ${s.state}.`;
   const open = await db.trialRequest.findFirst({ where: { brandId, shopId, status: { in: OPEN_STATUSES } } });
-  if (open) return "Ya tienes una solicitud abierta con esta marca.";
+  if (open) return "Ya pediste la prueba de esta marca. Si ya te llegó, usa “Volver a pedir” en tu panel.";
   await db.trialRequest.create({
     data: {
       brandId,
       shopId,
+      sentUnits: offerPieces(brand.trialOffer),
       contactName: contact.name,
       email: contact.email,
       phone: s.phone,

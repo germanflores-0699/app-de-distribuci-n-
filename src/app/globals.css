@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Color de marca: azul de Elevate (#024FC0). Para cambiarlo, edita solo esta escala. */
+/* Color de marca (azul #024FC0). Para cambiarlo, edita solo esta escala. */
 @theme {
   --color-brand-50: #eef5ff;
   --color-brand-100: #d9e8ff;
