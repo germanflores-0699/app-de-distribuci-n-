@@ -10,7 +10,7 @@ import { SHOP_TYPES } from "@/lib/shop-types";
 import { STATE_NAMES } from "@/lib/geo";
 import { TRIAL_STATUS, whatsappLink } from "@/lib/trials";
 import { headers } from "next/headers";
-import { Avatar, Icon, ProductVisual, ScoreRing, Stat } from "@/components/ui";
+import { Avatar, Icon, ProductVisual, ScoreRing } from "@/components/ui";
 
 const RADII = [5, 10, 25, 50];
 type Scope = "nacional" | "estado" | "cerca";
@@ -80,39 +80,55 @@ export default async function ProductPage({
 
   return (
     <div className="space-y-8">
-      {/* Encabezado del producto */}
-      <div className="space-y-5">
-        <Link href="/panel" className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold shadow-soft hover:shadow-lift">
-          <Icon name="back" className="h-4 w-4" /> Tus productos
-        </Link>
-        <div className="card flex flex-col gap-6 md:flex-row md:items-center">
-          <ProductVisual slug={product.category?.slug} className="h-24 w-full md:h-36 md:w-48" />
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-800">{product.category?.name ?? "Sin categoría"}</span>
-              <span className="text-xs font-medium text-muted">{sourceLabel}</span>
+      {/* Encabezado oscuro, mismo estilo que la portada */}
+      <section className="relative overflow-hidden rounded-[2rem] bg-ink text-white">
+        <div className="absolute -top-32 -right-24 h-96 w-96 rounded-full bg-brand-700/60 blur-3xl" />
+        <div className="absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-sky-accent/20 blur-3xl" />
+        <div className="relative space-y-7 p-6 md:p-10">
+          <Link href="/panel" className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold ring-1 ring-white/15 hover:bg-white/20">
+            <Icon name="back" className="h-4 w-4" /> Tus productos
+          </Link>
+          <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[auto_1fr_auto]">
+            <ProductVisual slug={product.category?.slug} className="h-28 w-28 rounded-3xl md:h-36 md:w-36" />
+            <div className="min-w-0 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-sky-accent/15 px-3 py-1 text-xs font-bold text-sky-accent ring-1 ring-sky-accent/30">{product.category?.name ?? "Sin categoría"}</span>
+                <span className="text-xs font-medium text-white/50">{sourceLabel}</span>
+              </div>
+              <h1 className="text-3xl leading-tight font-extrabold tracking-tight md:text-5xl">{product.name}</h1>
+              <p className="max-w-2xl text-white/70">{product.description}</p>
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">{product.name}</h1>
-            <p className="text-muted">{product.description}</p>
-            {product.categoryReason && <p className="text-xs text-muted">{product.categoryReason}</p>}
+            <form action={setCategory} className="flex gap-2 md:w-60 md:flex-col">
+              <input type="hidden" name="productId" value={product.id} />
+              <select name="categoryId" defaultValue={product.categoryId ?? ""} className="input bg-white/10 text-sm text-white ring-white/20 focus:bg-white/15 [&_option]:text-ink" aria-label="Categoría">
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+              <button className="btn btn-sm shrink-0 bg-white text-ink hover:bg-white/90">Cambiar categoría</button>
+            </form>
           </div>
-          <form action={setCategory} className="flex gap-2 md:w-64 md:flex-col">
-            <input type="hidden" name="productId" value={product.id} />
-            <select name="categoryId" defaultValue={product.categoryId ?? ""} className="input text-sm" aria-label="Categoría">
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-            <button className="btn-secondary btn-sm shrink-0">Cambiar categoría</button>
-          </form>
+
+          <div className="grid grid-cols-3 gap-3 border-t border-white/10 pt-6">
+            {[
+              [matches.length, "negocios donde encaja"],
+              [scope === "cerca" ? `${radiusKm} km` : statesInResults, scope === "cerca" ? "de radio" : "estados"],
+              [best, "mejor afinidad"],
+            ].map(([v, l]) => (
+              <div key={String(l)}>
+                <div className="text-3xl font-extrabold md:text-4xl">{v}</div>
+                <div className="text-xs text-white/60 md:text-sm">{l}</div>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Puntos de venta */}
       <section className="space-y-5">
         <div className="flex flex-wrap items-end gap-4">
           <div>
-            <h2 className="text-2xl font-extrabold tracking-tight">Dónde vender</h2>
+            <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">Dónde vender</h2>
             <p className="text-sm text-muted">
               Ordenados por afinidad: {scope === "cerca" ? "tipo de negocio, cercanía y reputación." : "tipo de negocio y reputación."}
             </p>
@@ -124,7 +140,7 @@ export default async function ProductPage({
               ["cerca", "Cerca de mí"],
             ] as const).map(([k, label]) => (
               <Link key={k} href={href({ alcance: k })}
-                className={`rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap transition md:px-4 ${k === scope ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>
+                className={`rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap transition md:px-4 ${k === scope ? "bg-brand-700 text-white" : "text-muted hover:text-ink"}`}>
                 {label}
               </Link>
             ))}
@@ -134,7 +150,7 @@ export default async function ProductPage({
         {scope === "estado" && (
           <form className="flex max-w-md gap-2">
             <input type="hidden" name="alcance" value="estado" />
-            <select name="estado" defaultValue={selectedState ?? ""} className="input" aria-label="Estado">
+            <select name="estado" defaultValue={selectedState ?? ""} className="input bg-white" aria-label="Estado">
               {coveredStates.map((s) => <option key={s}>{s}</option>)}
             </select>
             <button className="btn btn-sm">Ver</button>
@@ -150,19 +166,39 @@ export default async function ProductPage({
           </div>
         )}
 
-        <div className="grid grid-cols-3 gap-3">
-          <Stat label="Negocios" value={matches.length} icon="store" />
-          <Stat label={scope === "cerca" ? "Radio" : "Estados"} value={scope === "cerca" ? `${radiusKm} km` : statesInResults} icon="pin" />
-          <Stat label="Mejor afinidad" value={best} icon="sparkle" />
-        </div>
+        {/* Las 3 mejores, destacadas como en una vitrina */}
+        {matches.length > 0 && (
+          <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:px-0">
+            {matches.slice(0, 3).map((m, i) => (
+              <div key={m.id} className={`relative w-72 shrink-0 snap-start overflow-hidden rounded-3xl p-5 text-white shadow-lift md:w-auto ${["bg-brand-700", "bg-ink", "bg-gradient-to-br from-brand-800 to-sky-accent"][i]}`}>
+                <div className="absolute -top-10 -right-10 h-32 w-32 rounded-full bg-white/10" />
+                <div className="relative flex items-start justify-between gap-3">
+                  <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold">#{i + 1} mejor opción</span>
+                  <div className="text-right">
+                    <div className="text-3xl leading-none font-extrabold">{m.score}</div>
+                    <div className="text-[11px] text-white/60">afinidad</div>
+                  </div>
+                </div>
+                <div className="relative mt-6 space-y-1">
+                  <div className="truncate text-lg font-bold">{m.name}</div>
+                  <div className="truncate text-sm text-white/70">{m.fitTypes.map((t) => SHOP_TYPES[t] ?? t).join(", ")}</div>
+                  <div className="flex items-center gap-1 text-sm text-white/70"><Icon name="pin" className="h-4 w-4" />{m.city}</div>
+                </div>
+                <div className="relative mt-4 text-sm [&_a]:bg-white [&_a]:text-ink [&_span]:bg-white/15 [&_span]:text-white">
+                  <Relation place={m} trialStatus={m.claimedBy ? trialByShop.get(m.claimedBy.id) : undefined} brandId={org.id} brandName={org.name} link={link} />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_1.1fr]">
-          <div className="order-2 grid gap-3 sm:grid-cols-2 lg:order-1 lg:grid-cols-1">
+          <div className="no-scrollbar order-2 grid grid-cols-1 content-start gap-3 sm:grid-cols-2 lg:order-1 lg:max-h-[34rem] lg:grid-cols-1 lg:overflow-y-auto lg:pr-1">
             {matches.length === 0 && (
               <div className="card text-center text-muted">No encontramos negocios {where}. Prueba con otro alcance.</div>
             )}
-            {matches.map((m) => (
-              <div key={m.id} className="card card-hover flex items-center gap-4 p-4">
+            {matches.slice(3).map((m) => (
+              <div key={m.id} className="card flex items-center gap-4 p-4 transition hover:shadow-lift">
                 <Avatar name={m.name} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-bold">{m.name}</div>
@@ -182,7 +218,7 @@ export default async function ProductPage({
             ))}
           </div>
           <div className="order-1 lg:order-2">
-            <div className="overflow-hidden rounded-3xl shadow-soft lg:sticky lg:top-24">
+            <div className="overflow-hidden rounded-3xl shadow-soft">
               <PlacesMap center={origin} radiusKm={radiusKm} points={matches.map((m) => ({ id: m.id, name: m.name, city: m.city, lat: m.lat, lng: m.lng, score: m.score, distanceKm: m.distanceKm }))} />
             </div>
           </div>
