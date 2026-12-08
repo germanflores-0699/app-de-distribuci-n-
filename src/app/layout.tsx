@@ -10,7 +10,7 @@ import { TabBar } from "@/components/TabBar";
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Mu9",
+  title: "MU9",
   description: "Lleva tu producto a negocios de todo México y ve dónde se mueve.",
 };
 

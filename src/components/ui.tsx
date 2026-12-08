@@ -112,7 +112,7 @@ export function Logo({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 text-lg font-black text-white">9</span>
-      <span className="text-xl font-extrabold tracking-tight">Mu9</span>
+      <span className="text-xl font-extrabold tracking-tight">MU9</span>
     </span>
   );
 }
