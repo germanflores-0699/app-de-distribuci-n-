@@ -5,7 +5,7 @@ export default function Home() {
     <div className="space-y-10">
       <section className="space-y-4 py-6">
         <h1 className="text-4xl font-bold leading-tight">
-          Lleva tu marca a los comercios donde sí encaja.
+          Mueve tu producto por todo México.
         </h1>
         <p className="max-w-2xl text-lg text-stone-600">
           Sube tu producto, lo acomodamos en su categoría y te mostramos los cafés, gimnasios,

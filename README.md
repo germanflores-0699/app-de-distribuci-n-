@@ -1,6 +1,6 @@
-# Mini Mercado
+# Mueve
 
-Plataforma donde las marcas nuevas suben su producto, la app lo categoriza y les muestra los
+Mueve: plataforma donde las marcas nuevas suben su producto, la app lo categoriza y les muestra los
 comercios cercanos donde encaja. Los comercios se registran con el link de cada marca.
 
 **Etapa 1** (esta versión): registro por link, categorización, directorio de comercios con mapa,
