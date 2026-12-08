@@ -5,7 +5,7 @@ import { currentUser } from "@/lib/session";
 import { logout } from "./entrar/actions";
 
 export const metadata: Metadata = {
-  title: "Mueve",
+  title: "Mu9",
   description: "Lleva tu producto a negocios de todo México y ve dónde se mueve.",
 };
 
@@ -17,7 +17,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header className="border-b border-stone-200 bg-white">
           <nav className="mx-auto flex max-w-5xl items-center gap-5 px-4 py-3">
             <Link href="/" className="text-lg font-bold text-brand-800">
-              Mueve
+              Mu9
             </Link>
             <Link href="/mercado" className="text-stone-700 hover:text-black">
               Mercado
