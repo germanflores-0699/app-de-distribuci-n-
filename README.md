@@ -15,7 +15,7 @@ por pedido) llegan en la etapa 2; el esquema ya trae `subscriptionStatus` y `Usa
 ```bash
 npm install
 cp .env.example .env
-npm run db:setup     # crea la base local (SQLite) y carga categorías y comercios de ejemplo
+npm run db:setup     # crea la base local (Postgres) y carga categorías y comercios de ejemplo
 npm run dev          # http://localhost:3000
 ```
 
@@ -45,6 +45,11 @@ Las llaves van en `.env`, que nunca se sube al repositorio.
 - `src/lib/places.ts`: proveedor de Google Places (patrón intercambiable).
 - `src/app/`: páginas (registro, panel, producto con mapa, directorio, mercado).
 
-## Producción
+## Producción (Vercel + Neon)
 
-Cambiar el `provider` de `prisma/schema.prisma` a `postgresql` y apuntar `DATABASE_URL` a Supabase.
+- Base de datos: Postgres en Neon, conectada desde Vercel (Storage → Neon). La integración llena
+  `DATABASE_URL` (con pooler) y `DATABASE_URL_UNPOOLED` (directa, la usa Prisma para migrar).
+- En cada despliegue Vercel corre `npm run vercel-build`: aplica migraciones, carga categorías y
+  comercios de ejemplo (es idempotente) y construye la app.
+- Dominio principal `mu9.mx`; `munueve.com` redirige a `mu9.mx` (se configura en Vercel → Domains).
+- En local necesitas un Postgres (por ejemplo `docker run -p 5432:5432 -e POSTGRES_USER=mu9 -e POSTGRES_PASSWORD=mu9 postgres:16`).

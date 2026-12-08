@@ -1,14 +1,16 @@
 // Esquema de la plataforma de mini mercado.
 // Multi-empresa: cada marca o comercio es una Organization y sus datos cuelgan de ella.
-// En desarrollo se usa SQLite; en producción se cambia el provider a "postgresql" (Supabase).
+// Base de datos: Postgres (local en desarrollo, Neon en producción con Vercel).
+// DATABASE_URL es la conexión con pooler; DATABASE_URL_UNPOOLED la directa, para migraciones.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 model Organization {
