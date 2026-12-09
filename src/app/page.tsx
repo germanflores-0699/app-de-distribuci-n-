@@ -142,21 +142,30 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Para negocios */}
+      {/* Para emprendedores con producto */}
       <section className="grid items-center gap-6 rounded-[2rem] bg-brand-700 p-7 text-white md:grid-cols-2 md:p-12">
         <div className="space-y-4">
-          <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">¿Tienes un café, gimnasio o tienda?</h2>
-          <p className="text-white/80">Prueba productos nuevos sin arriesgar. Las marcas te mandan su prueba y tú decides si vuelves a pedir.</p>
+          <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">¿Tienes un producto local que quieres expandir?</h2>
+          <p className="text-white/80">Véndelo en tu ciudad y fuera de ella. Te decimos qué negocios encajan, les mandas tu prueba y ves dónde se mueve.</p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/mercado" className="btn bg-white text-night hover:bg-white/90">Ver marcas</Link>
-            <Link href="/registro/marcas" className="btn bg-white/10 ring-1 ring-white/30 hover:bg-white/20">Soy marca</Link>
+            <Link href="/registro/marcas" className="btn bg-white text-night hover:bg-white/90">Registra tu producto</Link>
+            <Link href="/mercado" className="btn bg-white/10 text-white ring-1 ring-white/30 hover:bg-white/20">Ver el mercado</Link>
           </div>
+          <p className="text-sm text-white/70">
+            ¿Tienes un café, gimnasio o tienda? <Link href="/mercado" className="font-semibold text-white underline underline-offset-4">Pide pruebas de marcas nuevas</Link>
+          </p>
         </div>
         <div className="grid grid-cols-3 gap-3">
-          {["gift", "truck", "chart"].map((icon, i) => (
-            <div key={icon} className="flex aspect-square flex-col items-center justify-center gap-2 rounded-3xl bg-white/10 text-center text-xs font-semibold ring-1 ring-white/15">
+          {(
+            [
+              ["pin", "En tu ciudad"],
+              ["truck", "A toda la República"],
+              ["chart", "Ves qué se vende"],
+            ] as const
+          ).map(([icon, label]) => (
+            <div key={icon} className="flex aspect-square flex-col items-center justify-center gap-2 rounded-3xl bg-white/10 p-2 text-center text-xs font-semibold ring-1 ring-white/15">
               <Icon name={icon} className="h-8 w-8" />
-              {["Prueba gratis", "Llega a tu puerta", "Ves qué se vende"][i]}
+              {label}
             </div>
           ))}
         </div>
