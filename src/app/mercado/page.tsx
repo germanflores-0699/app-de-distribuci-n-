@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { Avatar, Icon, ProductVisual, categoryStyle } from "@/components/ui";
+import { Avatar, CategoryArt, Icon, ProductVisual, categoryStyle } from "@/components/ui";
 
 export default async function Market({ searchParams }: { searchParams: Promise<{ categoria?: string }> }) {
   const { categoria } = await searchParams;
@@ -47,7 +47,7 @@ export default async function Market({ searchParams }: { searchParams: Promise<{
               return (
                 <Link key={c.id} href={`/mercado?categoria=${c.slug}`} className="group w-24 shrink-0 space-y-2 text-center">
                   <div className={`relative flex aspect-square items-center justify-center rounded-3xl bg-gradient-to-br ${st.bg} transition group-hover:scale-[1.04] ${on ? "ring-4 ring-sky-accent" : categoria ? "opacity-60" : ""}`}>
-                    <Icon name={st.icon} className={`h-8 w-8 ${st.fg}`} />
+                    <CategoryArt slug={c.slug} className="h-3/5 w-3/5" />
                     {c._count.products > 0 && (
                       <span className="absolute -top-1 -right-1 flex h-6 min-w-6 items-center justify-center rounded-full bg-brand-700 px-1.5 text-[11px] font-bold text-white ring-2 ring-ink">{c._count.products}</span>
                     )}

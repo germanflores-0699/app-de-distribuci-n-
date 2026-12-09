@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 
 /** Íconos de línea (estilo Lucide), dibujados inline para no agregar dependencias. */
 const PATHS: Record<string, ReactNode> = {
@@ -56,6 +57,15 @@ export function categoryStyle(slug?: string | null) {
   return (slug && CATEGORY_STYLE[slug]) || FALLBACK;
 }
 
+/** Ilustración 3D a color de cada categoría (Fluent Emoji de Microsoft, licencia MIT, en /public/categorias). */
+export function CategoryArt({ slug, className = "h-14 w-14" }: { slug?: string | null; className?: string }) {
+  const file = slug && CATEGORY_STYLE[slug] ? slug : "otros";
+  return (
+    <Image src={`/categorias/${file}.png`} alt="" width={256} height={256}
+      className={`object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.25)] ${className}`} />
+  );
+}
+
 /** "Foto" del producto mientras no haya imágenes: degradado de su categoría con su ícono. */
 export function ProductVisual({ slug, className = "aspect-[4/3]" }: { slug?: string | null; className?: string }) {
   const s = categoryStyle(slug);
@@ -63,7 +73,7 @@ export function ProductVisual({ slug, className = "aspect-[4/3]" }: { slug?: str
     <div className={`relative flex items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${s.bg} ${className}`}>
       <div className="absolute -right-6 -bottom-6 h-28 w-28 rounded-full bg-white/30" />
       <div className="absolute -top-8 -left-8 h-24 w-24 rounded-full bg-white/20" />
-      <Icon name={s.icon} className={`relative h-14 w-14 ${s.fg}`} />
+      <CategoryArt slug={slug} className="relative h-1/2 w-1/2 max-h-40 max-w-40" />
     </div>
   );
 }

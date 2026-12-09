@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { Avatar, Icon, ProductVisual, ScoreRing, categoryStyle } from "@/components/ui";
+import { Avatar, CategoryArt, Icon, ProductVisual, ScoreRing, categoryStyle } from "@/components/ui";
 import HeroMap from "@/components/HeroMapLoader";
 
 // Negocios de muestra para la ilustración de la portada (no son datos reales).
@@ -109,7 +109,7 @@ export default async function Home() {
             return (
               <Link key={c.id} href={`/mercado?categoria=${c.slug}`} className="group w-28 shrink-0 space-y-2 md:w-auto">
                 <div className={`flex aspect-square items-center justify-center rounded-3xl bg-gradient-to-br ${s.bg} transition group-hover:scale-[1.03]`}>
-                  <Icon name={s.icon} className={`h-9 w-9 ${s.fg}`} />
+                  <CategoryArt slug={c.slug} className="h-3/5 w-3/5 transition group-hover:scale-110" />
                 </div>
                 <div className="text-center text-xs leading-tight font-semibold">{c.name}</div>
               </Link>
