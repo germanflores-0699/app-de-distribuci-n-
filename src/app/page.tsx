@@ -1,12 +1,23 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Avatar, Icon, ProductVisual, ScoreRing, categoryStyle } from "@/components/ui";
+import HeroMap from "@/components/HeroMapLoader";
 
 // Negocios de muestra para la ilustración de la portada (no son datos reales).
 const PREVIEW = [
-  { name: "Healthy market", city: "Monterrey, N.L.", score: 92 },
-  { name: "Café de especialidad", city: "Guadalajara, Jal.", score: 86 },
-  { name: "Box de CrossFit", city: "Torreón, Coah.", score: 78 },
+  { name: "Healthy market", city: "Roma Norte, CDMX", score: 92 },
+  { name: "Café de especialidad", city: "Condesa, CDMX", score: 86 },
+  { name: "Box de CrossFit", city: "Polanco, CDMX", score: 78 },
+];
+
+// Puntos de muestra en colonias reales de la Ciudad de México.
+const MAP_POINTS = [
+  { lat: 19.4194, lng: -99.1617 }, // Roma Norte
+  { lat: 19.4118, lng: -99.1736 }, // Condesa
+  { lat: 19.4330, lng: -99.1950 }, // Polanco
+  { lat: 19.4260, lng: -99.1630 }, // Juárez
+  { lat: 19.4020, lng: -99.1560 }, // Narvarte
+  { lat: 19.4000, lng: -99.1750 }, // Escandón
 ];
 
 export default async function Home() {
@@ -58,12 +69,12 @@ export default async function Home() {
                   <div className="font-bold">Agua con electrolitos</div>
                 </div>
               </div>
-              <div className="mt-2 mb-3 h-28 overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_30%_40%,#d9e8ff_0,transparent_35%),radial-gradient(circle_at_70%_65%,#d9e8ff_0,transparent_30%),linear-gradient(#f6f7f9,#eef1f5)]">
-                <div className="relative h-full">
-                  {[[22, 35], [48, 60], [70, 30], [82, 70], [35, 75]].map(([x, y], i) => (
-                    <span key={i} className="absolute h-3.5 w-3.5 rounded-full bg-brand-700 ring-4 ring-brand-200" style={{ left: `${x}%`, top: `${y}%` }} />
-                  ))}
-                </div>
+              <div className="relative mt-2 mb-3 h-36 overflow-hidden rounded-2xl ring-1 ring-line">
+                <HeroMap center={{ lat: 19.4195, lng: -99.1700 }} zoom={13} points={MAP_POINTS} />
+                <span className="pointer-events-none absolute bottom-2 left-2 z-[500] rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-muted shadow-soft">
+                  Ciudad de México
+                </span>
+                <span className="pointer-events-none absolute right-2 bottom-2 z-[500] text-[9px] text-muted/80">© OpenStreetMap © CARTO</span>
               </div>
               <div className="space-y-1">
                 {PREVIEW.map((p) => (
