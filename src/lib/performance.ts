@@ -8,7 +8,7 @@ export function offerPieces(o: OfferUnits): number {
 
 /** Cómo le está yendo al producto en un negocio, del mejor al peor caso. */
 export const RESULT = {
-  REORDERED: { label: "Volvió a pedir", tone: "bg-brand-100 text-brand-900", rank: 0 },
+  REORDERED: { label: "Volvió a pedir", tone: "bg-brand-700/25 text-brand-200", rank: 0 },
   MOVING: { label: "Se mueve", tone: "bg-emerald-100 text-emerald-900", rank: 1 },
   SLOW: { label: "Lento", tone: "bg-amber-100 text-amber-900", rank: 2 },
   NOT_MOVING: { label: "No se mueve", tone: "bg-red-100 text-red-900", rank: 3 },

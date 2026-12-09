@@ -11,8 +11,8 @@ const BADGE: Record<string, string> = {
   REQUESTED: "bg-amber-100 text-amber-900",
   APPROVED: "bg-sky-100 text-sky-900",
   SHIPPED: "bg-indigo-100 text-indigo-900",
-  RECEIVED: "bg-brand-100 text-brand-900",
-  REJECTED: "bg-stone-200 text-stone-700",
+  RECEIVED: "bg-brand-700/25 text-brand-200",
+  REJECTED: "bg-line text-muted",
 };
 
 export default async function TrialsPage({ searchParams }: { searchParams: Promise<TrialFilters> }) {
@@ -38,18 +38,18 @@ export default async function TrialsPage({ searchParams }: { searchParams: Promi
     <div className="space-y-6">
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <Link href="/panel" className="text-sm text-stone-500 hover:text-black">← Tu panel</Link>
-          <h1 className="mt-1 text-3xl font-bold">Solicitudes de prueba</h1>
+          <Link href="/panel" className="text-sm text-muted hover:text-ink">← Tu panel</Link>
+          <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Solicitudes de prueba</h1>
         </div>
         <a href={`/panel/pruebas/csv${qs({})}`} className="btn-secondary ml-auto">Descargar CSV</a>
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Link href={qs({ estatus: "" })} className={`rounded-full px-3 py-1 text-sm ${!filters.estatus ? "bg-brand-700 text-white" : "bg-stone-200"}`}>
+        <Link href={qs({ estatus: "" })} className={`rounded-full px-3 py-1 text-sm ${!filters.estatus ? "bg-brand-700 text-white" : "bg-line"}`}>
           Todas ({total})
         </Link>
         {Object.entries(TRIAL_STATUS).map(([k, label]) => (
-          <Link key={k} href={qs({ estatus: k })} className={`rounded-full px-3 py-1 text-sm ${filters.estatus === k ? "bg-brand-700 text-white" : "bg-stone-200"}`}>
+          <Link key={k} href={qs({ estatus: k })} className={`rounded-full px-3 py-1 text-sm ${filters.estatus === k ? "bg-brand-700 text-white" : "bg-line"}`}>
             {label} ({counts[k] ?? 0})
           </Link>
         ))}
@@ -69,7 +69,7 @@ export default async function TrialsPage({ searchParams }: { searchParams: Promi
       )}
 
       {trials.length === 0 ? (
-        <p className="text-stone-600">
+        <p className="text-muted">
           {total === 0
             ? "Todavía no te piden pruebas. Comparte tu link por WhatsApp, correo o Instagram."
             : "No hay solicitudes con ese filtro."}
@@ -81,7 +81,7 @@ export default async function TrialsPage({ searchParams }: { searchParams: Promi
               <div className="flex flex-wrap items-start gap-3">
                 <div>
                   <div className="text-lg font-semibold">{t.shop.name}</div>
-                  <div className="text-sm text-stone-500">
+                  <div className="text-sm text-muted">
                     {splitList(t.shop.place?.types).map((x) => SHOP_TYPES[x]).filter(Boolean).join(", ") || "Negocio"} ·{" "}
                     {t.city}, {t.state} · pidió el {t.createdAt.toLocaleDateString("es-MX")}
                   </div>
@@ -104,7 +104,7 @@ export default async function TrialsPage({ searchParams }: { searchParams: Promi
                   {t.socials && <div>{t.socials}</div>}
                 </div>
               </div>
-              {t.comments && <p className="rounded bg-stone-100 p-2 text-sm">“{t.comments}”</p>}
+              {t.comments && <p className="rounded bg-canvas p-2 text-sm">“{t.comments}”</p>}
               <div className="flex flex-wrap items-center gap-2">
                 <form action={saveNote} className="flex flex-1 gap-2">
                   <input type="hidden" name="id" value={t.id} />
@@ -120,7 +120,7 @@ export default async function TrialsPage({ searchParams }: { searchParams: Promi
                 ))}
               </div>
               {(t.shippedAt || t.receivedAt) && (
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-muted">
                   {t.shippedAt && `Enviada el ${t.shippedAt.toLocaleDateString("es-MX")}. `}
                   {t.receivedAt && `Recibida el ${t.receivedAt.toLocaleDateString("es-MX")}.`}
                 </p>

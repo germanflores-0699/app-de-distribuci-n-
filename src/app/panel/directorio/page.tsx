@@ -10,17 +10,17 @@ export default async function Directory() {
   const places = await db.place.findMany({ orderBy: [{ city: "asc" }, { name: "asc" }], include: { claimedBy: true } });
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Directorio de comercios</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Directorio de comercios</h1>
       <DiscoverForm cities={Object.keys(CITIES)} shopTypes={SHOP_TYPES} enabled={Boolean(process.env.GOOGLE_PLACES_API_KEY)} />
-      <p className="text-sm text-stone-600">{places.length} comercios. Los marcados “ejemplo” son ficticios, para probar.</p>
+      <p className="text-sm text-muted">{places.length} comercios. Los marcados “ejemplo” son ficticios, para probar.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="text-stone-500">
+          <thead className="text-muted">
             <tr><th className="py-2">Comercio</th><th>Ciudad</th><th>Tipo</th><th>Rating</th><th>Registrado</th></tr>
           </thead>
           <tbody>
             {places.map((p) => (
-              <tr key={p.id} className="border-t border-stone-200">
+              <tr key={p.id} className="border-t border-line">
                 <td className="py-2 font-medium">{p.name}</td>
                 <td>{p.city}</td>
                 <td>{splitList(p.types).filter((t) => SHOP_TYPES[t]).map((t) => SHOP_TYPES[t]).join(", ")}</td>

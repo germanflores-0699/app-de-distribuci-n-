@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { categorizeByRules } from "../src/lib/categorize";
+import { contactMessage } from "../src/lib/contacts";
 import { MX_STATES, STATE_NAMES, distanceKm, locate } from "../src/lib/geo";
 import { classify, offerPieces, summarize, summarizeBy } from "../src/lib/performance";
-import { canMove, offerSummary, shipsTo, toCsv, whatsappLink } from "../src/lib/trials";
+import { canMove, offerSentence, offerSummary, shipsTo, toCsv, whatsappLink } from "../src/lib/trials";
 import { matchPlaces } from "../src/lib/match";
 import { normalize, slugify } from "../src/lib/text";
 import { CATEGORIES } from "../prisma/seed-data";
@@ -123,6 +124,15 @@ describe("pruebas", () => {
     expect(offerSummary({ unit: "PACK", freeUnits: 0, consignmentUnits: 1 })).toBe("1 paquete a consignación");
   });
 
+  it("explica la oferta en una frase", () => {
+    expect(offerSentence({ unit: "PIECE", freeUnits: 6, consignmentUnits: 6 })).toBe(
+      "Cada negocio recibe 12 piezas: 6 de regalo y 6 a consignación.",
+    );
+    expect(offerSentence({ unit: "PACK", packSize: 6, freeUnits: 1, consignmentUnits: 1 })).toBe(
+      "Cada negocio recibe 2 paquetes de 6 piezas (12 piezas en total): 1 de regalo y 1 a consignación.",
+    );
+  });
+
   it("arma CSV con comas, comillas y sin fórmulas", () => {
     const csv = toCsv([{ a: 'Café "La 1", Centro', b: "=HYPERLINK()" }], { a: "Negocio", b: "Nota" });
     expect(csv).toBe('Negocio,Nota\n"Café ""La 1"", Centro",\'=HYPERLINK()');
@@ -167,5 +177,14 @@ describe("desempeño", () => {
     const byState = summarizeBy(trials, (t) => t.state);
     expect(byState.map((g) => g.name)).toEqual(["Jalisco", "Coahuila"]);
     expect(byState[1]).toMatchObject({ received: 2, sellThrough: 25, reorderRate: 0 });
+  });
+});
+
+describe("contactar comercios", () => {
+  it("arma el mensaje con producto y link", () => {
+    expect(contactMessage("LYTO", "LYTO Limón", "Café Origen", "https://mu9.mx/registro/abc")).toBe(
+      "Hola, Café Origen. Nos gustaría ver cómo meter LYTO Limón de LYTO en su negocio. Pueden pedir su prueba sin costo aquí: https://mu9.mx/registro/abc",
+    );
+    expect(contactMessage("LYTO", null, "Gym Uno", null)).toBe("Hola, Gym Uno. Nos gustaría ver cómo meter los productos de LYTO en su negocio.");
   });
 });

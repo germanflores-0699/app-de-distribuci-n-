@@ -20,7 +20,7 @@ export function DiscoverForm({ cities, shopTypes, enabled }: { cities: string[];
         </select>
       </div>
       <button className="btn" disabled={pending || !enabled}>{pending ? "Buscando..." : "Descubrir con Google"}</button>
-      {!enabled && <p className="w-full text-sm text-stone-500">Se activa al agregar la llave de Google Places.</p>}
+      {!enabled && <p className="w-full text-sm text-muted">Se activa al agregar la llave de Google Places.</p>}
       {message && <p className="w-full text-sm">{message}</p>}
     </form>
   );

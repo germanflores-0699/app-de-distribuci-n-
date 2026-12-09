@@ -102,7 +102,7 @@ export function RegisterForm({ token, kind, states, cities, places, shopTypes, o
       )}
 
       {isShop && offerTitle && covered && (
-        <label className="flex items-start gap-2 rounded-lg bg-brand-50 p-3 text-brand-900">
+        <label className="flex items-start gap-2 rounded-lg bg-brand-700/15 p-3 text-brand-200">
           <input type="checkbox" name="wantsTrial" defaultChecked className="mt-1" />
           <span>Quiero recibir la prueba: <strong>{offerTitle}</strong></span>
         </label>
@@ -113,7 +113,7 @@ export function RegisterForm({ token, kind, states, cities, places, shopTypes, o
       <button className="btn w-full" disabled={pending}>
         {isShop && offerTitle && covered ? "Registrarme y pedir la prueba" : "Crear cuenta"}
       </button>
-      <p className="text-xs text-stone-500">
+      <p className="text-xs text-muted">
         Al registrarte aceptas el aviso de privacidad. Solo usamos los datos de tu negocio para
         conectarte con marcas y enviarte producto.
       </p>

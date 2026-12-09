@@ -25,25 +25,25 @@ export default async function RegisterPage({ params }: { params: Promise<{ token
 
   const header = (
     <div className="space-y-3">
-      <h1 className="text-3xl font-bold">
+      <h1 className="text-3xl font-extrabold tracking-tight">
         {invite.kind === "BRAND" ? "Registra tu marca" : brand ? `Prueba ${brand.name} en tu negocio` : "Registra tu comercio"}
       </h1>
       {brand && (
         <div className="card space-y-2">
-          {brand.description && <p className="text-stone-700">{brand.description}</p>}
+          {brand.description && <p className="text-muted">{brand.description}</p>}
           {brand.products.length > 0 && (
-            <p className="text-sm text-stone-600">Productos: {brand.products.map((p) => p.name).join(", ")}</p>
+            <p className="text-sm text-muted">Productos: {brand.products.map((p) => p.name).join(", ")}</p>
           )}
           {offer ? (
-            <div className="rounded-lg bg-brand-50 p-3 text-brand-900">
+            <div className="rounded-lg bg-brand-700/15 p-3 text-brand-200">
               <div className="font-semibold">{offer.title}</div>
               {offerSummary(offer) && <div className="text-sm">{offerSummary(offer)}</div>}
               {offer.details && <p className="mt-1 whitespace-pre-line text-sm">{offer.details}</p>}
             </div>
           ) : (
-            <p className="text-sm text-stone-600">Regístrate para conocer y pedir sus productos.</p>
+            <p className="text-sm text-muted">Regístrate para conocer y pedir sus productos.</p>
           )}
-          <p className="text-xs text-stone-500">{brand.name} desde {brand.city}, {brand.state}. Envía a: {coverageLabel(brand)}.</p>
+          <p className="text-xs text-muted">{brand.name} desde {brand.city}, {brand.state}. Envía a: {coverageLabel(brand)}.</p>
         </div>
       )}
     </div>
@@ -55,7 +55,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ token
       return (
         <div className="mx-auto max-w-lg space-y-4">
           {header}
-          <p className="text-stone-600">Este link es para comercios. Estás dentro con una cuenta de marca.</p>
+          <p className="text-muted">Este link es para comercios. Estás dentro con una cuenta de marca.</p>
         </div>
       );
     }
@@ -120,7 +120,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ token
         offerTitle={offer?.title ?? null}
         coverage={coverage}
       />
-      <p className="text-center text-sm text-stone-500">
+      <p className="text-center text-sm text-muted">
         ¿Ya tienes cuenta? <Link href={`/entrar?next=/registro/${token}`} className="underline">Entra aquí</Link>
       </p>
     </div>

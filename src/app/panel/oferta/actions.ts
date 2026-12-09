@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireBrand } from "@/lib/auth";
@@ -50,5 +51,5 @@ export async function saveOffer(_: string | null, form: FormData): Promise<strin
   ]);
   revalidatePath("/panel");
   revalidatePath("/panel/oferta");
-  return "Guardado.";
+  redirect("/panel/oferta?listo=1");
 }

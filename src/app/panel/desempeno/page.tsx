@@ -34,9 +34,9 @@ export default async function PerformancePage() {
   return (
     <div className="space-y-8">
       <div>
-        <Link href="/panel" className="text-sm text-stone-500 hover:text-black">← Tu panel</Link>
-        <h1 className="mt-1 text-3xl font-bold">¿Dónde se mueve tu producto?</h1>
-        <p className="text-stone-600">
+        <Link href="/panel" className="text-sm text-muted hover:text-ink">← Tu panel</Link>
+        <h1 className="mt-1 text-3xl font-extrabold tracking-tight">¿Dónde se mueve tu producto?</h1>
+        <p className="text-muted">
           De las pruebas que ya llegaron: cuánto vendió cada negocio y quién volvió a pedir.
           {inTransit > 0 && <> Tienes {inTransit} {inTransit === 1 ? "prueba" : "pruebas"} en camino.</>}
         </p>
@@ -44,19 +44,19 @@ export default async function PerformancePage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="card">
-          <div className="text-sm text-stone-500">Pruebas entregadas</div>
-          <div className="text-3xl font-bold">{total.received}</div>
-          <div className="text-sm text-stone-500">{total.reported} ya reportaron ventas</div>
+          <div className="text-sm text-muted">Pruebas entregadas</div>
+          <div className="text-3xl font-extrabold tracking-tight">{total.received}</div>
+          <div className="text-sm text-muted">{total.reported} ya reportaron ventas</div>
         </div>
         <div className="card">
-          <div className="text-sm text-stone-500">Vendido de la prueba</div>
-          <div className="text-3xl font-bold">{pct(total.sellThrough)}</div>
-          <div className="text-sm text-stone-500">{total.sold} de {total.sent} piezas</div>
+          <div className="text-sm text-muted">Vendido de la prueba</div>
+          <div className="text-3xl font-extrabold tracking-tight">{pct(total.sellThrough)}</div>
+          <div className="text-sm text-muted">{total.sold} de {total.sent} piezas</div>
         </div>
         <div className="card">
-          <div className="text-sm text-stone-500">Volvieron a pedir</div>
-          <div className="text-3xl font-bold text-brand-700">{pct(total.reorderRate)}</div>
-          <div className="text-sm text-stone-500">{total.reordered} de {total.received} negocios</div>
+          <div className="text-sm text-muted">Volvieron a pedir</div>
+          <div className="text-3xl font-extrabold tracking-tight text-brand-400">{pct(total.reorderRate)}</div>
+          <div className="text-sm text-muted">{total.reordered} de {total.received} negocios</div>
         </div>
       </div>
 
@@ -64,10 +64,10 @@ export default async function PerformancePage() {
         <section className="card space-y-2 border-brand-600">
           <h2 className="font-semibold">Recompras por entregar</h2>
           {pending.map((o) => (
-            <form key={o.id} action={deliverReorder} className="flex flex-wrap items-center gap-3 border-t border-stone-100 pt-2">
+            <form key={o.id} action={deliverReorder} className="flex flex-wrap items-center gap-3 border-t border-line pt-2">
               <input type="hidden" name="id" value={o.id} />
               <span><strong>{o.shop}</strong> pidió {o.units} piezas el {o.createdAt.toLocaleDateString("es-MX")}</span>
-              {o.note && <span className="text-sm text-stone-500">“{o.note}”</span>}
+              {o.note && <span className="text-sm text-muted">“{o.note}”</span>}
               <button className="btn ml-auto">Marcar entregada</button>
             </form>
           ))}
@@ -75,7 +75,7 @@ export default async function PerformancePage() {
       )}
 
       {rows.length === 0 ? (
-        <p className="card text-stone-600">
+        <p className="card text-muted">
           Aquí vas a ver qué negocios venden tu producto en cuanto marques tus pruebas como recibidas en{" "}
           <Link href="/panel/pruebas" className="underline">Solicitudes de prueba</Link>.
         </p>
@@ -86,12 +86,12 @@ export default async function PerformancePage() {
               <section key={title} className="card space-y-2">
                 <h2 className="font-semibold">{title}</h2>
                 <table className="w-full text-left text-sm">
-                  <thead className="text-stone-500">
+                  <thead className="text-muted">
                     <tr><th className="py-1"></th><th>Negocios</th><th>Vendido</th><th>Recompra</th></tr>
                   </thead>
                   <tbody>
                     {groups.map((g) => (
-                      <tr key={g.name} className="border-t border-stone-100">
+                      <tr key={g.name} className="border-t border-line">
                         <td className="py-1 font-medium">{g.name}</td>
                         <td>{g.received}</td>
                         <td>{pct(g.sellThrough)}</td>
@@ -105,7 +105,7 @@ export default async function PerformancePage() {
           </div>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-semibold">Por negocio</h2>
+            <h2 className="text-xl font-extrabold tracking-tight">Por negocio</h2>
             {rows.map((r) => {
               const sp = sellThrough(r);
               return (
@@ -113,7 +113,7 @@ export default async function PerformancePage() {
                   <div className="flex flex-wrap items-start gap-3">
                     <div>
                       <div className="text-lg font-semibold">{r.shop.name}</div>
-                      <div className="text-sm text-stone-500">
+                      <div className="text-sm text-muted">
                         {r.type} · {r.city}{r.state !== r.city ? `, ${r.state}` : ""} · recibió hace {daysSince(r.receivedAt, now)} días
                       </div>
                     </div>
@@ -124,7 +124,7 @@ export default async function PerformancePage() {
                       <span>{r.soldUnits == null ? `Sin reporte de ventas (${r.sentUnits} piezas)` : `Vendió ${r.soldUnits} de ${r.sentUnits} piezas`}</span>
                       <span>{r.reorders} {r.reorders === 1 ? "recompra" : "recompras"}</span>
                     </div>
-                    <div className="h-2 rounded bg-stone-100">
+                    <div className="h-2 rounded bg-canvas">
                       <div className="h-2 rounded bg-brand-600" style={{ width: `${sp ?? 0}%` }} />
                     </div>
                   </div>
