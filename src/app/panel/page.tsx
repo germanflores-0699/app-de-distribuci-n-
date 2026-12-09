@@ -1,3 +1,4 @@
+import { productImageUrl } from "@/lib/images";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
@@ -279,7 +280,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((p) => (
             <Link key={p.id} href={`/panel/productos/${p.id}`} className="group space-y-3">
-              <ProductVisual slug={p.category?.slug} className="aspect-[4/3] transition group-hover:scale-[1.02]" />
+              <ProductVisual slug={p.category?.slug} image={productImageUrl(p)} className="aspect-[4/3] transition group-hover:scale-[1.02]" />
               <div>
                 <div className="font-bold">{p.name}</div>
                 <div className="text-sm text-muted">{p.category?.name ?? "Sin categoría"}</div>

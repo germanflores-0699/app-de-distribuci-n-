@@ -1,3 +1,5 @@
+import { productImageUrl } from "@/lib/images";
+import { ProductImageEditor } from "@/components/ProductImageEditor";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -93,7 +95,10 @@ export default async function ProductPage({
             <Icon name="back" className="h-4 w-4" /> Tus productos
           </Link>
           <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[auto_1fr_auto]">
-            <ProductVisual slug={product.category?.slug} className="h-28 w-28 rounded-3xl md:h-36 md:w-36" />
+            <div className="shrink-0 space-y-3">
+              <ProductVisual slug={product.category?.slug} image={productImageUrl(product)} className="h-28 w-28 rounded-3xl md:h-36 md:w-36" />
+              <ProductImageEditor productId={product.id} hasImage={!!product.imageUpdatedAt} />
+            </div>
             <div className="min-w-0 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-sky-accent/15 px-3 py-1 text-xs font-bold text-sky-accent ring-1 ring-sky-accent/30">{product.category?.name ?? "Sin categoría"}</span>
@@ -237,7 +242,7 @@ export default async function ProductPage({
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {similar.map((s) => (
               <div key={s.id} className="space-y-2">
-                <ProductVisual slug={product.category?.slug} />
+                <ProductVisual slug={product.category?.slug} image={productImageUrl(s)} />
                 <div className="font-bold">{s.name}</div>
                 <div className="text-sm text-muted">{s.organization.name} · {s.organization.city}</div>
               </div>

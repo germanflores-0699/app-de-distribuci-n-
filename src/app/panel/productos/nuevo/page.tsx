@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { createProduct } from "../actions";
+import { ImagePicker } from "@/components/ImagePicker";
 
 export default function NewProduct() {
   const [error, action, pending] = useActionState(createProduct, null);
@@ -9,6 +10,7 @@ export default function NewProduct() {
     <form action={action} className="card mx-auto max-w-xl space-y-4">
       <h1 className="text-2xl font-extrabold tracking-tight">Sube tu producto</h1>
       <p className="text-muted">Lo acomodamos en su categoría y te mostramos dónde venderlo.</p>
+      <ImagePicker />
       <div>
         <label className="label" htmlFor="name">Nombre del producto</label>
         <input className="input" id="name" name="name" required placeholder="Ej. Agua con electrolitos sabor limón" />

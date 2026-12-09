@@ -66,8 +66,16 @@ export function CategoryArt({ slug, className = "h-14 w-14" }: { slug?: string |
   );
 }
 
-/** "Foto" del producto mientras no haya imágenes: degradado de su categoría con su ícono. */
-export function ProductVisual({ slug, className = "aspect-[4/3]" }: { slug?: string | null; className?: string }) {
+/** Foto del producto; si la marca aún no sube una, degradado de su categoría con su ilustración. */
+export function ProductVisual({ slug, image, className = "aspect-[4/3]" }: { slug?: string | null; image?: string | null; className?: string }) {
+  if (image) {
+    return (
+      <div className={`relative overflow-hidden rounded-2xl bg-white ${className}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={image} alt="" className="h-full w-full object-cover" loading="lazy" />
+      </div>
+    );
+  }
   const s = categoryStyle(slug);
   return (
     <div className={`relative flex items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${s.bg} ${className}`}>

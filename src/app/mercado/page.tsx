@@ -1,3 +1,4 @@
+import { productImageUrl } from "@/lib/images";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Avatar, CategoryArt, Icon, ProductVisual, categoryStyle } from "@/components/ui";
@@ -74,7 +75,7 @@ export default async function Market({ searchParams }: { searchParams: Promise<{
             {products.map((p) => (
               <div key={p.id} className="group overflow-hidden rounded-3xl bg-surface shadow-soft ring-1 ring-white/5 transition hover:-translate-y-1 hover:shadow-lift">
                 <div className="relative p-2 pb-0">
-                  <ProductVisual slug={p.category?.slug} className="aspect-[4/3]" />
+                  <ProductVisual slug={p.category?.slug} image={productImageUrl(p)} className="aspect-[4/3]" />
                   <span className="absolute top-5 left-5 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-night backdrop-blur">{p.category?.name}</span>
                   {p.priceMxn != null && (
                     <span className="absolute right-5 bottom-3 rounded-full bg-night px-3 py-1.5 text-sm font-bold text-white">${p.priceMxn.toFixed(0)}</span>

@@ -8,6 +8,7 @@ import { requireBrand } from "@/lib/auth";
 import { categorizeByRules } from "@/lib/categorize";
 import { categorizeWithClaude } from "@/lib/categorize-claude";
 import { splitList } from "@/lib/text";
+import { IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/images";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Escribe el nombre del producto."),
@@ -53,6 +54,7 @@ export async function createProduct(_: string | null, form: FormData): Promise<s
       categoryReason: guess.reason,
     },
   });
+  await storeImage(product.id, form.get("image")); // si la foto falla, el producto igual queda guardado
   redirect(`/panel/productos/${product.id}`);
 }
 
@@ -65,4 +67,37 @@ export async function setCategory(form: FormData) {
     data: { categoryId, categorySource: "manual", categoryReason: "Elegida por la marca" },
   });
   revalidatePath(`/panel/productos/${productId}`);
+}
+
+/** Guarda la foto que ya viene en un FormData (campo "image"). Devuelve un error o null. */
+async function storeImage(productId: string, file: FormDataEntryValue | null): Promise<string | null> {
+  if (!(file instanceof File) || file.size === 0) return null;
+  if (!IMAGE_TYPES.includes(file.type)) return "La foto debe ser JPG, PNG o WebP.";
+  if (file.size > MAX_IMAGE_BYTES) return "La foto pesa demasiado (máximo 2 MB).";
+  const data = Buffer.from(await file.arrayBuffer());
+  await db.$transaction([
+    db.productImage.upsert({ where: { productId }, update: { data, type: file.type }, create: { productId, data, type: file.type } }),
+    db.product.update({ where: { id: productId }, data: { imageUpdatedAt: new Date() } }),
+  ]);
+  return null;
+}
+
+export async function uploadProductImage(productId: string, form: FormData): Promise<string | null> {
+  const user = await requireBrand();
+  const product = await db.product.findFirst({ where: { id: productId, organizationId: user.organizationId } });
+  if (!product) return "No encontramos el producto.";
+  const error = await storeImage(productId, form.get("image"));
+  revalidatePath("/", "layout");
+  return error;
+}
+
+export async function removeProductImage(productId: string): Promise<void> {
+  const user = await requireBrand();
+  const product = await db.product.findFirst({ where: { id: productId, organizationId: user.organizationId } });
+  if (!product) return;
+  await db.$transaction([
+    db.productImage.deleteMany({ where: { productId } }),
+    db.product.update({ where: { id: productId }, data: { imageUpdatedAt: null } }),
+  ]);
+  revalidatePath("/", "layout");
 }
