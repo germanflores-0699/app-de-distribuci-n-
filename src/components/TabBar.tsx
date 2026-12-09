@@ -17,7 +17,7 @@ export function TabBar({ loggedIn }: { loggedIn: boolean }) {
   ];
   const active = tabs.findLast((t) => t.match(path));
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-[1000] border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-[1000] border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <div className="mx-auto grid max-w-md grid-cols-4">
         {tabs.map((t) => (
           <Link key={t.href} href={t.href}

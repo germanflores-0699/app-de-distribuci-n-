@@ -30,7 +30,7 @@ export default async function Home() {
   return (
     <div className="space-y-16 md:space-y-24">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-ink text-white">
+      <section className="relative overflow-hidden rounded-[2rem] bg-night text-white">
         <div className="absolute -top-32 -right-24 h-96 w-96 rounded-full bg-brand-700/60 blur-3xl" />
         <div className="absolute -bottom-40 left-1/3 h-80 w-80 rounded-full bg-sky-accent/25 blur-3xl" />
         <div className="relative grid grid-cols-1 items-center gap-10 p-6 md:grid-cols-[1.1fr_1fr] md:p-14">
@@ -47,7 +47,7 @@ export default async function Home() {
               Ellos te piden una prueba con tu link y tú ves quién vuelve a pedir.
             </p>
             <Link href="/registro/marcas"
-              className="flex max-w-lg items-center gap-3 rounded-full bg-white p-2 pl-5 text-ink shadow-lift transition hover:scale-[1.01]">
+              className="flex max-w-lg items-center gap-3 rounded-full bg-white p-2 pl-5 text-night shadow-lift transition hover:scale-[1.01]">
               <Icon name="search" className="h-5 w-5 text-muted" />
               <span className="min-w-0 flex-1 truncate text-sm text-muted md:text-base">¿Qué vendes? Ej. agua con electrolitos</span>
               <span className="btn-brand shrink-0 py-2.5">Empezar <Icon name="arrow" className="h-4 w-4" /></span>
@@ -61,7 +61,7 @@ export default async function Home() {
 
           {/* Vista previa estilo app */}
           <div className="relative mx-auto mb-6 w-full max-w-sm">
-            <div className="rounded-[2rem] bg-white p-4 text-ink shadow-lift">
+            <div className="rounded-[2rem] bg-surface p-4 text-ink ring-1 ring-white/10 shadow-lift">
               <div className="flex items-center gap-3 p-2">
                 <ProductVisual slug="bebidas-funcionales" className="h-14 w-14 [&_svg]:h-7 [&_svg]:w-7" />
                 <div>
@@ -71,7 +71,7 @@ export default async function Home() {
               </div>
               <div className="relative mt-2 mb-3 h-36 overflow-hidden rounded-2xl ring-1 ring-line">
                 <HeroMap center={{ lat: 19.4195, lng: -99.1700 }} zoom={13} points={MAP_POINTS} />
-                <span className="pointer-events-none absolute bottom-2 left-2 z-[500] rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-muted shadow-soft">
+                <span className="pointer-events-none absolute bottom-2 left-2 z-[500] rounded-full bg-night/80 px-2.5 py-1 text-[10px] font-semibold text-white/80 shadow-soft">
                   Ciudad de México
                 </span>
                 <span className="pointer-events-none absolute right-2 bottom-2 z-[500] text-[9px] text-muted/80">© OpenStreetMap © CARTO</span>
@@ -89,7 +89,7 @@ export default async function Home() {
                 ))}
               </div>
             </div>
-            <div className="absolute -bottom-9 -left-6 hidden items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-ink shadow-lift sm:flex">
+            <div className="absolute -bottom-9 -left-6 hidden items-center gap-2 rounded-2xl bg-surface px-4 py-3 text-sm font-semibold text-ink ring-1 ring-white/10 shadow-lift sm:flex">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><Icon name="check" className="h-4 w-4" /></span>
               Café de especialidad pidió prueba
             </div>
@@ -132,7 +132,7 @@ export default async function Home() {
           ].map(([icon, t, d], i) => (
             <div key={t} className="card card-hover space-y-4">
               <div className="flex items-center justify-between">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700"><Icon name={icon} className="h-6 w-6" /></span>
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-700/15 text-brand-400"><Icon name={icon} className="h-6 w-6" /></span>
                 <span className="text-5xl font-black text-line">{i + 1}</span>
               </div>
               <h3 className="text-lg font-bold">{t}</h3>
@@ -148,7 +148,7 @@ export default async function Home() {
           <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">¿Tienes un café, gimnasio o tienda?</h2>
           <p className="text-white/80">Prueba productos nuevos sin arriesgar. Las marcas te mandan su prueba y tú decides si vuelves a pedir.</p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/mercado" className="btn bg-white text-ink hover:bg-white/90">Ver marcas</Link>
+            <Link href="/mercado" className="btn bg-white text-night hover:bg-white/90">Ver marcas</Link>
             <Link href="/registro/marcas" className="btn bg-white/10 ring-1 ring-white/30 hover:bg-white/20">Soy marca</Link>
           </div>
         </div>

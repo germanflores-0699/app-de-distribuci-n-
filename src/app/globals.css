@@ -5,21 +5,26 @@
   --color-brand-50: #eef5ff;
   --color-brand-100: #d9e8ff;
   --color-brand-200: #b6d2ff;
+  --color-brand-400: #5b9bff;
   --color-brand-500: #2b74e8;
   --color-brand-600: #0358cf;
   --color-brand-700: #024fc0;
   --color-brand-800: #023f99;
   --color-brand-900: #01316f;
   --color-sky-accent: #03bffc;
-  --color-ink: #0b0d12;
-  --color-muted: #6b7280;
-  --color-line: #ebedf0;
-  --color-canvas: #f6f7f9;
+  /* Tema oscuro: fondo gris carbón, tarjetas un poco más claras, texto claro. */
+  --color-night: #08090b;   /* portadas oscuras y texto sobre botones blancos */
+  --color-canvas: #111317;  /* fondo de la app */
+  --color-surface: #1a1d23; /* tarjetas, barra inferior */
+  --color-ink: #f3f4f6;     /* texto principal */
+  --color-muted: #9aa1ad;
+  --color-line: #2a2e36;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --shadow-soft: 0 1px 2px rgb(11 13 18 / 0.04), 0 8px 24px -8px rgb(11 13 18 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(11 13 18 / 0.05), 0 18px 40px -12px rgb(11 13 18 / 0.22);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 18px 40px -12px rgb(0 0 0 / 0.7);
 }
 
+html { color-scheme: dark; }
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
@@ -30,37 +35,37 @@ body {
 @layer components {
 /* Botones tipo píldora, como en las apps de movilidad y entregas */
 .btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-black active:scale-[0.98] disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-night transition hover:bg-white/90 active:scale-[0.98] disabled:opacity-50;
 }
 .btn-brand {
   @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-800 active:scale-[0.98] disabled:opacity-50;
 }
 .btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-ink ring-1 ring-line transition hover:bg-canvas active:scale-[0.98];
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-surface px-5 py-3 text-sm font-semibold text-ink ring-1 ring-line transition hover:bg-line active:scale-[0.98];
 }
 .btn-sm {
   @apply px-4 py-2 text-sm;
 }
 .input {
-  @apply w-full rounded-2xl border-0 bg-canvas px-4 py-3 text-ink ring-1 ring-line transition outline-none placeholder:text-muted focus:bg-white focus:ring-2 focus:ring-brand-700;
+  @apply w-full rounded-2xl border-0 bg-canvas px-4 py-3 text-ink ring-1 ring-line transition outline-none placeholder:text-muted focus:bg-surface focus:ring-2 focus:ring-brand-500;
 }
 .label {
   @apply mb-1.5 block text-sm font-semibold text-ink;
 }
 .card {
-  @apply rounded-3xl bg-white p-6 shadow-soft;
+  @apply rounded-3xl bg-surface p-6 shadow-soft ring-1 ring-white/5;
 }
 .card-hover {
   @apply transition hover:-translate-y-0.5 hover:shadow-lift;
 }
 .chip {
-  @apply inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink ring-1 ring-line transition hover:ring-ink whitespace-nowrap;
+  @apply inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm font-semibold text-ink ring-1 ring-line transition hover:ring-muted whitespace-nowrap;
 }
 .chip-active {
-  @apply bg-ink text-white ring-ink;
+  @apply bg-white text-night ring-white;
 }
 .eyebrow {
-  @apply text-xs font-bold uppercase tracking-wider text-brand-700;
+  @apply text-xs font-bold uppercase tracking-wider text-brand-400;
 }
 }
 
@@ -72,3 +77,25 @@ body {
 .leaflet-control-zoom a { border-radius: 9999px !important; border: 0 !important; margin: 4px; box-shadow: var(--shadow-soft); }
 .leaflet-bar { border: 0 !important; }
 .leaflet-popup-content-wrapper { border-radius: 16px; box-shadow: var(--shadow-lift); }
+.leaflet-container { background: #0e0f12 !important; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--color-surface); color: var(--color-ink); }
+.leaflet-container a.leaflet-popup-close-button { color: var(--color-muted); }
+.leaflet-control-attribution { background: rgb(8 9 11 / 0.7) !important; color: #7d8590 !important; font-size: 9px; }
+.leaflet-control-attribution a { color: #9aa1ad !important; }
+
+/* Marcadores tipo app de entregas */
+.mu9-pin {
+  position: absolute; transform: translate(-50%, -100%);
+  min-width: 26px; height: 26px; padding: 0 8px; border-radius: 9999px;
+  display: flex; align-items: center; justify-content: center;
+  background: #1a1d23; color: #fff; font: 700 12px/1 var(--font-sans);
+  border: 2px solid #5b9bff; box-shadow: 0 6px 16px rgb(0 0 0 / 0.5);
+}
+.mu9-pin::after {
+  content: ""; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+  border: 5px solid transparent; border-top-color: #5b9bff; border-bottom: 0;
+}
+.mu9-pin-top { background: #024fc0; border-color: #fff; height: 30px; min-width: 30px; font-size: 13px; }
+.mu9-pin-top::after { border-top-color: #fff; }
+.mu9-pin-brand { background: #fff; color: #08090b; border-color: #fff; }
+.mu9-pin-brand::after { border-top-color: #fff; }

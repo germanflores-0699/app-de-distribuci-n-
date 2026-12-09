@@ -21,10 +21,10 @@ export default function HeroMap({ center, zoom, points }: { center: HeroPoint; z
       boxZoom={false}
       keyboard={false}
     >
-      <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" />
+      <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
       {points.map((p, i) => (
         <CircleMarker key={i} center={[p.lat, p.lng]} radius={7}
-          pathOptions={{ color: "#ffffff", weight: 3, fillColor: "#024FC0", fillOpacity: 1 }} />
+          pathOptions={{ color: "#5b9bff", weight: 3, fillColor: "#024FC0", fillOpacity: 1 }} />
       ))}
     </MapContainer>
   );

@@ -49,6 +49,7 @@ model Organization {
   trialOffer     TrialOffer?
   trialsAsBrand  TrialRequest[] @relation("BrandTrials")
   trialsAsShop   TrialRequest[] @relation("ShopTrials")
+  contactsSent   ContactRequest[]
 }
 
 model User {
@@ -105,6 +106,7 @@ model Product {
   categoryReason String?
   published      Boolean  @default(true)
   createdAt      DateTime @default(now())
+  contacts       ContactRequest[]
 }
 
 // Directorio de comercios (puntos de venta), llenado por un proveedor (Google Places, CSV, semilla).
@@ -125,6 +127,7 @@ model Place {
   website    String?
   createdAt  DateTime @default(now())
   claimedBy  Organization?
+  contacts   ContactRequest[]
 }
 
 // Uso medido por empresa, para cobrar después por plan.
@@ -198,4 +201,24 @@ model Reorder {
   deliveredAt DateTime?
 
   @@index([trialId])
+}
+
+// La marca pica "Contactar" en un comercio del directorio: queda la solicitud de que quiere
+// meter su producto ahí. Si el comercio ya tiene cuenta la ve en su panel; si no, queda en
+// la lista "Por contactar" de MU9 y aparece en su panel en cuanto se registre.
+model ContactRequest {
+  id          String   @id @default(cuid())
+  brand       Organization @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  brandId     String
+  place       Place    @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  placeId     String
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productId   String?
+  message     String
+  status      String   @default("SENT") // SENT | INTERESTED | DECLINED
+  createdAt   DateTime @default(now())
+  answeredAt  DateTime?
+
+  @@unique([brandId, placeId])
+  @@index([placeId])
 }

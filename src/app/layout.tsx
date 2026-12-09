@@ -21,7 +21,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="es" className={jakarta.variable}>
       <body>
-        <header className="sticky top-0 z-[1000] border-b border-line bg-white/90 backdrop-blur">
+        <header className="sticky top-0 z-[1000] border-b border-line bg-canvas/90 backdrop-blur">
           <nav className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
             <Link href="/"><Logo /></Link>
             <div className="hidden items-center gap-1 md:flex">

@@ -17,7 +17,7 @@ function Segmented({ name, value, onChange, options }: {
       <input type="hidden" name={name} value={value} />
       {options.map((o) => (
         <button key={o.value} type="button" onClick={() => onChange(o.value)} aria-pressed={value === o.value}
-          className={`rounded-xl px-3 py-2.5 text-left transition ${value === o.value ? "bg-white shadow-soft ring-2 ring-brand-700" : "hover:bg-white/60"}`}>
+          className={`rounded-xl px-3 py-2.5 text-left transition ${value === o.value ? "bg-surface shadow-soft ring-2 ring-brand-500" : "hover:bg-surface/60"}`}>
           <span className="block font-bold">{o.label}</span>
           <span className="block text-xs text-muted">{o.hint}</span>
         </button>
@@ -87,8 +87,8 @@ export function OfferForm({
           </div>
         </div>
 
-        <div className="rounded-2xl bg-brand-50 p-4 text-brand-900">
-          <p className="text-xs font-semibold tracking-wide text-brand-700 uppercase">Así lo verá el negocio</p>
+        <div className="rounded-2xl bg-brand-700/15 p-4 text-brand-200">
+          <p className="text-xs font-semibold tracking-wide text-brand-400 uppercase">Así lo verá el negocio</p>
           <p className="mt-1 font-bold">{sentence}</p>
         </div>
 

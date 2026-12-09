@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { categorizeByRules } from "../src/lib/categorize";
+import { contactMessage } from "../src/lib/contacts";
 import { MX_STATES, STATE_NAMES, distanceKm, locate } from "../src/lib/geo";
 import { classify, offerPieces, summarize, summarizeBy } from "../src/lib/performance";
 import { canMove, offerSentence, offerSummary, shipsTo, toCsv, whatsappLink } from "../src/lib/trials";
@@ -176,5 +177,14 @@ describe("desempeño", () => {
     const byState = summarizeBy(trials, (t) => t.state);
     expect(byState.map((g) => g.name)).toEqual(["Jalisco", "Coahuila"]);
     expect(byState[1]).toMatchObject({ received: 2, sellThrough: 25, reorderRate: 0 });
+  });
+});
+
+describe("contactar comercios", () => {
+  it("arma el mensaje con producto y link", () => {
+    expect(contactMessage("LYTO", "LYTO Limón", "Café Origen", "https://mu9.mx/registro/abc")).toBe(
+      "Hola, Café Origen. Nos gustaría ver cómo meter LYTO Limón de LYTO en su negocio. Pueden pedir su prueba sin costo aquí: https://mu9.mx/registro/abc",
+    );
+    expect(contactMessage("LYTO", null, "Gym Uno", null)).toBe("Hola, Gym Uno. Nos gustaría ver cómo meter los productos de LYTO en su negocio.");
   });
 });

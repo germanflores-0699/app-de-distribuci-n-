@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { addReorder, reportSales } from "./desempeno/actions";
+import { answerContact } from "./contactos/actions";
 import { Avatar, Icon, ProductVisual, Stat } from "@/components/ui";
 import { NextSteps } from "@/components/NextSteps";
 import { CopyLink } from "@/components/CopyLink";
@@ -14,7 +15,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
   const sp = await searchParams;
 
   if (org.kind === "SHOP") {
-    const [brands, trials] = await Promise.all([
+    const [brands, trials, contacts] = await Promise.all([
       db.organization.findMany({
         where: { kind: "BRAND", products: { some: { published: true } } },
         include: {
@@ -29,6 +30,13 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
         include: { brand: true, reorders: { orderBy: { createdAt: "desc" } } },
         orderBy: { createdAt: "desc" },
       }),
+      org.placeId
+        ? db.contactRequest.findMany({
+            where: { placeId: org.placeId },
+            include: { brand: { include: { inviteLinks: { where: { kind: "SHOP" }, take: 1 } } }, product: true },
+            orderBy: { createdAt: "desc" },
+          })
+        : Promise.resolve([]),
     ]);
     const openWith = new Set(trials.filter((t) => OPEN_STATUSES.includes(t.status)).map((t) => t.brandId));
     const invitedFirst = brands.sort((a, b) =>
@@ -38,11 +46,45 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
       <div className="space-y-6">
         <h1 className="text-3xl font-extrabold tracking-tight">Hola, {org.name}</h1>
         {(sp.bienvenida || sp.prueba) && (
-          <p className="card bg-brand-50 text-brand-900">
+          <p className="card bg-brand-700/15 text-brand-200">
             {trials.length > 0
               ? "Listo, recibimos tu solicitud. La marca la revisa y te avisa cuando la envíe."
               : "Listo, ya tienes cuenta."}
           </p>
+        )}
+
+        {contacts.length > 0 && (
+          <section className="space-y-2">
+            <h2 className="text-xl font-extrabold tracking-tight">Marcas que quieren entrar a tu negocio</h2>
+            {contacts.map((c) => (
+              <div key={c.id} className="card space-y-3">
+                <div className="flex items-center gap-3">
+                  <Avatar name={c.brand.name} />
+                  <div className="min-w-0">
+                    <p className="font-bold">{c.brand.name}</p>
+                    {c.product && <p className="truncate text-sm text-muted">{c.product.name}</p>}
+                  </div>
+                </div>
+                <p className="rounded-2xl bg-canvas p-3 text-sm break-words">{c.message}</p>
+                {c.status === "SENT" ? (
+                  <div className="flex flex-wrap gap-2">
+                    {c.brand.inviteLinks[0] ? (
+                      <form action={answerContact.bind(null, c.id, true)}>
+                        <button className="btn-brand btn-sm">Me interesa</button>
+                      </form>
+                    ) : null}
+                    <form action={answerContact.bind(null, c.id, false)}>
+                      <button className="btn-secondary btn-sm">No por ahora</button>
+                    </form>
+                  </div>
+                ) : c.status === "INTERESTED" && c.brand.inviteLinks[0] ? (
+                  <Link href={`/registro/${c.brand.inviteLinks[0].token}`} className="btn btn-sm">Pedir mi prueba</Link>
+                ) : (
+                  <p className="text-sm text-muted">Respondiste: no por ahora.</p>
+                )}
+              </div>
+            ))}
+          </section>
         )}
 
         {trials.length > 0 && (
@@ -91,7 +133,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-xl font-extrabold tracking-tight">{b.name}</h3>
                 {b.id === org.invitedById && (
-                  <span className="rounded bg-brand-100 px-2 py-0.5 text-xs text-brand-800">Te invitó</span>
+                  <span className="rounded bg-brand-700/25 px-2 py-0.5 text-xs text-brand-200">Te invitó</span>
                 )}
                 {canAsk && (
                   <Link href={`/registro/${b.inviteLinks[0].token}`} className="btn ml-auto">Pedir prueba</Link>
@@ -99,7 +141,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
               </div>
               <p className="text-sm text-muted">{b.city}{b.state ? `, ${b.state}` : ""} · Envía a: {coverageLabel(b)}</p>
               {b.trialOffer?.active && (
-                <p className="text-sm text-brand-800">{b.trialOffer.title}{offerSummary(b.trialOffer) ? ` · ${offerSummary(b.trialOffer)}` : ""}</p>
+                <p className="text-sm text-brand-200">{b.trialOffer.title}{offerSummary(b.trialOffer) ? ` · ${offerSummary(b.trialOffer)}` : ""}</p>
               )}
               <ul className="list-disc pl-5">
                 {b.products.map((p) => (
@@ -115,7 +157,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
     );
   }
 
-  const [products, invite, shopsInvited, offer, trialCounts] = await Promise.all([
+  const [products, invite, shopsInvited, offer, trialCounts, contactCount] = await Promise.all([
     db.product.findMany({
       where: { organizationId: org.id },
       include: { category: true },
@@ -125,6 +167,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
     db.organization.count({ where: { invitedById: org.id } }),
     db.trialOffer.findUnique({ where: { organizationId: org.id } }),
     db.trialRequest.groupBy({ by: ["status"], where: { brandId: org.id }, _count: true }),
+    db.contactRequest.count({ where: { brandId: org.id } }),
   ]);
   const counts = Object.fromEntries(trialCounts.map((s) => [s.status, s._count]));
   const h = await headers();
@@ -161,21 +204,21 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
 
       <div className="grid gap-4 md:grid-cols-2">
         {shareLink && (
-          <div className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white">
+          <div className="relative overflow-hidden rounded-3xl bg-night p-6 text-white">
             <div className="absolute -top-16 -right-16 h-48 w-48 rounded-full bg-brand-700/60 blur-2xl" />
             <div className="relative space-y-3">
               <div className="flex items-center gap-2 text-sm font-semibold text-white/70"><Icon name="link" className="h-4 w-4" /> Tu link de prueba</div>
               <p className="text-lg font-bold">Compártelo y los negocios te piden la prueba solos.</p>
               <code className="block truncate rounded-2xl bg-white/10 px-4 py-3 text-sm ring-1 ring-white/15">{shareLink}</code>
               <a href={`https://wa.me/?text=${encodeURIComponent(`Pide una prueba de ${org.name} aquí: ${shareLink}`)}`} target="_blank" rel="noreferrer"
-                className="btn bg-white text-ink hover:bg-white/90 btn-sm"><Icon name="whatsapp" className="h-4 w-4" /> Compartir por WhatsApp</a>
+                className="btn bg-white text-night hover:bg-white/90 btn-sm"><Icon name="whatsapp" className="h-4 w-4" /> Compartir por WhatsApp</a>
               <CopyLink url={shareLink} className="btn btn-sm ml-2 bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20" />
             </div>
           </div>
         )}
         <div className="card space-y-3">
           <div className="flex items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-50 text-brand-700"><Icon name="gift" /></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-700/15 text-brand-400"><Icon name="gift" /></span>
             <h2 className="font-bold">Oferta de prueba</h2>
             <Link href="/panel/oferta" className="ml-auto text-sm font-semibold underline-offset-4 hover:underline">Editar</Link>
           </div>
@@ -191,7 +234,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Link href="/panel/pruebas" className="card card-hover space-y-4">
           <div className="flex items-center gap-2">
             <h2 className="font-bold">Solicitudes de prueba</h2>
@@ -205,6 +248,14 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
               </div>
             ))}
           </div>
+        </Link>
+        <Link href="/panel/contactos" className="card card-hover flex items-center gap-4">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-700/25 text-brand-200"><Icon name="sparkle" className="h-7 w-7" /></span>
+          <div>
+            <h2 className="font-bold">Comercios que contactaste</h2>
+            <p className="text-sm text-muted">{contactCount} {contactCount === 1 ? "solicitud" : "solicitudes"} · quién respondió</p>
+          </div>
+          <Icon name="arrow" className="ml-auto h-5 w-5 text-muted" />
         </Link>
         <Link href="/panel/desempeno" className="card card-hover flex items-center gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white"><Icon name="chart" className="h-7 w-7" /></span>
@@ -220,7 +271,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
         <h2 className="text-2xl font-extrabold tracking-tight">Tus productos</h2>
         {products.length === 0 && (
           <Link href="/panel/productos/nuevo" className="card card-hover flex flex-col items-center gap-3 border-2 border-dashed border-line py-12 text-center shadow-none">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-700"><Icon name="plus" className="h-7 w-7" /></span>
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-700/15 text-brand-400"><Icon name="plus" className="h-7 w-7" /></span>
             <span className="font-bold">Sube tu primer producto</span>
             <span className="text-sm text-muted">Te mostramos en segundos dónde venderlo.</span>
           </Link>

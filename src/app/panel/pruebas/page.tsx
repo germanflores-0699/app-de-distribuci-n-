@@ -11,7 +11,7 @@ const BADGE: Record<string, string> = {
   REQUESTED: "bg-amber-100 text-amber-900",
   APPROVED: "bg-sky-100 text-sky-900",
   SHIPPED: "bg-indigo-100 text-indigo-900",
-  RECEIVED: "bg-brand-100 text-brand-900",
+  RECEIVED: "bg-brand-700/25 text-brand-200",
   REJECTED: "bg-line text-muted",
 };
 

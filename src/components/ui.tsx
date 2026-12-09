@@ -98,7 +98,7 @@ export function ScoreRing({ score, size = 48 }: { score: number; size?: number }
 
 export function Stat({ label, value, icon }: { label: string; value: ReactNode; icon?: string }) {
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-soft">
+    <div className="rounded-3xl bg-surface p-5 shadow-soft ring-1 ring-white/5">
       <div className="flex items-center gap-2 text-sm font-medium text-muted">
         {icon && <Icon name={icon} className="h-4 w-4" />}
         {label}

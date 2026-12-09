@@ -9,6 +9,8 @@ import { setCategory } from "../actions";
 import { SHOP_TYPES } from "@/lib/shop-types";
 import { STATE_NAMES } from "@/lib/geo";
 import { TRIAL_STATUS, whatsappLink } from "@/lib/trials";
+import { CONTACT_STATUS } from "@/lib/contacts";
+import { contactPlace } from "../../contactos/actions";
 import { headers } from "next/headers";
 import { Avatar, Icon, ProductVisual, ScoreRing } from "@/components/ui";
 
@@ -49,7 +51,7 @@ export default async function ProductPage({
         ? {}
         : { state: { in: coveredStates } };
 
-  const [categories, places, similar, invite, trials] = await Promise.all([
+  const [categories, places, similar, invite, trials, contacts] = await Promise.all([
     db.category.findMany({ orderBy: { name: "asc" } }),
     db.place.findMany({ where: placeWhere, include: { claimedBy: true } }),
     product.categoryId
@@ -61,7 +63,9 @@ export default async function ProductPage({
       : Promise.resolve([]),
     db.inviteLink.findFirst({ where: { organizationId: org.id, kind: "SHOP" } }),
     db.trialRequest.findMany({ where: { brandId: org.id }, orderBy: { createdAt: "asc" }, select: { shopId: true, status: true } }),
+    db.contactRequest.findMany({ where: { brandId: org.id }, select: { placeId: true, status: true } }),
   ]);
+  const contactByPlace = new Map(contacts.map((c) => [c.placeId, c.status]));
 
   const matches = product.category
     ? matchPlaces(origin, splitList(product.category.shopTypes), places, radiusKm)
@@ -81,7 +85,7 @@ export default async function ProductPage({
   return (
     <div className="space-y-8">
       {/* Encabezado oscuro, mismo estilo que la portada */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-ink text-white">
+      <section className="relative overflow-hidden rounded-[2rem] bg-night text-white">
         <div className="absolute -top-32 -right-24 h-96 w-96 rounded-full bg-brand-700/60 blur-3xl" />
         <div className="absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-sky-accent/20 blur-3xl" />
         <div className="relative space-y-7 p-6 md:p-10">
@@ -100,12 +104,12 @@ export default async function ProductPage({
             </div>
             <form action={setCategory} className="flex gap-2 md:w-60 md:flex-col">
               <input type="hidden" name="productId" value={product.id} />
-              <select name="categoryId" defaultValue={product.categoryId ?? ""} className="input bg-white/10 text-sm text-white ring-white/20 focus:bg-white/15 [&_option]:text-ink" aria-label="Categoría">
+              <select name="categoryId" defaultValue={product.categoryId ?? ""} className="input bg-white/10 text-sm text-white ring-white/20 focus:bg-white/15 [&_option]:text-night" aria-label="Categoría">
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
-              <button className="btn btn-sm shrink-0 bg-white text-ink hover:bg-white/90">Cambiar categoría</button>
+              <button className="btn btn-sm shrink-0 bg-white text-night hover:bg-white/90">Cambiar categoría</button>
             </form>
           </div>
 
@@ -133,7 +137,7 @@ export default async function ProductPage({
               Ordenados por afinidad: {scope === "cerca" ? "tipo de negocio, cercanía y reputación." : "tipo de negocio y reputación."}
             </p>
           </div>
-          <div className="no-scrollbar ml-auto flex max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1 shadow-soft">
+          <div className="no-scrollbar ml-auto flex max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1 shadow-soft ring-1 ring-line">
             {([
               ["nacional", org.shipsNationwide ? "Toda la República" : "Donde envío"],
               ["estado", "Por estado"],
@@ -150,7 +154,7 @@ export default async function ProductPage({
         {scope === "estado" && (
           <form className="flex max-w-md gap-2">
             <input type="hidden" name="alcance" value="estado" />
-            <select name="estado" defaultValue={selectedState ?? ""} className="input bg-white" aria-label="Estado">
+            <select name="estado" defaultValue={selectedState ?? ""} className="input" aria-label="Estado">
               {coveredStates.map((s) => <option key={s}>{s}</option>)}
             </select>
             <button className="btn btn-sm">Ver</button>
@@ -170,7 +174,7 @@ export default async function ProductPage({
         {matches.length > 0 && (
           <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:px-0">
             {matches.slice(0, 3).map((m, i) => (
-              <div key={m.id} className={`relative w-72 shrink-0 snap-start overflow-hidden rounded-3xl p-5 text-white shadow-lift md:w-auto ${["bg-brand-700", "bg-ink", "bg-gradient-to-br from-brand-800 to-sky-accent"][i]}`}>
+              <div key={m.id} className={`relative w-72 shrink-0 snap-start overflow-hidden rounded-3xl p-5 text-white shadow-lift md:w-auto ${["bg-brand-700", "bg-night", "bg-gradient-to-br from-brand-800 to-sky-accent"][i]}`}>
                 <div className="absolute -top-10 -right-10 h-32 w-32 rounded-full bg-white/10" />
                 <div className="relative flex items-start justify-between gap-3">
                   <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold">#{i + 1} mejor opción</span>
@@ -184,8 +188,8 @@ export default async function ProductPage({
                   <div className="truncate text-sm text-white/70">{m.fitTypes.map((t) => SHOP_TYPES[t] ?? t).join(", ")}</div>
                   <div className="flex items-center gap-1 text-sm text-white/70"><Icon name="pin" className="h-4 w-4" />{m.city}</div>
                 </div>
-                <div className="relative mt-4 text-sm [&_a]:bg-white [&_a]:text-ink [&_span]:bg-white/15 [&_span]:text-white">
-                  <Relation place={m} trialStatus={m.claimedBy ? trialByShop.get(m.claimedBy.id) : undefined} brandId={org.id} brandName={org.name} link={link} />
+                <div className="relative mt-4 text-sm [&_.contact]:bg-white [&_.contact]:text-night [&_.pill]:bg-white/15 [&_.pill]:text-white">
+                  <Relation place={m} trialStatus={m.claimedBy ? trialByShop.get(m.claimedBy.id) : undefined} contactStatus={contactByPlace.get(m.id)} productId={product.id} brandId={org.id} brandName={org.name} link={link} />
                 </div>
               </div>
             ))}
@@ -210,7 +214,7 @@ export default async function ProductPage({
                     <span>{m.distanceKm < 10 ? m.distanceKm.toFixed(1) : Math.round(m.distanceKm)} km</span>
                   </div>
                   <div className="mt-2 text-sm empty:hidden">
-                    <Relation place={m} trialStatus={m.claimedBy ? trialByShop.get(m.claimedBy.id) : undefined} brandId={org.id} brandName={org.name} link={link} />
+                    <Relation place={m} trialStatus={m.claimedBy ? trialByShop.get(m.claimedBy.id) : undefined} contactStatus={contactByPlace.get(m.id)} productId={product.id} brandId={org.id} brandName={org.name} link={link} />
                   </div>
                 </div>
                 <ScoreRing score={m.score} />
@@ -249,28 +253,47 @@ export default async function ProductPage({
 function Relation({
   place,
   trialStatus,
+  contactStatus,
+  productId,
   brandId,
   brandName,
   link,
 }: {
-  place: { phone: string | null; claimedBy: { invitedById: string | null } | null };
+  place: { id: string; phone: string | null; claimedBy: { invitedById: string | null } | null };
   trialStatus?: string;
+  contactStatus?: string;
+  productId: string;
   brandId: string;
   brandName: string;
   link: string | null;
 }) {
-  if (trialStatus) return <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-800">Prueba: {TRIAL_STATUS[trialStatus]}</span>;
-  if (place.claimedBy) {
-    return <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">{place.claimedBy.invitedById === brandId ? "Registrado con tu link" : "En la plataforma"}</span>;
+  const pill = "pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold";
+  if (trialStatus) return <span className={`${pill} bg-brand-700/25 text-brand-200`}>Prueba: {TRIAL_STATUS[trialStatus]}</span>;
+  if (place.claimedBy?.invitedById === brandId && !contactStatus) {
+    return <span className={`${pill} bg-emerald-500/15 text-emerald-300`}>Registrado con tu link</span>;
   }
   const wa = link
     ? whatsappLink(place.phone, `Hola, somos ${brandName}. Nos gustaría que prueben nuestro producto en su negocio. Pueden pedir su prueba aquí: ${link}`)
     : null;
-  return wa ? (
-    <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3 py-1.5 text-xs font-bold text-white hover:brightness-95">
-      <Icon name="whatsapp" className="h-4 w-4" /> Invitar por WhatsApp
-    </a>
-  ) : (
-    null
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {contactStatus ? (
+        <span className={`${pill} ${contactStatus === "INTERESTED" ? "bg-emerald-500/15 text-emerald-300" : contactStatus === "DECLINED" ? "bg-white/10 text-muted" : "bg-brand-700/25 text-brand-200"}`}>
+          <Icon name="check" className="h-3.5 w-3.5" /> {CONTACT_STATUS[contactStatus]}
+        </span>
+      ) : (
+        <form action={contactPlace.bind(null, productId, place.id)}>
+          <button className="contact inline-flex items-center gap-1.5 rounded-full bg-brand-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-600 active:scale-[0.98]">
+            <Icon name="sparkle" className="h-4 w-4" /> Contactar
+          </button>
+        </form>
+      )}
+      {wa && (
+        <a href={wa} target="_blank" rel="noreferrer" aria-label="WhatsApp"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#25D366] text-white hover:brightness-95">
+          <Icon name="whatsapp" className="h-4 w-4" />
+        </a>
+      )}
+    </div>
   );
 }

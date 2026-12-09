@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function CopyLink({ url, className = "" }: { url: string; className?: string }) {
+export function CopyLink({ url, className = "", label = "Copiar link" }: { url: string; className?: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button type="button" className={className}
@@ -10,12 +10,12 @@ export function CopyLink({ url, className = "" }: { url: string; className?: str
         try {
           await navigator.clipboard.writeText(url);
         } catch {
-          window.prompt("Copia tu link:", url);
+          window.prompt("Copia:", url);
         }
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }}>
-      {copied ? "¡Copiado!" : "Copiar link"}
+      {copied ? "¡Copiado!" : label}
     </button>
   );
 }

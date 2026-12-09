@@ -55,7 +55,7 @@ export default async function PerformancePage() {
         </div>
         <div className="card">
           <div className="text-sm text-muted">Volvieron a pedir</div>
-          <div className="text-3xl font-extrabold tracking-tight text-brand-700">{pct(total.reorderRate)}</div>
+          <div className="text-3xl font-extrabold tracking-tight text-brand-400">{pct(total.reorderRate)}</div>
           <div className="text-sm text-muted">{total.reordered} de {total.received} negocios</div>
         </div>
       </div>

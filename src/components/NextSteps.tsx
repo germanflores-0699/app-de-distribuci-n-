@@ -58,8 +58,8 @@ export function NextSteps({ s, title = "Tus siguientes pasos" }: { s: StepsState
       <ol className="space-y-3">
         {steps.map((st, i) => (
           <li key={st.title}
-            className={`flex items-start gap-3 rounded-2xl p-4 sm:items-center ${i === nextIndex ? "bg-brand-50 ring-2 ring-brand-700" : "bg-canvas"}`}>
-            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${st.done ? "bg-emerald-500 text-white" : i === nextIndex ? "bg-brand-700 text-white" : "bg-white text-muted ring-1 ring-line"}`}>
+            className={`flex items-start gap-3 rounded-2xl p-4 sm:items-center ${i === nextIndex ? "bg-brand-700/15 ring-2 ring-brand-700" : "bg-canvas"}`}>
+            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${st.done ? "bg-emerald-500 text-white" : i === nextIndex ? "bg-brand-700 text-white" : "bg-surface text-muted ring-1 ring-line"}`}>
               {st.done ? <Icon name="check" className="h-5 w-5" /> : i + 1}
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center">

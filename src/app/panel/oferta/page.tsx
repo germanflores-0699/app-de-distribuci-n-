@@ -19,7 +19,7 @@ export default async function OfferPage({ searchParams }: { searchParams: Promis
     const steps = await stepsState(org);
     return (
       <div className="mx-auto max-w-2xl space-y-6">
-        <div className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white">
+        <div className="relative overflow-hidden rounded-3xl bg-night p-6 text-white">
           <div className="absolute -top-16 -right-16 h-48 w-48 rounded-full bg-brand-700/60 blur-2xl" />
           <div className="relative space-y-2">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500"><Icon name="check" className="h-6 w-6" /></span>
@@ -39,7 +39,7 @@ export default async function OfferPage({ searchParams }: { searchParams: Promis
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <Link href="/panel" className="text-sm text-muted hover:text-ink">← Tu panel</Link>
-        {isNew && <p className="mt-3 text-sm font-semibold text-brand-700">Paso 1 de 4</p>}
+        {isNew && <p className="mt-3 text-sm font-semibold text-brand-400">Paso 1 de 4</p>}
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{isNew ? "¡Bienvenido! Arma tu oferta de prueba" : "Oferta de prueba y cobertura"}</h1>
         <p className="text-muted">
           Esto es lo que ven los negocios cuando abren tu link. Ahí se registran,

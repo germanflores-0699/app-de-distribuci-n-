@@ -21,7 +21,7 @@ export default async function Market({ searchParams }: { searchParams: Promise<{
   return (
     <div className="space-y-10">
       {/* Encabezado oscuro con categorías, mismo estilo que la portada */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-ink text-white">
+      <section className="relative overflow-hidden rounded-[2rem] bg-night text-white">
         <div className="absolute -top-32 -right-24 h-96 w-96 rounded-full bg-brand-700/60 blur-3xl" />
         <div className="absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-sky-accent/20 blur-3xl" />
         <div className="relative space-y-7 p-6 md:p-10">
@@ -36,7 +36,7 @@ export default async function Market({ searchParams }: { searchParams: Promise<{
           </div>
           <div className="no-scrollbar -mx-6 flex gap-3 overflow-x-auto px-6 pb-1 md:-mx-10 md:px-10">
             <Link href="/mercado" className="group w-24 shrink-0 space-y-2 text-center">
-              <div className={`flex aspect-square items-center justify-center rounded-3xl transition group-hover:scale-[1.04] ${!categoria ? "bg-white text-ink" : "bg-white/10 text-white ring-1 ring-white/15"}`}>
+              <div className={`flex aspect-square items-center justify-center rounded-3xl transition group-hover:scale-[1.04] ${!categoria ? "bg-white text-night" : "bg-white/10 text-white ring-1 ring-white/15"}`}>
                 <Icon name="grid" className="h-8 w-8" />
               </div>
               <div className={`text-xs leading-tight font-semibold ${!categoria ? "text-white" : "text-white/60"}`}>Todo</div>
@@ -62,7 +62,7 @@ export default async function Market({ searchParams }: { searchParams: Promise<{
 
       {products.length === 0 ? (
         <div className="card py-16 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-700"><Icon name="store" className="h-7 w-7" /></div>
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-700/15 text-brand-400"><Icon name="store" className="h-7 w-7" /></div>
           <p className="font-bold">Todavía no hay productos aquí</p>
           <p className="text-sm text-muted">Sé la primera marca de esta categoría.</p>
           <Link href="/registro/marcas" className="btn-brand mt-5">Registra tu marca</Link>
@@ -72,12 +72,12 @@ export default async function Market({ searchParams }: { searchParams: Promise<{
           <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">{active ? `Productos de ${active.name.toLowerCase()}` : "Lo más nuevo"}</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {products.map((p) => (
-              <div key={p.id} className="group overflow-hidden rounded-3xl bg-white shadow-soft transition hover:-translate-y-1 hover:shadow-lift">
+              <div key={p.id} className="group overflow-hidden rounded-3xl bg-surface shadow-soft ring-1 ring-white/5 transition hover:-translate-y-1 hover:shadow-lift">
                 <div className="relative p-2 pb-0">
                   <ProductVisual slug={p.category?.slug} className="aspect-[4/3]" />
-                  <span className="absolute top-5 left-5 rounded-full bg-white/90 px-3 py-1 text-xs font-bold backdrop-blur">{p.category?.name}</span>
+                  <span className="absolute top-5 left-5 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-night backdrop-blur">{p.category?.name}</span>
                   {p.priceMxn != null && (
-                    <span className="absolute right-5 bottom-3 rounded-full bg-ink px-3 py-1.5 text-sm font-bold text-white">${p.priceMxn.toFixed(0)}</span>
+                    <span className="absolute right-5 bottom-3 rounded-full bg-night px-3 py-1.5 text-sm font-bold text-white">${p.priceMxn.toFixed(0)}</span>
                   )}
                 </div>
                 <div className="space-y-3 p-5">
@@ -91,7 +91,7 @@ export default async function Market({ searchParams }: { searchParams: Promise<{
                       <div className="truncate text-sm font-semibold">{p.organization.name}</div>
                       <div className="truncate text-xs text-muted">{p.organization.city}</div>
                     </div>
-                    <Icon name="arrow" className="h-5 w-5 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand-700" />
+                    <Icon name="arrow" className="h-5 w-5 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand-400" />
                   </div>
                 </div>
               </div>
