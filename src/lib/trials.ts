@@ -96,3 +96,15 @@ export function whatsappLink(phone: string | null | undefined, text: string): st
   if (national.length !== 10) return null;
   return `https://wa.me/52${national}?text=${encodeURIComponent(text)}`;
 }
+
+/** Frase completa para la marca: "Cada negocio recibe 12 piezas: 6 de regalo y 6 a consignación." */
+export function offerSentence(o: OfferUnits): string {
+  const total = o.freeUnits + o.consignmentUnits;
+  if (total === 0) return "Pon cuántas piezas mandas de regalo o a consignación.";
+  const totalPieces = o.unit === "PACK" && o.packSize ? total * o.packSize : null;
+  const head = `Cada negocio recibe ${quantityLabel(total, o)}${totalPieces ? ` (${totalPieces} piezas en total)` : ""}`;
+  const parts = [];
+  if (o.freeUnits > 0) parts.push(`${o.freeUnits} de regalo`);
+  if (o.consignmentUnits > 0) parts.push(`${o.consignmentUnits} a consignación`);
+  return `${head}: ${parts.join(" y ")}.`;
+}

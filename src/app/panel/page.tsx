@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { addReorder, reportSales } from "./desempeno/actions";
 import { Avatar, Icon, ProductVisual, Stat } from "@/components/ui";
+import { NextSteps } from "@/components/NextSteps";
+import { CopyLink } from "@/components/CopyLink";
 import { OPEN_STATUSES, TRIAL_STATUS, coverageLabel, offerSummary, shipsTo } from "@/lib/trials";
 
 export default async function Panel({ searchParams }: { searchParams: Promise<{ bienvenida?: string; prueba?: string }> }) {
@@ -130,6 +132,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
 
   const totalTrials = Object.values(counts).reduce((a: number, b) => a + Number(b), 0);
   const shareLink = invite ? `${base}/registro/${invite.token}` : null;
+  const onboarding = !offer || products.length === 0 || shopsInvited === 0;
 
   return (
     <div className="space-y-8">
@@ -144,6 +147,10 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           <Link href="/panel/productos/nuevo" className="btn-brand btn-sm"><Icon name="plus" className="h-4 w-4" /> Subir producto</Link>
         </div>
       </div>
+
+      {onboarding && (
+        <NextSteps s={{ brandName: org.name, hasOffer: !!offer, firstProductId: products[0]?.id ?? null, shareLink, shopsInvited }} />
+      )}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Productos" value={products.length} icon="box" />
@@ -162,6 +169,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
               <code className="block truncate rounded-2xl bg-white/10 px-4 py-3 text-sm ring-1 ring-white/15">{shareLink}</code>
               <a href={`https://wa.me/?text=${encodeURIComponent(`Pide una prueba de ${org.name} aquí: ${shareLink}`)}`} target="_blank" rel="noreferrer"
                 className="btn bg-white text-ink hover:bg-white/90 btn-sm"><Icon name="whatsapp" className="h-4 w-4" /> Compartir por WhatsApp</a>
+              <CopyLink url={shareLink} className="btn btn-sm ml-2 bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20" />
             </div>
           </div>
         )}
