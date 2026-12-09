@@ -126,11 +126,41 @@ export function Stat({ label, value, icon }: { label: string; value: ReactNode; 
   );
 }
 
+/** Logo de Mu9: el 9 acostado es una camioneta que lleva la caja (lo que sea) a cualquier lado. */
+export function LogoMark({ className = "h-9 w-auto" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 140 100" className={className} role="img" aria-label="Mu9">
+      <defs>
+        <mask id="mu9-cut" maskUnits="userSpaceOnUse">
+          <rect x="-20" y="-20" width="200" height="140" fill="white" />
+          <circle cx="40" cy="86" r="17" fill="black" />
+          <circle cx="110" cy="86" r="17" fill="black" />
+        </mask>
+        <mask id="mu9-hub" maskUnits="userSpaceOnUse">
+          <rect x="-20" y="-20" width="200" height="140" fill="white" />
+          <circle cx="40" cy="86" r="5" fill="black" />
+          <circle cx="110" cy="86" r="5" fill="black" />
+        </mask>
+      </defs>
+      <rect x="74" y="40" width="32" height="28" rx="4" fill="#FFB020" />
+      <path d="M90,40 V51" stroke="#15161A" strokeWidth="3" strokeLinecap="round" opacity=".35" />
+      <g mask="url(#mu9-cut)" fill="none" stroke="#3D86FF" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="40" cy="48" r="22" />
+        <path d="M40,26 H104 Q122,26 122,62" />
+      </g>
+      <g mask="url(#mu9-hub)" fill="currentColor">
+        <circle cx="40" cy="86" r="13" />
+        <circle cx="110" cy="86" r="13" />
+      </g>
+    </svg>
+  );
+}
+
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 text-lg font-black text-white">9</span>
-      <span className="text-xl font-extrabold tracking-tight">MU9</span>
+      <LogoMark className="h-9 w-auto" />
+      <span className="text-xl font-extrabold tracking-tight">Mu9</span>
     </span>
   );
 }
