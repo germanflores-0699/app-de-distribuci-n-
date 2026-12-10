@@ -23,6 +23,12 @@ npm run dev          # http://localhost:3000
 - Cada marca recibe en su panel su propio link para que los negocios le pidan prueba.
 - Panel → Oferta de prueba: qué incluye la prueba y a qué estados envías.
 - Panel → Solicitudes de prueba: aprobar, marcar enviada o recibida, nota de guía y CSV.
+- Panel → Tus envíos en el mapa: cada prueba aprobada con su ruta (sale de la marca, línea azul lo
+  recorrido, camioneta donde va). La marca pone paquetería y guía al enviar y agrega "En camino, ciudad".
+- `/rastreo/<código>`: rastreo público tipo DHL (etapas, mapa, historial, link a la paquetería). El
+  negocio lo ve desde su panel y puede marcar "Ya lo recibí".
+- Panel → Ventas y comisión: recompras entregadas del mes, comisión de Mu9 y suscripción. La prueba no
+  paga comisión. `/admin/comisiones` muestra el total de todas las marcas a los correos de `MU9_ADMIN_EMAILS`.
 - `npm test` corre las pruebas (categorización, distancias y afinidad).
 
 ## Llaves (todas opcionales en esta etapa)
@@ -31,6 +37,10 @@ npm run dev          # http://localhost:3000
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | Categorizar productos con Claude | Se categoriza por palabras clave |
 | `GOOGLE_PLACES_API_KEY` | Llenar el directorio con comercios reales (Panel → Directorio) | Se usan 34 comercios de ejemplo en CDMX, Torreón, Guadalajara, Monterrey, Puebla, Querétaro y Mérida |
+
+| `MU9_COMMISSION_PCT` | % que cobra Mu9 por recompra | 8 (provisional) |
+| `MU9_SUBSCRIPTION_MXN` | Suscripción mensual de la marca | 499 (provisional) |
+| `MU9_ADMIN_EMAILS` | Correos que ven `/admin/comisiones` | Nadie la ve |
 
 Las llaves van en `.env`, que nunca se sube al repositorio.
 
