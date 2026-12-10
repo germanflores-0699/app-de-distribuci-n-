@@ -18,10 +18,14 @@ const PER_CLICK = 3000; // tope por clic, para que la página no tarde demasiado
 export async function importFromDenue(_: string | null, form: FormData): Promise<string | null> {
   const user = await requireBrand();
   const state = String(form.get("estado") ?? "");
-  const shopType = String(form.get("tipo") ?? "");
+  // "tipos" (varios, separados por coma) para la búsqueda automática; "tipo" para el botón.
+  const shopTypes = String(form.get("tipos") ?? form.get("tipo") ?? "")
+    .split(",")
+    .filter((t) => SCIAN_BY_SHOP_TYPE[t]);
+  const shopType = shopTypes[0] ?? "";
   const stateCode = STATE_CODES[state];
-  const classes = SCIAN_BY_SHOP_TYPE[shopType];
-  if (!stateCode || !classes) return "Elige un estado y un tipo de comercio.";
+  const classes = [...new Set(shopTypes.flatMap((t) => SCIAN_BY_SHOP_TYPE[t]))];
+  if (!stateCode || classes.length === 0) return "Elige un estado y un tipo de comercio.";
   if (!process.env.INEGI_DENUE_TOKEN) return "Falta la clave del INEGI. En cuanto se agregue, este botón trae los comercios.";
 
   let added = 0;
@@ -31,7 +35,7 @@ export async function importFromDenue(_: string | null, form: FormData): Promise
       let job = await db.directoryImport.upsert({
         where: { state_scian: { state, scian } },
         update: {},
-        create: { state, scian, shopType },
+        create: { state, scian, shopType: shopTypesForScian(scian)[0] ?? shopType },
       });
       if (job.total == null) {
         const total = await countDenue(stateCode, scian).catch(() => null);
@@ -62,7 +66,7 @@ export async function importFromDenue(_: string | null, form: FormData): Promise
     await db.usageEvent.create({ data: { organizationId: user.organizationId, kind: "places_search" } });
     revalidatePath("/panel/prospectos");
   }
-  const label = SHOP_TYPES[shopType]?.toLowerCase() ?? "comercios";
+  const label = shopTypes.length > 1 ? "comercios donde encaja tu producto" : (SHOP_TYPES[shopType]?.toLowerCase() ?? "comercios");
   if (fetched === 0) return `Ya tienes todos los de ${label} en ${state} que tiene el INEGI.`;
   return `Listo: ${added.toLocaleString("es-MX")} comercios nuevos de ${label} en ${state}.`;
 }

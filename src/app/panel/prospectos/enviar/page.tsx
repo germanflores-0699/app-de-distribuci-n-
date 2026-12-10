@@ -20,7 +20,7 @@ export default async function ReviewBatch({ searchParams }: { searchParams: Prom
 
   const products = await db.product.findMany({ where: { organizationId: org.id }, include: { category: true }, orderBy: { createdAt: "asc" } });
   const product = products.find((p) => p.id === sp.producto) ?? products[0] ?? null;
-  const f = readFilters(sp, org.state, product);
+  const f = readFilters(sp, org.state, product, org.city);
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
   const [sentToday, offer, invite] = await Promise.all([

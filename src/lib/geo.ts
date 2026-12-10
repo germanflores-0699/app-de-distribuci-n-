@@ -79,3 +79,28 @@ export function locate(city: string, state: string): { lat: number; lng: number 
   const capital = MX_STATES[state] ?? MX_STATES["Ciudad de México"];
   return { lat: capital.lat, lng: capital.lng };
 }
+
+/** Estado más probable para unas coordenadas: el de la ciudad conocida (o capital) más cercana. */
+export function nearestState(point: { lat: number; lng: number }): string {
+  const candidates = [
+    ...Object.values(CITIES).map((c) => ({ lat: c.lat, lng: c.lng, state: c.state })),
+    ...Object.entries(MX_STATES).map(([state, c]) => ({ lat: c.lat, lng: c.lng, state })),
+  ];
+  let best = candidates[0];
+  let bestKm = Infinity;
+  for (const c of candidates) {
+    const d = distanceKm(point, c);
+    if (d < bestKm) {
+      bestKm = d;
+      best = c;
+    }
+  }
+  return best.state;
+}
+
+/** Caja de coordenadas que contiene un círculo de radiusKm (para filtrar en la base de datos). */
+export function boundingBox(center: { lat: number; lng: number }, radiusKm: number) {
+  const dLat = radiusKm / 111;
+  const dLng = radiusKm / (111 * Math.cos((center.lat * Math.PI) / 180));
+  return { minLat: center.lat - dLat, maxLat: center.lat + dLat, minLng: center.lng - dLng, maxLng: center.lng + dLng };
+}

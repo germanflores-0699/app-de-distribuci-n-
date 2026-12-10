@@ -308,3 +308,32 @@ describe("cifrado de contraseñas de correo", () => {
     expect(() => encrypt("x")).toThrow(/MU9_SECRET/);
   });
 });
+
+import { findCity, MX_CITIES } from "../src/lib/mx-cities";
+import { nearestState, boundingBox } from "../src/lib/geo";
+
+describe("buscar por ciudad", () => {
+  it("encuentra la ciudad aunque se escriba sin acentos o a medias", () => {
+    expect(findCity("monterrey")?.state).toBe("Nuevo León");
+    expect(findCity("TORREON")?.name).toBe("Torreón");
+    expect(findCity("ciudad de mex")?.name).toBe("Ciudad de México");
+    expect(findCity("gomez palacio")?.state).toBe("Durango");
+    expect(findCity("ciudad que no existe")).toBeNull();
+    expect(findCity("")).toBeNull();
+  });
+
+  it("todas las ciudades están en un estado válido", () => {
+    for (const c of MX_CITIES) expect(STATE_NAMES).toContain(c.state);
+  });
+
+  it("adivina el estado por coordenadas", () => {
+    expect(nearestState({ lat: 25.67, lng: -100.31 })).toBe("Nuevo León");
+    expect(nearestState({ lat: 25.54, lng: -103.41 })).toBe("Coahuila");
+    expect(nearestState({ lat: 19.43, lng: -99.13 })).toBe("Ciudad de México");
+  });
+
+  it("la caja cubre el radio", () => {
+    const b = boundingBox({ lat: 25.68, lng: -100.31 }, 10);
+    expect(distanceKm({ lat: 25.68, lng: -100.31 }, { lat: b.maxLat, lng: -100.31 })).toBeCloseTo(10, 0);
+  });
+});
