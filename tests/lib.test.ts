@@ -337,3 +337,37 @@ describe("buscar por ciudad", () => {
     expect(distanceKm({ lat: 25.68, lng: -100.31 }, { lat: b.maxLat, lng: -100.31 })).toBeCloseTo(10, 0);
   });
 });
+
+import { defaultLinkTitle, linkPreview } from "../src/lib/link-preview";
+import { linkImageVersion } from "../src/lib/link-version";
+
+describe("link de registro diseñado por la marca", () => {
+  it("usa lo de Mu9 cuando la marca deja todo vacío", () => {
+    const p = linkPreview({ name: "LYTO" }, "1 pieza de regalo", null);
+    expect(p.title).toBe(defaultLinkTitle({ name: "LYTO" }));
+    expect(p.description).toBe("Pide tu prueba sin costo para tu negocio: 1 pieza de regalo.");
+    expect(p.customTitle).toBe(false);
+    expect(p.customImage).toBe(false);
+  });
+  it("usa el título, la descripción y la imagen de la marca", () => {
+    const p = linkPreview({ name: "LYTO" }, "", { title: " Hidrátate con LYTO ", description: "Bebida mexicana", imageType: "image/jpeg" });
+    expect(p.title).toBe("Hidrátate con LYTO");
+    expect(p.description).toBe("Bebida mexicana");
+    expect(p.customImage).toBe(true);
+  });
+  it("cambia la versión de la imagen cuando cambia algo", () => {
+    expect(linkImageVersion(["LYTO", "a"])).not.toBe(linkImageVersion(["LYTO", "b"]));
+    expect(linkImageVersion(["LYTO", "a"])).toBe(linkImageVersion(["LYTO", "a"]));
+  });
+});
+
+import { validRfc } from "../src/lib/fiscal";
+
+describe("datos fiscales del comercio", () => {
+  it("valida el RFC según el tipo de persona", () => {
+    expect(validRfc("GOMA800101AB1", "FISICA")).toBe(true);
+    expect(validRfc("lyt200101ab1", "MORAL")).toBe(true);
+    expect(validRfc("LYT200101AB1", "FISICA")).toBe(false);
+    expect(validRfc("GOMA80010", "FISICA")).toBe(false);
+  });
+});

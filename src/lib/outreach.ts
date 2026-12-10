@@ -104,15 +104,19 @@ export function telLink(phone: string | null | undefined): string | null {
 export function outreachFor(
   d: DraftInput,
   place: { phone: string | null; email: string | null },
-): { whatsapp: string | null; email: string | null; tel: string | null; instagram: string; facebook: string; dm: string } {
+): { whatsapp: string | null; email: string | null; tel: string | null; instagram: string; facebook: string; dm: string; texts: Record<string, string> } {
   const mail = draftEmail(d);
+  const wa = draftWhatsApp(d);
+  const dm = draftDM(d);
   return {
-    whatsapp: whatsappLink(place.phone, draftWhatsApp(d)),
+    // el texto exacto de cada canal, para guardarlo en el historial del comercio
+    texts: { whatsapp: wa, email: `${mail.subject}\n\n${mail.body}`, instagram: dm, facebook: dm, phone: "" },
+    whatsapp: whatsappLink(place.phone, wa),
     email: mailtoLink(place.email, mail.subject, mail.body),
     tel: telLink(place.phone),
     instagram: instagramSearchLink(d.place, d.city),
     facebook: facebookSearchLink(d.place, d.city),
-    dm: draftDM(d),
+    dm,
   };
 }
 

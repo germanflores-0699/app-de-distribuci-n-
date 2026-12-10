@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { baseUrl } from "@/lib/share";
 import { requireBrand } from "@/lib/auth";
 import { sendMail, transportFor } from "@/lib/mailer";
-import { MAX_BATCH, draftEmail } from "@/lib/outreach";
+import { MAX_BATCH, addChannel, draftEmail } from "@/lib/outreach";
 import { offerSummary } from "@/lib/trials";
 
 
@@ -69,13 +69,17 @@ export async function sendApprovedBatch(_: string | null, form: FormData): Promi
     await db.outboundEmail.create({
       data: { brandId: org.id, placeId: place.id, to: place.email!, subject: mail.subject, body: mail.body, status: error ? "FAILED" : "SENT", error, unsubscribeToken: token },
     });
+    // El historial del comercio: si no salió y aún no hay contacto, el fallo se ve en "Correos que no salieron"
+    // y el comercio sigue disponible para otro intento.
+    const existing = await db.contactRequest.findUnique({ where: { brandId_placeId: { brandId: org.id, placeId: place.id } } });
     if (!error) {
-      await db.contactRequest.upsert({
-        where: { brandId_placeId: { brandId: org.id, placeId: place.id } },
-        update: { channels: "email", lastContactAt: new Date() },
-        create: { brandId: org.id, placeId: place.id, productId: product?.id ?? null, message: mail.body, channels: "email", lastContactAt: new Date() },
-      });
+      const contact = existing
+        ? await db.contactRequest.update({ where: { id: existing.id }, data: { channels: addChannel(existing.channels, "email"), lastContactAt: new Date() } })
+        : await db.contactRequest.create({ data: { brandId: org.id, placeId: place.id, productId: product?.id ?? null, message: mail.body, channels: "email", lastContactAt: new Date() } });
+      await db.contactEvent.create({ data: { contactId: contact.id, kind: "SENT", channel: "email", by: "SYSTEM", subject: mail.subject, message: mail.body } });
       await db.usageEvent.create({ data: { organizationId: org.id, kind: "message_sent" } });
+    } else if (existing) {
+      await db.contactEvent.create({ data: { contactId: existing.id, kind: "FAILED", channel: "email", by: "SYSTEM", subject: mail.subject, message: mail.body, error } });
     }
     if (failed >= 3 && sent === 0) break; // algo anda mal con la cuenta; no seguir intentando
     await new Promise((r) => setTimeout(r, PAUSE_MS));

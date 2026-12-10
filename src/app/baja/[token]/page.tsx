@@ -7,11 +7,15 @@ export default async function Unsubscribe({ params }: { params: Promise<{ token:
   const { token } = await params;
   const email = await db.outboundEmail.findUnique({ where: { unsubscribeToken: token }, include: { brand: true } });
   if (email) {
-    await db.contactRequest.upsert({
+    const before = await db.contactRequest.findUnique({ where: { brandId_placeId: { brandId: email.brandId, placeId: email.placeId } }, select: { status: true } });
+    const contact = await db.contactRequest.upsert({
       where: { brandId_placeId: { brandId: email.brandId, placeId: email.placeId } },
       update: { status: "OPTED_OUT", answeredAt: new Date() },
       create: { brandId: email.brandId, placeId: email.placeId, message: email.body, status: "OPTED_OUT", channels: "email", answeredAt: new Date() },
     });
+    if (before?.status !== "OPTED_OUT") {
+      await db.contactEvent.create({ data: { contactId: contact.id, kind: "STATUS", status: "OPTED_OUT", by: "SYSTEM" } });
+    }
   }
   return (
     <div className="mx-auto max-w-md py-16 text-center">

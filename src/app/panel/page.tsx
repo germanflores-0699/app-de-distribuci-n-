@@ -1,3 +1,4 @@
+import { instagramUser, trialRequestText } from "@/lib/trial-notify";
 import { productImageUrl } from "@/lib/images";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -8,7 +9,7 @@ import { answerContact } from "./contactos/actions";
 import { Avatar, Icon, ProductVisual, Stat } from "@/components/ui";
 import { NextSteps } from "@/components/NextSteps";
 import { CopyLink } from "@/components/CopyLink";
-import { OPEN_STATUSES, TRIAL_STATUS, coverageLabel, offerSummary, shipsTo } from "@/lib/trials";
+import { OPEN_STATUSES, TRIAL_STATUS, coverageLabel, offerSummary, shipsTo, whatsappLink } from "@/lib/trials";
 
 export default async function Panel({ searchParams }: { searchParams: Promise<{ bienvenida?: string; prueba?: string }> }) {
   const user = await requireUser();
@@ -28,7 +29,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
       }),
       db.trialRequest.findMany({
         where: { shopId: org.id },
-        include: { brand: true, reorders: { orderBy: { createdAt: "desc" } } },
+        include: { brand: { include: { shareCard: { select: { notifyWhatsApp: true, notifyInstagram: true } } } }, reorders: { orderBy: { createdAt: "desc" } } },
         orderBy: { createdAt: "desc" },
       }),
       org.placeId
@@ -47,11 +48,14 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
       <div className="space-y-6">
         <h1 className="text-3xl font-extrabold tracking-tight">Hola, {org.name}</h1>
         {(sp.bienvenida || sp.prueba) && (
-          <p className="card bg-brand-700/15 text-brand-200">
-            {trials.length > 0
-              ? "Listo, recibimos tu solicitud. La marca la revisa y te avisa cuando la envíe."
-              : "Listo, ya tienes cuenta."}
-          </p>
+          <div className="card space-y-3 bg-brand-700/15 text-brand-200">
+            <p>
+              {trials.length > 0
+                ? `Listo, ${trials[0].brand.name} ya recibió tu solicitud en su panel. La revisa y te avisa cuando la envíe.`
+                : "Listo, ya tienes cuenta."}
+            </p>
+            {trials[0] && <NotifyBrandButtons trial={trials[0]} shopName={org.name} />}
+          </div>
         )}
 
         {contacts.length > 0 && (
@@ -213,6 +217,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
               <a href={`https://wa.me/?text=${encodeURIComponent(`Pide una prueba de ${org.name} aquí: ${shareLink}`)}`} target="_blank" rel="noreferrer"
                 className="btn bg-white text-night hover:bg-white/90 btn-sm"><Icon name="whatsapp" className="h-4 w-4" /> Compartir por WhatsApp</a>
               <CopyLink url={shareLink} className="btn btn-sm ml-2 bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20" />
+              <Link href="/panel/link" className="block text-sm font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline">Diseñar mi link y mi propuesta</Link>
             </div>
           </div>
         )}
@@ -296,6 +301,32 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Botones para que el comercio también le mande su solicitud a la marca por WhatsApp o Instagram. */
+function NotifyBrandButtons({ trial, shopName }: {
+  trial: Parameters<typeof trialRequestText>[2] & { brand: { name: string; shareCard: { notifyWhatsApp: string | null; notifyInstagram: string | null } | null } };
+  shopName: string;
+}) {
+  const card = trial.brand.shareCard;
+  const wa = card?.notifyWhatsApp ? whatsappLink(card.notifyWhatsApp, trialRequestText(trial.brand.name, shopName, trial)) : null;
+  const ig = instagramUser(card?.notifyInstagram);
+  if (!wa && !ig) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-sm text-ink">Avísale también:</span>
+      {wa && (
+        <a href={wa} target="_blank" rel="noreferrer" className="btn btn-sm bg-[#25D366] text-white hover:bg-[#1ebe5a]">
+          <Icon name="whatsapp" className="h-4 w-4" /> Mandar por WhatsApp
+        </a>
+      )}
+      {ig && (
+        <a href={`https://ig.me/m/${ig}`} target="_blank" rel="noreferrer" className="btn btn-sm bg-gradient-to-r from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white">
+          <Icon name="instagram" className="h-4 w-4" /> Mensaje en Instagram
+        </a>
+      )}
     </div>
   );
 }
