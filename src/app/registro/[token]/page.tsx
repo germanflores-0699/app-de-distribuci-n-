@@ -8,6 +8,7 @@ import { SHOP_TYPES } from "@/lib/shop-types";
 import { splitList } from "@/lib/text";
 import { OPEN_STATUSES, TRIAL_STATUS, coverageLabel, offerSummary } from "@/lib/trials";
 import { loadLinkData } from "@/lib/link-data";
+import { askOf, missingDocs } from "@/lib/business-docs";
 import { RegisterForm } from "./register-form";
 import { RequestTrialForm } from "./request-trial-form";
 
@@ -34,7 +35,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ token
   const { token } = await params;
   const invite = await db.inviteLink.findUnique({
     where: { token },
-    include: { organization: { include: { trialOffer: true, products: { where: { published: true }, take: 6 } } } },
+    include: { organization: { include: { trialOffer: true, shareCard: { select: { askFiscal: true, askPhotos: true } }, products: { where: { published: true }, take: 6 } } } },
   });
   if (!invite) notFound();
 
@@ -99,6 +100,8 @@ export default async function RegisterPage({ params }: { params: Promise<{ token
         ) : offer && brand ? (
           <RequestTrialForm
             brandId={brand.id}
+            brandName={brand.name}
+            ask={await missingDocs(user.organizationId, askOf(brand.shareCard))}
             states={STATE_NAMES}
             cities={cities}
             coverage={coverage}
@@ -108,6 +111,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ token
               address: o.address ?? "",
               neighborhood: o.neighborhood ?? "",
               postalCode: o.postalCode ?? "",
+              interior: o.interior ?? "",
               phone: o.phone ?? "",
               socials: o.instagram ?? "",
             }}
@@ -140,6 +144,8 @@ export default async function RegisterPage({ params }: { params: Promise<{ token
         shopTypes={SHOP_TYPES}
         offerTitle={offer?.title ?? null}
         coverage={coverage}
+        brandName={brand?.name ?? null}
+        ask={askOf(brand?.shareCard)}
       />
       <p className="text-center text-sm text-muted">
         ¿Ya tienes cuenta? <Link href={`/entrar?next=/registro/${token}`} className="underline">Entra aquí</Link>

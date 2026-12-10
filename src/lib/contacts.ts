@@ -7,6 +7,7 @@ export function contactMessage(brand: string, product: string | null, place: str
 
 export const CONTACT_STATUS: Record<string, string> = {
   SENT: "Solicitud enviada",
+  REPLIED: "Respondió",
   INTERESTED: "¡Le interesa!",
   DECLINED: "No por ahora",
   OPTED_OUT: "No quiere mensajes",

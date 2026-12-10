@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { CopyLink } from "@/components/CopyLink";
 import { Icon } from "@/components/ui";
@@ -33,6 +34,10 @@ export function LinkForm(props: {
   defaultDescription: string;
   shareLink: string;
   domain: string;
+  offer: { title: string; details: string; sentence: string } | null;
+  notify: { email: string; whatsapp: string; instagram: string };
+  emailConnected: string | null;
+  ask: { fiscal: boolean; photos: boolean };
 }) {
   const [state, formAction, pending] = useActionState<LinkState, FormData>(saveLink, null);
   const [name, setName] = useState(props.brandName);
@@ -113,8 +118,74 @@ export function LinkForm(props: {
           <span className="block text-xs text-muted">Es el texto gris que sale debajo del título. Si lo dejas vacío, pone tu oferta de prueba.</span>
         </label>
 
+        <div className="space-y-3 border-t border-line pt-5">
+          <h2 className="text-lg font-extrabold">Tu propuesta</h2>
+          {props.offer ? (
+            <>
+              <p className="rounded-2xl bg-canvas p-3 text-sm">
+                {props.offer.sentence}{" "}
+                <Link href="/panel/oferta" className="font-semibold underline underline-offset-4">Cambiar piezas o envíos</Link>
+              </p>
+              <label className="block space-y-1.5">
+                <span className="font-semibold">Título de tu propuesta</span>
+                <input name="offerTitle" className="input" defaultValue={props.offer.title} maxLength={80} required />
+              </label>
+              <label className="block space-y-1.5">
+                <span className="font-semibold">Cómo funciona (en tus palabras)</span>
+                <textarea name="offerDetails" className="input min-h-32" defaultValue={props.offer.details} maxLength={1500}
+                  placeholder="Ejemplo: Al registrarte te mandamos 12 piezas a consignación y 12 de prueba para que veas cómo se mueven. Las de prueba se pagan hasta tu siguiente pedido; si no vuelves a pedir, no se cobra nada." />
+                <span className="block text-xs text-muted">Es lo que lee el negocio al abrir tu link, antes de registrarse.</span>
+              </label>
+            </>
+          ) : (
+            <p className="text-sm text-muted">
+              Todavía no armas tu oferta de prueba. <Link href="/panel/oferta" className="font-semibold text-ink underline underline-offset-4">Ármala aquí</Link> y luego vuelve para escribirla a tu manera.
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-3 border-t border-line pt-5">
+          <h2 className="text-lg font-extrabold">¿Qué le pides al negocio al registrarse?</h2>
+          <p className="text-sm text-muted">Siempre: nombre y apellido, correo, teléfono, tipo de negocio y dirección completa con código postal.</p>
+          <input type="hidden" name="askSent" value="1" />
+          <label className="flex items-start gap-3 rounded-2xl bg-canvas p-3">
+            <input type="checkbox" name="askFiscal" defaultChecked={props.ask.fiscal} className="mt-1" />
+            <span><span className="font-semibold">Datos fiscales para facturar</span><span className="block text-xs text-muted">Tipo de persona, RFC, razón social, régimen fiscal, uso de CFDI, C.P. fiscal y Constancia de Situación Fiscal (PDF).</span></span>
+          </label>
+          <label className="flex items-start gap-3 rounded-2xl bg-canvas p-3">
+            <input type="checkbox" name="askPhotos" defaultChecked={props.ask.photos} className="mt-1" />
+            <span><span className="font-semibold">Fotos del negocio</span><span className="block text-xs text-muted">Fachada, refrigerador o exhibidor, e interior.</span></span>
+          </label>
+        </div>
+
+        <div className="space-y-3 border-t border-line pt-5">
+          <h2 className="text-lg font-extrabold">¿A dónde te llegan las solicitudes?</h2>
+          <p className="text-sm text-muted">
+            Siempre te llegan a tu panel, en Pruebas. Además puedes recibirlas por aquí (llena los que quieras):
+          </p>
+          <label className="block space-y-1.5">
+            <span className="flex items-center gap-1.5 font-semibold"><Icon name="mail" className="h-4 w-4" /> Correo</span>
+            <input name="notifyEmail" type="email" className="input" defaultValue={props.notify.email} placeholder="ventas@tumarca.mx" />
+            <span className="block text-xs text-muted">
+              {props.emailConnected
+                ? `Te llega un correo automático con los datos del negocio, enviado desde ${props.emailConnected}.`
+                : <>Para que llegue solo, primero <Link href="/panel/correo" className="font-semibold text-ink underline underline-offset-4">conecta tu correo</Link>.</>}
+            </span>
+          </label>
+          <label className="block space-y-1.5">
+            <span className="flex items-center gap-1.5 font-semibold"><Icon name="whatsapp" className="h-4 w-4" /> WhatsApp</span>
+            <input name="notifyWhatsApp" inputMode="tel" className="input" defaultValue={props.notify.whatsapp} placeholder="871 123 4567" />
+            <span className="block text-xs text-muted">Al pedir la prueba, el negocio ve un botón para mandarte su solicitud a este WhatsApp, ya escrita.</span>
+          </label>
+          <label className="block space-y-1.5">
+            <span className="flex items-center gap-1.5 font-semibold"><Icon name="instagram" className="h-4 w-4" /> Instagram</span>
+            <input name="notifyInstagram" className="input" defaultValue={props.notify.instagram} placeholder="@tumarca" />
+            <span className="block text-xs text-muted">El negocio ve un botón para escribirte por mensaje directo.</span>
+          </label>
+        </div>
+
         <div className="flex flex-wrap items-center gap-3">
-          <button className="btn-brand" disabled={pending}>{pending ? "Guardando..." : "Guardar mi link"}</button>
+          <button className="btn-brand" disabled={pending}>{pending ? "Guardando..." : "Guardar"}</button>
           {state?.ok && !pending && <span className="text-sm font-semibold text-emerald-400">{state.ok}</span>}
           {state?.error && !pending && <span className="text-sm text-red-300">{state.error}</span>}
         </div>

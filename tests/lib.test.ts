@@ -360,3 +360,14 @@ describe("link de registro diseñado por la marca", () => {
     expect(linkImageVersion(["LYTO", "a"])).toBe(linkImageVersion(["LYTO", "a"]));
   });
 });
+
+import { validRfc } from "../src/lib/fiscal";
+
+describe("datos fiscales del comercio", () => {
+  it("valida el RFC según el tipo de persona", () => {
+    expect(validRfc("GOMA800101AB1", "FISICA")).toBe(true);
+    expect(validRfc("lyt200101ab1", "MORAL")).toBe(true);
+    expect(validRfc("LYT200101AB1", "FISICA")).toBe(false);
+    expect(validRfc("GOMA80010", "FISICA")).toBe(false);
+  });
+});
