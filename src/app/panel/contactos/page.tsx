@@ -2,6 +2,8 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireBrand } from "@/lib/auth";
 import { CONTACT_STATUS } from "@/lib/contacts";
+import { CHANNEL_LABEL } from "@/lib/outreach";
+import { splitList } from "@/lib/text";
 import { whatsappLink } from "@/lib/trials";
 import { Avatar, Icon } from "@/components/ui";
 import { CopyLink } from "@/components/CopyLink";
@@ -11,7 +13,8 @@ export default async function ContactsPage() {
   const contacts = await db.contactRequest.findMany({
     where: { brandId: user.organizationId },
     include: { place: { include: { claimedBy: true } }, product: true },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ lastContactAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
+    take: 300,
   });
   const answered = contacts.filter((c) => c.status === "INTERESTED").length;
 
@@ -44,13 +47,21 @@ export default async function ContactsPage() {
                   <p className="truncate font-bold">{c.place.name}</p>
                   <p className="flex items-center gap-1 truncate text-sm text-muted"><Icon name="pin" className="h-3.5 w-3.5" />{c.place.city}{c.product ? ` · ${c.product.name}` : ""}</p>
                 </div>
-                <span className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ${c.status === "INTERESTED" ? "bg-emerald-500/15 text-emerald-300" : c.status === "DECLINED" ? "bg-white/10 text-muted" : "bg-brand-700/25 text-brand-200"}`}>
+                <span className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ${c.status === "INTERESTED" ? "bg-emerald-500/15 text-emerald-300" : c.status === "DECLINED" || c.status === "OPTED_OUT" ? "bg-white/10 text-muted" : "bg-brand-700/25 text-brand-200"}`}>
                   {CONTACT_STATUS[c.status]}
                 </span>
               </div>
-              <p className="rounded-2xl bg-canvas p-3 text-sm break-words text-muted">{c.message}</p>
+              {c.channels && (
+                <p className="text-xs text-muted">
+                  Por {splitList(c.channels).map((ch) => CHANNEL_LABEL[ch] ?? ch).join(", ")}
+                  {c.lastContactAt && ` · ${c.lastContactAt.toLocaleDateString("es-MX", { day: "numeric", month: "short" })}`}
+                </p>
+              )}
+              <p className="line-clamp-4 rounded-2xl bg-canvas p-3 text-sm break-words whitespace-pre-line text-muted">{c.message}</p>
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                {inApp ? (
+                {c.status === "OPTED_OUT" ? (
+                  <span className="text-muted">Pidió no recibir mensajes. No le escribas.</span>
+                ) : inApp ? (
                   <span className="text-muted">Le llegó a su panel en MU9.</span>
                 ) : (
                   <>

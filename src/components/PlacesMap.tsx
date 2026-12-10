@@ -5,7 +5,7 @@ import L from "leaflet";
 import { useMemo, useState } from "react";
 import { MapContainer, TileLayer, Marker, Circle, Popup } from "react-leaflet";
 
-export type MapPoint = { id: string; name: string; city: string; lat: number; lng: number; score: number; distanceKm: number };
+export type MapPoint = { id: string; name: string; city: string; lat: number; lng: number; score: number; distanceKm: number; detail?: string; label?: string };
 
 export const DARK_TILES = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
@@ -84,11 +84,11 @@ export default function PlacesMap({
         {shown.map((p) => {
           const n = rank.get(p.id) ?? 0;
           return (
-            <Marker key={p.id} position={[p.lat, p.lng]} icon={pin(String(n), n <= 3)}>
+            <Marker key={p.id} position={[p.lat, p.lng]} icon={pin(p.label ?? String(n), !p.label && n <= 3)}>
               <Popup>
                 <strong>{p.name}</strong>
                 <br />
-                {p.city} · Afinidad {p.score}/100 · {p.distanceKm < 10 ? p.distanceKm.toFixed(1) : Math.round(p.distanceKm)} km
+                {p.detail ?? `${p.city} · Afinidad ${p.score}/100 · ${p.distanceKm < 10 ? p.distanceKm.toFixed(1) : Math.round(p.distanceKm)} km`}
               </Popup>
             </Marker>
           );

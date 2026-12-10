@@ -50,6 +50,8 @@ model Organization {
   trialsAsBrand  TrialRequest[] @relation("BrandTrials")
   trialsAsShop   TrialRequest[] @relation("ShopTrials")
   contactsSent   ContactRequest[]
+  emailAccount   EmailAccount?
+  outboundEmails OutboundEmail[]
 }
 
 model User {
@@ -120,10 +122,10 @@ model ProductImage {
   updatedAt DateTime @updatedAt
 }
 
-// Directorio de comercios (puntos de venta), llenado por un proveedor (Google Places, CSV, semilla).
+// Directorio de comercios (puntos de venta), llenado por un proveedor (DENUE del INEGI, Google Places, semilla).
 model Place {
   id         String   @id @default(cuid())
-  source     String   // google | seed | csv
+  source     String   // denue | google | seed | csv
   externalId String?  @unique // place_id de Google para no duplicar
   name       String
   address    String?
@@ -136,9 +138,31 @@ model Place {
   reviews    Int?
   phone      String?
   website    String?
+  email      String?
+  neighborhood String? // colonia
+  postalCode String?
+  activity   String?  // giro tal como lo registra el INEGI (ej. "Cafeterías, fuentes de sodas...")
+  size       String?  // personas que trabajan ahí (ej. "0 a 5 personas")
   createdAt  DateTime @default(now())
   claimedBy  Organization?
   contacts   ContactRequest[]
+  outboundEmails OutboundEmail[]
+
+  @@index([state, city])
+}
+
+// Qué ya se trajo del DENUE (por estado y tipo de comercio), para seguir donde se quedó.
+model DirectoryImport {
+  id         String   @id @default(cuid())
+  state      String   // nombre del estado, como en MX_STATES
+  shopType   String   // clave de SHOP_TYPES
+  scian      String   // clase de actividad del INEGI (6 dígitos)
+  nextRecord Int      @default(1) // siguiente registro a pedir
+  total      Int?     // cuántos hay en el INEGI
+  done       Boolean  @default(false)
+  updatedAt  DateTime @updatedAt
+
+  @@unique([state, scian])
 }
 
 // Uso medido por empresa, para cobrar después por plan.
@@ -226,10 +250,48 @@ model ContactRequest {
   product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
   productId   String?
   message     String
-  status      String   @default("SENT") // SENT | INTERESTED | DECLINED
+  status      String   @default("SENT") // SENT | INTERESTED | DECLINED | OPTED_OUT (pidió no recibir más mensajes)
+  channels    String   @default("") // por dónde se le escribió: app,whatsapp,email,instagram,facebook
+  lastContactAt DateTime?
   createdAt   DateTime @default(now())
   answeredAt  DateTime?
 
   @@unique([brandId, placeId])
   @@index([placeId])
+}
+
+// Correo de la marca para el envío automático. Mu9 manda desde la cuenta de la marca (SMTP),
+// así los correos salen con su nombre y las respuestas le llegan a ella.
+model EmailAccount {
+  id             String   @id @default(cuid())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String   @unique
+  fromName       String
+  fromEmail      String
+  smtpHost       String
+  smtpPort       Int      @default(465)
+  smtpUser       String
+  smtpPassword   String   // cifrada con MU9_SECRET (AES-256-GCM)
+  dailyLimit     Int      @default(50)
+  verifiedAt     DateTime? // cuando el correo de prueba salió bien
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+// Cada correo que Mu9 mandó en automático, ya aprobado por la marca.
+model OutboundEmail {
+  id          String   @id @default(cuid())
+  brand       Organization @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  brandId     String
+  place       Place    @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  placeId     String
+  to          String
+  subject     String
+  body        String
+  status      String   @default("SENT") // SENT | FAILED
+  error       String?
+  unsubscribeToken String @unique // link para darse de baja
+  createdAt   DateTime @default(now())
+
+  @@index([brandId, createdAt])
 }

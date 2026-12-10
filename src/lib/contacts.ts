@@ -9,4 +9,5 @@ export const CONTACT_STATUS: Record<string, string> = {
   SENT: "Solicitud enviada",
   INTERESTED: "¡Le interesa!",
   DECLINED: "No por ahora",
+  OPTED_OUT: "No quiere mensajes",
 };

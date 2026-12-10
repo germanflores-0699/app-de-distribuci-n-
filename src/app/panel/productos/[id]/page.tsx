@@ -55,7 +55,16 @@ export default async function ProductPage({
 
   const [categories, places, similar, invite, trials, contacts] = await Promise.all([
     db.category.findMany({ orderBy: { name: "asc" } }),
-    db.place.findMany({ where: placeWhere, include: { claimedBy: true } }),
+    db.place.findMany({
+      where: {
+        ...placeWhere,
+        OR: (product.category ? splitList(product.category.shopTypes) : []).map((t) => ({ types: { contains: t } })),
+      },
+      include: { claimedBy: true },
+      // Con miles de comercios del INEGI, aquí solo se muestran los primeros; la lista completa está en Comercios.
+      orderBy: [{ rating: { sort: "desc", nulls: "last" } }, { email: { sort: "asc", nulls: "last" } }],
+      take: 2000,
+    }),
     product.categoryId
       ? db.product.findMany({
           where: { categoryId: product.categoryId, published: true, NOT: { organizationId: org.id } },
@@ -201,12 +210,22 @@ export default async function ProductPage({
           </div>
         )}
 
+        <Link href={`/panel/prospectos?producto=${product.id}${scope === "estado" && selectedState ? `&estado=${encodeURIComponent(selectedState)}` : ""}`}
+          className="card card-hover flex items-center gap-4 p-4 ring-1 ring-brand-600/40">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white"><Icon name="search" className="h-6 w-6" /></span>
+          <div className="min-w-0">
+            <div className="font-bold">Ver todos los comercios reales y escribirles</div>
+            <div className="text-sm text-muted">Miles de negocios del INEGI por estado y ciudad, con WhatsApp, correo y envío automático.</div>
+          </div>
+          <Icon name="arrow" className="ml-auto h-5 w-5 shrink-0 text-muted" />
+        </Link>
+
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_1.1fr]">
           <div className="no-scrollbar order-2 grid grid-cols-1 content-start gap-3 sm:grid-cols-2 lg:order-1 lg:max-h-[34rem] lg:grid-cols-1 lg:overflow-y-auto lg:pr-1">
             {matches.length === 0 && (
               <div className="card text-center text-muted">No encontramos negocios {where}. Prueba con otro alcance.</div>
             )}
-            {matches.slice(3).map((m) => (
+            {matches.slice(3, 60).map((m) => (
               <div key={m.id} className="card flex items-center gap-4 p-4 transition hover:shadow-lift">
                 <Avatar name={m.name} />
                 <div className="min-w-0 flex-1">
@@ -228,7 +247,7 @@ export default async function ProductPage({
           </div>
           <div className="order-1 lg:order-2">
             <div className="overflow-hidden rounded-3xl shadow-soft">
-              <PlacesMap center={origin} radiusKm={radiusKm} points={matches.map((m) => ({ id: m.id, name: m.name, city: m.city, lat: m.lat, lng: m.lng, score: m.score, distanceKm: m.distanceKm }))} />
+              <PlacesMap center={origin} radiusKm={radiusKm} points={matches.slice(0, 300).map((m) => ({ id: m.id, name: m.name, city: m.city, lat: m.lat, lng: m.lng, score: m.score, distanceKm: m.distanceKm }))} />
             </div>
           </div>
         </div>

@@ -21,6 +21,7 @@ export async function discover(_: string | null, form: FormData): Promise<string
     const created = await savePlaces(googlePlaces, found, city, center.state, [shopType]);
     await db.usageEvent.create({ data: { organizationId: user.organizationId, kind: "places_search" } });
     revalidatePath("/panel/directorio");
+    revalidatePath("/panel/prospectos");
     return `Encontrados ${found.length}, nuevos en el directorio: ${created}.`;
   } catch (e) {
     return e instanceof Error ? e.message : "No se pudo buscar.";
