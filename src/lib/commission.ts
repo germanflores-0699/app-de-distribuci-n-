@@ -2,8 +2,8 @@
  * Cobro de Mu9 a las marcas: suscripción mensual + un porcentaje de cada recompra entregada
  * (la prueba gratis no paga comisión). Como en Uber o Rappi, la comisión la paga la marca.
  *
- * Montos provisionales hasta que se decidan; se cambian sin tocar código con
- * MU9_COMMISSION_PCT y MU9_SUBSCRIPTION_MXN. Una marca puede tener su propio % (Organization.commissionPct).
+ * Montos decididos por Germán (10 dic 2026): $499 al mes y 8% por recompra. Se pueden cambiar
+ * sin tocar código con MU9_COMMISSION_PCT y MU9_SUBSCRIPTION_MXN. Una marca puede tener su propio % (Organization.commissionPct).
  */
 export const DEFAULT_COMMISSION_PCT = envNumber("MU9_COMMISSION_PCT", 8);
 export const SUBSCRIPTION_MXN = envNumber("MU9_SUBSCRIPTION_MXN", 499);

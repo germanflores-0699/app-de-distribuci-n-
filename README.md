@@ -38,8 +38,8 @@ npm run dev          # http://localhost:3000
 | `ANTHROPIC_API_KEY` | Categorizar productos con Claude | Se categoriza por palabras clave |
 | `GOOGLE_PLACES_API_KEY` | Llenar el directorio con comercios reales (Panel → Directorio) | Se usan 34 comercios de ejemplo en CDMX, Torreón, Guadalajara, Monterrey, Puebla, Querétaro y Mérida |
 
-| `MU9_COMMISSION_PCT` | % que cobra Mu9 por recompra | 8 (provisional) |
-| `MU9_SUBSCRIPTION_MXN` | Suscripción mensual de la marca | 499 (provisional) |
+| `MU9_COMMISSION_PCT` | % que cobra Mu9 por recompra | 8 |
+| `MU9_SUBSCRIPTION_MXN` | Suscripción mensual de la marca | 499 |
 | `MU9_ADMIN_EMAILS` | Correos que ven `/admin/comisiones` | Nadie la ve |
 
 Las llaves van en `.env`, que nunca se sube al repositorio.
