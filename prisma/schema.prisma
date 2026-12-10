@@ -52,6 +52,7 @@ model Organization {
   contactsSent   ContactRequest[]
   emailAccount   EmailAccount?
   outboundEmails OutboundEmail[]
+  shareCard      ShareCard?
 }
 
 model User {
@@ -178,6 +179,18 @@ model UsageEvent {
 
 // Oferta de prueba de una marca (ej. LYTO: 12 botellas de regalo y 12 a consignación).
 // Se muestra en el link de registro de la marca.
+// Cómo se ve el link de registro de la marca al compartirlo (WhatsApp, Facebook, correo).
+// Vacío = se usa el diseño de Mu9 con el nombre de la marca y su oferta.
+model ShareCard {
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String   @id
+  title          String   @default("")
+  description    String   @default("")
+  image          Bytes?   // JPG de 1200x630 recortado en el navegador
+  imageType      String?
+  updatedAt      DateTime @updatedAt
+}
+
 model TrialOffer {
   id               String   @id @default(cuid())
   organization     Organization @relation(fields: [organizationId], references: [id])

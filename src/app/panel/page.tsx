@@ -213,6 +213,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
               <a href={`https://wa.me/?text=${encodeURIComponent(`Pide una prueba de ${org.name} aquí: ${shareLink}`)}`} target="_blank" rel="noreferrer"
                 className="btn bg-white text-night hover:bg-white/90 btn-sm"><Icon name="whatsapp" className="h-4 w-4" /> Compartir por WhatsApp</a>
               <CopyLink url={shareLink} className="btn btn-sm ml-2 bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20" />
+              <Link href="/panel/link" className="block text-sm font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline">Diseñar cómo se ve mi link (imagen, título y descripción)</Link>
             </div>
           </div>
         )}
