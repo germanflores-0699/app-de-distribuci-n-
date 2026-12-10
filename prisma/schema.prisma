@@ -131,6 +131,7 @@ model Place {
   address    String?
   city       String
   state      String?
+  country    String   @default("MX") // MX hoy; US cuando se agregue Estados Unidos
   lat        Float
   lng        Float
   types      String   // tipos de comercio separados por coma (cafe, gym, healthy_market...)
@@ -148,7 +149,7 @@ model Place {
   contacts   ContactRequest[]
   outboundEmails OutboundEmail[]
 
-  @@index([state, city])
+  @@index([country, state, city])
 }
 
 // Qué ya se trajo del DENUE (por estado y tipo de comercio), para seguir donde se quedó.

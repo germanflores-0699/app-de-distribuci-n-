@@ -93,12 +93,14 @@ export function areaWhere(f: Filters): Prisma.PlaceWhereInput {
     // Cerca de la persona: no importa el estado (puede estar en la orilla de dos estados).
     const b = boundingBox(f.near, f.near.radiusKm);
     return {
+      country: "MX",
       lat: { gte: b.minLat, lte: b.maxLat },
       lng: { gte: b.minLng, lte: b.maxLng },
       AND: [{ OR: f.types.map((t) => ({ types: { contains: t } })) }],
     };
   }
   return {
+    country: "MX",
     state: f.state,
     ...(f.city ? { city: f.city } : {}),
     AND: [{ OR: f.types.map((t) => ({ types: { contains: t } })) }],

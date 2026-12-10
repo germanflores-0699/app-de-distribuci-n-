@@ -1,4 +1,5 @@
 /**
+ * Fuente de comercios para México (Place.country = "MX").
  * DENUE del INEGI: el directorio oficial de negocios de México (unos 5 millones, toda la República).
  * Es gratis; solo pide una clave (token) que se saca con un correo en
  * https://www.inegi.org.mx/app/api/denue/tokenVerify/tokenverify.html y va en INEGI_DENUE_TOKEN.

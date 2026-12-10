@@ -6,6 +6,14 @@ import { normalize } from "./text";
  */
 export type MxCity = { name: string; state: string; lat: number; lng: number };
 
+/**
+ * Países donde se puede buscar. Para agregar Estados Unidos: su lista de ciudades, sus estados
+ * y una fuente de comercios (el INEGI solo cubre México; en EE. UU. sirve Google Places,
+ * que ya está en lib/places.ts). Los comercios guardan su país en Place.country.
+ */
+export const COUNTRIES = { MX: "México" } as const;
+export type Country = keyof typeof COUNTRIES;
+
 export const MX_CITIES: MxCity[] = [
   { name: "Ciudad de México", state: "Ciudad de México", lat: 19.4326, lng: -99.1332 },
   { name: "Polanco", state: "Ciudad de México", lat: 19.4333, lng: -99.1953 },
