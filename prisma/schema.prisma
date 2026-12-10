@@ -64,6 +64,9 @@ model Organization {
   outboundEmails OutboundEmail[]
   shareCard      ShareCard?
   files          BusinessFile[]
+  @@index([kind, createdAt])
+  @@index([invitedById])
+  @@index([rfc])
 }
 
 // Archivos del comercio que pide la marca al registrarse: constancia fiscal (PDF) y fotos del lugar.
@@ -90,6 +93,7 @@ model User {
   organizationId String
   createdAt      DateTime @default(now())
   sessions       Session[]
+  @@index([organizationId])
 }
 
 model Session {
@@ -98,6 +102,8 @@ model Session {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    String
   expiresAt DateTime
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 // Link de registro. Una marca comparte su link y los comercios se registran con él.
@@ -109,6 +115,7 @@ model InviteLink {
   organizationId String?  // marca que invitó (null = link general de la plataforma)
   uses           Int      @default(0)
   createdAt      DateTime @default(now())
+  @@index([organizationId])
 }
 
 model Category {
@@ -137,6 +144,8 @@ model Product {
   contacts       ContactRequest[]
   image          ProductImage?
   imageUpdatedAt DateTime? // se usa en la URL de la imagen para refrescar la caché
+  @@index([organizationId])
+  @@index([categoryId])
 }
 
 // Foto del producto. Va en su propia tabla para no cargar los bytes en cada lista de productos.
@@ -200,6 +209,7 @@ model UsageEvent {
   kind           String   // places_search | claude_call | message_sent | order
   quantity       Int      @default(1)
   createdAt      DateTime @default(now())
+  @@index([organizationId, createdAt])
 }
 
 // Oferta de prueba de una marca (ej. LYTO: 12 botellas de regalo y 12 a consignación).
@@ -273,6 +283,8 @@ model TrialRequest {
   events       ShipmentEvent[]
 
   @@index([brandId, status])
+  @@index([shopId])
+  @@index([createdAt])
 }
 
 // Recompra: el negocio vuelve a pedir después de la prueba. Es la base de la comisión por pedido (etapa 2).
@@ -292,6 +304,7 @@ model Reorder {
   commissionMxn Float?
 
   @@index([trialId])
+  @@index([status, deliveredAt])
 }
 
 // Actualización de un envío ("Salió de Torreón", "En camino en Monterrey"...). Arma la línea de
@@ -388,4 +401,29 @@ model OutboundEmail {
   createdAt   DateTime @default(now())
 
   @@index([brandId, createdAt])
+  @@index([placeId])
+}
+
+// Bitácora de cambios (auditoría). Cada alta, cambio o baja de datos de clientes, y cada vez que el
+// dueño ve datos fiscales o exporta, queda aquí: quién, cuándo, qué y desde dónde. La base no deja
+// editar ni borrar estos renglones (trigger en la migración 20261210201519_panel_del_dueno).
+model AuditLog {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+  actorUserId String?  // null = el sistema (semilla, procesos automáticos o alguien sin sesión, como un registro)
+  actorEmail  String?
+  action      String   // CREATE | UPDATE | DELETE | VIEW | EXPORT | LOGIN | LOGIN_FAILED
+  entity      String   // tabla: Organization, TrialRequest, Reorder...
+  entityId    String?
+  orgId       String?  // cuenta (marca o comercio) a la que toca el cambio
+  orgId2      String?  // la otra cuenta, cuando toca a dos (marca y comercio en una solicitud)
+  summary     String   @default("")
+  changes     Json?    // campos que cambiaron: { campo: [antes, después] }. Contraseñas y archivos no se guardan.
+  ip          String?
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+  @@index([orgId, createdAt])
+  @@index([orgId2, createdAt])
+  @@index([actorUserId, createdAt])
 }
