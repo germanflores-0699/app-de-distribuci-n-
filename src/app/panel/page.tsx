@@ -8,6 +8,9 @@ import { answerContact } from "./contactos/actions";
 import { Avatar, Icon, ProductVisual, Stat } from "@/components/ui";
 import { NextSteps } from "@/components/NextSteps";
 import { CopyLink } from "@/components/CopyLink";
+import { TrackingSteps } from "@/components/Tracking";
+import { confirmReceived } from "./pruebas/actions";
+import { currentStage } from "@/lib/tracking";
 import { OPEN_STATUSES, TRIAL_STATUS, coverageLabel, offerSummary, shipsTo } from "@/lib/trials";
 
 export default async function Panel({ searchParams }: { searchParams: Promise<{ bienvenida?: string; prueba?: string }> }) {
@@ -28,7 +31,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
       }),
       db.trialRequest.findMany({
         where: { shopId: org.id },
-        include: { brand: true, reorders: { orderBy: { createdAt: "desc" } } },
+        include: { brand: true, reorders: { orderBy: { createdAt: "desc" } }, events: true },
         orderBy: { createdAt: "desc" },
       }),
       org.placeId
@@ -97,6 +100,20 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
                   <span className="font-medium">{t.brand.name}</span>
                   <span className="ml-auto text-sm">{TRIAL_STATUS[t.status]}</span>
                 </div>
+                {["APPROVED", "SHIPPED"].includes(t.status) && (
+                  <div className="space-y-3">
+                    <TrackingSteps stage={currentStage(t.status, t.events)} />
+                    <div className="flex flex-wrap gap-2">
+                      <Link href={`/rastreo/${t.trackingCode}`} className="btn btn-sm">Rastrear mi envío</Link>
+                      {t.status === "SHIPPED" && (
+                        <form action={confirmReceived}>
+                          <input type="hidden" name="id" value={t.id} />
+                          <button className="btn-secondary btn-sm">Ya lo recibí</button>
+                        </form>
+                      )}
+                    </div>
+                  </div>
+                )}
                 {t.status === "RECEIVED" && (
                   <div className="flex flex-wrap gap-2 border-t border-line pt-3">
                     <form action={reportSales} className="flex flex-wrap items-center gap-2">
@@ -254,6 +271,22 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           <div>
             <h2 className="font-bold">Encuentra miles de comercios</h2>
             <p className="text-sm text-muted">Negocios reales de todo México y mensajes listos por WhatsApp, correo y redes</p>
+          </div>
+          <Icon name="arrow" className="ml-auto h-5 w-5 text-muted" />
+        </Link>
+        <Link href="/panel/envios" className="card card-hover flex items-center gap-4">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300"><Icon name="truck" className="h-7 w-7" /></span>
+          <div>
+            <h2 className="font-bold">Tus envíos en el mapa</h2>
+            <p className="text-sm text-muted">Dónde va cada prueba, como rastreo de paquetería</p>
+          </div>
+          <Icon name="arrow" className="ml-auto h-5 w-5 text-muted" />
+        </Link>
+        <Link href="/panel/cobros" className="card card-hover flex items-center gap-4">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300"><Icon name="coin" className="h-7 w-7" /></span>
+          <div>
+            <h2 className="font-bold">Ventas y comisión</h2>
+            <p className="text-sm text-muted">Tus recompras del mes y lo que le toca a Mu9</p>
           </div>
           <Icon name="arrow" className="ml-auto h-5 w-5 text-muted" />
         </Link>
