@@ -43,6 +43,8 @@ model Organization {
   shipStates      String  @default("") // estados separados por coma, si no envía a todo el país
   // Arquitectura lista para cobros (etapa 2): estado de suscripción de la marca
   subscriptionStatus String @default("TRIAL") // TRIAL | ACTIVE | PAST_DUE | CANCELED
+  // Comisión de Mu9 por cada recompra entregada (%). Null = la tarifa general de la plataforma.
+  commissionPct      Float?
   createdAt   DateTime @default(now())
 
   users       User[]
@@ -258,12 +260,17 @@ model TrialRequest {
   state        String
   socials      String?
   comments     String?
-  brandNote    String?  // nota interna de la marca (guía de paquetería, etc.)
+  brandNote    String?  // nota interna de la marca
+  // Rastreo del envío, como en DHL: paquetería, número de guía y un código público para el link de rastreo
+  carrier        String?  // DHL | FEDEX | ESTAFETA | PAQUETEXPRESS | 99MINUTOS | OWN | OTHER
+  trackingNumber String?
+  trackingCode   String   @unique @default(cuid())
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   shippedAt    DateTime?
   receivedAt   DateTime?
   reorders     Reorder[]
+  events       ShipmentEvent[]
 
   @@index([brandId, status])
 }
@@ -278,8 +285,30 @@ model Reorder {
   note        String?
   createdAt   DateTime @default(now())
   deliveredAt DateTime?
+  // Venta y comisión. Se fijan al entregarse, para que no cambien si después cambia la tarifa.
+  unitPriceMxn  Float?   // precio por pieza que paga el negocio
+  totalMxn      Float?
+  commissionPct Float?
+  commissionMxn Float?
 
   @@index([trialId])
+}
+
+// Actualización de un envío ("Salió de Torreón", "En camino en Monterrey"...). Arma la línea de
+// tiempo y el recorrido en el mapa de rastreo.
+model ShipmentEvent {
+  id        String   @id @default(cuid())
+  trial     TrialRequest @relation(fields: [trialId], references: [id], onDelete: Cascade)
+  trialId   String
+  stage     String   // PREPARING | SHIPPED | IN_TRANSIT | OUT_FOR_DELIVERY | DELIVERED
+  city      String?
+  state     String?
+  lat       Float?
+  lng       Float?
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([trialId, createdAt])
 }
 
 // La marca pica "Contactar" en un comercio del directorio: queda la solicitud de que quiere

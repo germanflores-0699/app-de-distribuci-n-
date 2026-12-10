@@ -189,6 +189,51 @@ describe("contactar comercios", () => {
   });
 });
 
+import { currentStage, routeOf, stageProgress, carrierLink, trackingLabel } from "../src/lib/tracking";
+import { saleOf, statement, parsePrice, monthKey, monthRange } from "../src/lib/commission";
+
+describe("rastreo de envíos", () => {
+  const ev = (stage: string, lat?: number, lng?: number) => ({ stage, createdAt: new Date(), lat, lng });
+  it("la etapa sale del estado de la prueba y de la última actualización", () => {
+    expect(currentStage("REQUESTED", [])).toBeNull();
+    expect(currentStage("APPROVED", [])).toBe("PREPARING");
+    expect(currentStage("SHIPPED", [])).toBe("SHIPPED");
+    expect(currentStage("SHIPPED", [ev("IN_TRANSIT"), ev("OUT_FOR_DELIVERY")])).toBe("OUT_FOR_DELIVERY");
+    expect(currentStage("RECEIVED", [])).toBe("DELIVERED");
+    expect(stageProgress("DELIVERED")).toBe(100);
+  });
+  it("el recorrido pasa por cada actualización y termina en el negocio al entregarse", () => {
+    const o = { lat: 25.54, lng: -103.4 }, d = { lat: 19.43, lng: -99.13 };
+    expect(routeOf(o, d, "SHIPPED", [ev("SHIPPED", o.lat, o.lng)])).toEqual([o]);
+    expect(routeOf(o, d, "IN_TRANSIT", [ev("IN_TRANSIT", 22.15, -100.98)])).toEqual([o, { lat: 22.15, lng: -100.98 }]);
+    expect(routeOf(o, d, "DELIVERED", [ev("IN_TRANSIT", 22.15, -100.98)]).at(-1)).toEqual(d);
+  });
+  it("link de la paquetería y número corto", () => {
+    expect(carrierLink("DHL", "123")).toContain("tracking-id=123");
+    expect(carrierLink("ESTAFETA", "123")).toBeNull();
+    expect(trackingLabel("clx9abcdefgh12345678")).toBe("MU9-12345678");
+  });
+});
+
+describe("comisión por recompra", () => {
+  it("saca el 8% de cada pieza", () => {
+    expect(saleOf(5, 40, 8)).toEqual({ unitPriceMxn: 40, totalMxn: 200, commissionPct: 8, commissionMxn: 16 });
+  });
+  it("calcula venta y comisión", () => {
+    expect(saleOf(24, 35, 8)).toEqual({ unitPriceMxn: 35, totalMxn: 840, commissionPct: 8, commissionMxn: 67.2 });
+  });
+  it("suma el mes con la suscripción", () => {
+    expect(statement([{ totalMxn: 840, commissionMxn: 67.2 }, { totalMxn: 100, commissionMxn: 8 }], 499))
+      .toEqual({ orders: 2, salesMxn: 940, commissionMxn: 75.2, subscriptionMxn: 499, totalMxn: 574.2 });
+  });
+  it("lee precios y meses", () => {
+    expect(parsePrice("$1,250.5")).toBe(1250.5);
+    expect(parsePrice("0")).toBeNull();
+    expect(monthKey(new Date(2026, 11, 9))).toBe("2026-12");
+    expect(monthRange("2026-12").end).toEqual(new Date(2027, 0, 1));
+  });
+});
+
 import { parseDenueRow, shopTypesForScian, titleCase, STATE_CODES, SCIAN_BY_SHOP_TYPE } from "../src/lib/denue";
 import { addChannel, draftDM, draftEmail, draftWhatsApp, mailtoLink, outreachFor, OPT_OUT_LINE } from "../src/lib/outreach";
 
