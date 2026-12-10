@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { currentUser } from "@/lib/session";
+import { isAdmin } from "@/lib/admin";
 import { logout } from "./entrar/actions";
 import { Avatar, Logo } from "@/components/ui";
 import { TabBar } from "@/components/TabBar";
@@ -35,6 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <TourButton />
               {user ? (
                 <>
+                  {isAdmin(user.email) && <Link href="/admin" className="rounded-full px-3 py-2 text-sm font-semibold text-brand-400 hover:bg-canvas">Dueño</Link>}
                   <Link href="/panel" className="flex items-center gap-2 rounded-full py-1 pr-3 pl-1 ring-1 ring-line hover:shadow-soft">
                     <Avatar name={user.organization.name} className="h-8 w-8 rounded-full text-sm" />
                     <span className="hidden max-w-40 truncate text-sm font-semibold sm:block">{user.organization.name}</span>

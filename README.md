@@ -23,6 +23,12 @@ npm run dev          # http://localhost:3000
 - Cada marca recibe en su panel su propio link para que los negocios le pidan prueba.
 - Panel → Oferta de prueba: qué incluye la prueba y a qué estados envías.
 - Panel → Solicitudes de prueba: aprobar, marcar enviada o recibida, nota de guía y CSV.
+- Panel → Tus envíos en el mapa: cada prueba aprobada con su ruta (sale de la marca, línea azul lo
+  recorrido, camioneta donde va). La marca pone paquetería y guía al enviar y agrega "En camino, ciudad".
+- `/rastreo/<código>`: rastreo público tipo DHL (etapas, mapa, historial, link a la paquetería). El
+  negocio lo ve desde su panel y puede marcar "Ya lo recibí".
+- Panel → Ventas y comisión: recompras entregadas del mes, comisión de Mu9 y suscripción. La prueba no
+  paga comisión. `/admin/comisiones` muestra el total de todas las marcas a los correos de `MU9_ADMIN_EMAILS`.
 - `npm test` corre las pruebas (categorización, distancias y afinidad).
 
 ## Llaves (todas opcionales en esta etapa)
@@ -34,7 +40,24 @@ npm run dev          # http://localhost:3000
 | `INEGI_DENUE_TOKEN` | Traer miles de comercios reales de todo México del DENUE del INEGI (Panel → Encontrar comercios). Gratis | El botón “Traer del INEGI” queda apagado |
 | `MU9_SECRET` | Cifrar la contraseña del correo de cada marca para el envío automático de correos | No se puede conectar un correo |
 
+| `MU9_COMMISSION_PCT` | % que cobra Mu9 por recompra | 8 |
+| `MU9_SUBSCRIPTION_MXN` | Suscripción mensual de la marca | 499 |
+| `MU9_ADMIN_EMAILS` | Correos del dueño: entran a `/admin` (todo Mu9) | Nadie lo ve |
+
 Las llaves van en `.env`, que nunca se sube al repositorio.
+
+## Panel del dueño (`/admin`)
+
+Solo para los correos de `MU9_ADMIN_EMAILS`; a cualquier otra persona le responde 404.
+
+- Resumen, marcas, comercios (con datos fiscales, constancia y fotos), solicitudes y envíos, contactos, cobros y bitácora.
+- Búsqueda y filtros en cada lista; **Exportar a Excel** con los mismos filtros, o toda la base en un solo archivo.
+- **Bitácora (`AuditLog`)**: `src/lib/db.ts` anota sola cada alta, cambio y baja (antes y después, quién, IP).
+  También entradas, ver datos fiscales y exportar. La base no deja editar ni borrar la bitácora (trigger).
+- **Integridad**: índices en todas las llaves foráneas y reglas `CHECK` (estatus válidos, piezas y montos no negativos,
+  correos en minúsculas). Van `NOT VALID`: aplican a lo nuevo sin bloquear datos viejos.
+- **Respaldo diario**: `.github/workflows/respaldo-diario.yml` hace `pg_dump` cifrado cada noche y lo guarda 90 días.
+  Necesita los secretos `NEON_DATABASE_URL` y `RESPALDO_CLAVE` en GitHub. Neon gratis solo regresa 6 horas atrás.
 
 ## Estructura
 

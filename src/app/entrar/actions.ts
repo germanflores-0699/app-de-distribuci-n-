@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
+import { db, logEvent } from "@/lib/db";
 import { createSession, destroySession, verifyPassword } from "@/lib/session";
 import { safeNext } from "./next";
 
@@ -9,8 +9,13 @@ export async function login(_: string | null, form: FormData): Promise<string | 
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
   const user = await db.user.findUnique({ where: { email } });
-  if (!user || !verifyPassword(password, user.passwordHash)) return "Correo o contraseña incorrectos.";
+  if (!user || !verifyPassword(password, user.passwordHash)) {
+    await logEvent({ action: "LOGIN_FAILED", entity: "Session", entityId: user?.id ?? null, orgId: user?.organizationId ?? null, summary: `Contraseña incorrecta para ${email.slice(0, 120)}` });
+    return "Correo o contraseña incorrectos.";
+  }
   await createSession(user.id);
+  // La bitácora lee la sesión de la cookie, que en esta misma petición aún no llega: se anota quién entró.
+  await logEvent({ action: "LOGIN", entity: "Session", entityId: user.id, orgId: user.organizationId, summary: `Entró ${user.email}`, actorUserId: user.id, actorEmail: user.email });
   redirect(safeNext(form.get("next")));
 }
 
