@@ -1,7 +1,7 @@
 import { productImageUrl } from "@/lib/images";
 import Link from "next/link";
-import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { baseUrl } from "@/lib/share";
 import { requireUser } from "@/lib/auth";
 import { addReorder, reportSales } from "./desempeno/actions";
 import { answerContact } from "./contactos/actions";
@@ -171,8 +171,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
     db.contactRequest.count({ where: { brandId: org.id } }),
   ]);
   const counts = Object.fromEntries(trialCounts.map((s) => [s.status, s._count]));
-  const h = await headers();
-  const base = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
+  const base = await baseUrl();
 
   const totalTrials = Object.values(counts).reduce((a: number, b) => a + Number(b), 0);
   const shareLink = invite ? `${base}/registro/${invite.token}` : null;
@@ -187,7 +186,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           <h1 className="text-3xl font-extrabold tracking-tight">{org.name}</h1>
         </div>
         <div className="ml-auto flex gap-2">
-          <Link href="/panel/directorio" className="btn-secondary btn-sm">Directorio</Link>
+          <Link href="/panel/prospectos" className="btn-secondary btn-sm"><Icon name="search" className="h-4 w-4" /> Encontrar comercios</Link>
           <Link href="/panel/productos/nuevo" className="btn-brand btn-sm"><Icon name="plus" className="h-4 w-4" /> Subir producto</Link>
         </div>
       </div>
@@ -249,6 +248,14 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
               </div>
             ))}
           </div>
+        </Link>
+        <Link href="/panel/prospectos" className="card card-hover flex items-center gap-4 ring-1 ring-brand-600/40">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white"><Icon name="search" className="h-7 w-7" /></span>
+          <div>
+            <h2 className="font-bold">Encuentra miles de comercios</h2>
+            <p className="text-sm text-muted">Negocios reales de todo México y mensajes listos por WhatsApp, correo y redes</p>
+          </div>
+          <Icon name="arrow" className="ml-auto h-5 w-5 text-muted" />
         </Link>
         <Link href="/panel/contactos" className="card card-hover flex items-center gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-700/25 text-brand-200"><Icon name="sparkle" className="h-7 w-7" /></span>

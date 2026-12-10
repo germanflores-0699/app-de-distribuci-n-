@@ -188,3 +188,152 @@ describe("contactar comercios", () => {
     expect(contactMessage("LYTO", null, "Gym Uno", null)).toBe("Hola, Gym Uno. Nos gustaría ver cómo meter los productos de LYTO en su negocio.");
   });
 });
+
+import { parseDenueRow, shopTypesForScian, titleCase, STATE_CODES, SCIAN_BY_SHOP_TYPE } from "../src/lib/denue";
+import { addChannel, draftDM, draftEmail, draftWhatsApp, mailtoLink, outreachFor, OPT_OUT_LINE } from "../src/lib/outreach";
+
+describe("DENUE del INEGI", () => {
+  const row = {
+    Id: "6402215",
+    Nombre: "CAFETERIA LA ESQUINA DEL BARRIO",
+    Razon_social: "",
+    Clase_actividad: "Cafeterías, fuentes de sodas, neverías, refresquerías y similares",
+    Estrato: "0 a 5 personas",
+    Tipo_vialidad: "CALLE",
+    Calle: "MORELOS",
+    Num_Exterior: "1250",
+    Colonia: "CENTRO",
+    CP: "27000",
+    Ubicacion: "TORREÓN, Torreón, COAHUILA DE ZARAGOZA",
+    Telefono: "871 712 3456",
+    Correo_e: "HOLA@CAFELAESQUINA.MX",
+    Sitio_internet: "WWW.CAFELAESQUINA.MX",
+    Latitud: "25.54123",
+    Longitud: "-103.41234",
+  };
+
+  it("convierte un registro en comercio", () => {
+    const p = parseDenueRow(row)!;
+    expect(p.externalId).toBe("denue:6402215");
+    expect(p.name).toBe("Cafeteria la Esquina del Barrio");
+    expect(p.city).toBe("Torreón");
+    expect(p.address).toBe("Calle Morelos 1250");
+    expect(p.neighborhood).toBe("Centro");
+    expect(p.phone).toBe("8717123456");
+    expect(p.email).toBe("hola@cafelaesquina.mx");
+    expect(p.website).toBe("https://www.cafelaesquina.mx");
+    expect(p.lat).toBeCloseTo(25.54123);
+  });
+
+  it("descarta registros sin ubicación y limpia datos vacíos", () => {
+    expect(parseDenueRow({ ...row, Latitud: "" })).toBeNull();
+    const p = parseDenueRow({ ...row, Telefono: "", Correo_e: "sin correo", Sitio_internet: "" })!;
+    expect(p.phone).toBeUndefined();
+    expect(p.email).toBeUndefined();
+    expect(p.website).toBeUndefined();
+  });
+
+  it("lee campos en minúsculas", () => {
+    const lower = Object.fromEntries(Object.entries(row).map(([k, v]) => [k.toLowerCase(), v]));
+    expect(parseDenueRow(lower)?.name).toBe("Cafeteria la Esquina del Barrio");
+  });
+
+  it("respeta nombres que ya traen minúsculas y siglas", () => {
+    expect(titleCase("Gym Power")).toBe("Gym Power");
+    expect(titleCase("OXXO")).toBe("Oxxo");
+    expect(titleCase("FARMACIAS GDL")).toBe("Farmacias GDL");
+  });
+
+  it("tiene los 32 estados y clases para cada tipo de comercio", () => {
+    expect(Object.keys(STATE_CODES)).toEqual(expect.arrayContaining(STATE_NAMES));
+    expect(Object.keys(STATE_CODES)).toHaveLength(32);
+    expect(STATE_CODES.Coahuila).toBe("05");
+    expect(STATE_CODES["Ciudad de México"]).toBe("09");
+    for (const list of Object.values(SCIAN_BY_SHOP_TYPE)) for (const c of list) expect(c).toMatch(/^\d{6}$/);
+    expect(shopTypesForScian("722515")).toEqual(["cafe", "juice_bar"]);
+  });
+});
+
+describe("mensajes para contactar comercios", () => {
+  const d = { brand: "LYTO", sender: "Germán", product: "LYTO Limonada", place: "Gym Fit", city: "Torreón", offer: "12 piezas de regalo + 12 piezas a consignación", link: "https://mu9.mx/registro/abc" };
+
+  it("WhatsApp dice quién escribe, la oferta, el link y cómo pedir que no le escriban", () => {
+    const t = draftWhatsApp(d);
+    expect(t).toContain("Gym Fit");
+    expect(t).toContain("Germán, de LYTO");
+    expect(t).toContain("12 piezas de regalo");
+    expect(t).toContain("https://mu9.mx/registro/abc");
+    expect(t).toContain(OPT_OUT_LINE);
+  });
+
+  it("DM y correo también llevan la salida", () => {
+    expect(draftDM(d)).toContain(OPT_OUT_LINE);
+    const m = draftEmail({ ...d, unsubscribeUrl: "https://mu9.mx/baja/xyz" });
+    expect(m.subject).toBe("Prueba sin costo de LYTO Limonada para Gym Fit");
+    expect(m.body).toContain("https://mu9.mx/baja/xyz");
+    expect(draftEmail(d).body).toContain("respondan NO");
+  });
+
+  it("arma los enlaces listos para enviar", () => {
+    const l = outreachFor(d, { phone: "8717123456", email: "hola@gymfit.mx" });
+    expect(l.whatsapp).toMatch(/^https:\/\/wa\.me\/528717123456\?text=/);
+    expect(l.email).toMatch(/^mailto:hola@gymfit\.mx\?subject=/);
+    expect(l.tel).toBe("tel:+528717123456");
+    expect(l.instagram).toContain("site%3Ainstagram.com");
+    expect(outreachFor(d, { phone: null, email: null }).whatsapp).toBeNull();
+    expect(mailtoLink(null, "a", "b")).toBeNull();
+  });
+
+  it("anota canales sin repetir", () => {
+    expect(addChannel("", "whatsapp")).toBe("whatsapp");
+    expect(addChannel("whatsapp,email", "whatsapp")).toBe("whatsapp,email");
+  });
+});
+
+import { decrypt, encrypt, hasSecret } from "../src/lib/secret";
+
+describe("cifrado de contraseñas de correo", () => {
+  it("cifra y descifra con MU9_SECRET, sin guardar el texto visible", () => {
+    process.env.MU9_SECRET = "una-llave-de-prueba-bastante-larga";
+    expect(hasSecret()).toBe(true);
+    const box = encrypt("abcd efgh ijkl mnop");
+    expect(box).not.toContain("abcd");
+    expect(decrypt(box)).toBe("abcd efgh ijkl mnop");
+    expect(encrypt("x")).not.toBe(encrypt("x")); // cada vez distinto
+  });
+
+  it("no deja cifrar sin llave", () => {
+    delete process.env.MU9_SECRET;
+    expect(hasSecret()).toBe(false);
+    expect(() => encrypt("x")).toThrow(/MU9_SECRET/);
+  });
+});
+
+import { findCity, MX_CITIES } from "../src/lib/mx-cities";
+import { nearestState, boundingBox } from "../src/lib/geo";
+
+describe("buscar por ciudad", () => {
+  it("encuentra la ciudad aunque se escriba sin acentos o a medias", () => {
+    expect(findCity("monterrey")?.state).toBe("Nuevo León");
+    expect(findCity("TORREON")?.name).toBe("Torreón");
+    expect(findCity("ciudad de mex")?.name).toBe("Ciudad de México");
+    expect(findCity("gomez palacio")?.state).toBe("Durango");
+    expect(findCity("ciudad que no existe")).toBeNull();
+    expect(findCity("")).toBeNull();
+  });
+
+  it("todas las ciudades están en un estado válido", () => {
+    for (const c of MX_CITIES) expect(STATE_NAMES).toContain(c.state);
+  });
+
+  it("adivina el estado por coordenadas", () => {
+    expect(nearestState({ lat: 25.67, lng: -100.31 })).toBe("Nuevo León");
+    expect(nearestState({ lat: 25.54, lng: -103.41 })).toBe("Coahuila");
+    expect(nearestState({ lat: 19.43, lng: -99.13 })).toBe("Ciudad de México");
+  });
+
+  it("la caja cubre el radio", () => {
+    const b = boundingBox({ lat: 25.68, lng: -100.31 }, 10);
+    expect(distanceKm({ lat: 25.68, lng: -100.31 }, { lat: b.maxLat, lng: -100.31 })).toBeCloseTo(10, 0);
+  });
+});

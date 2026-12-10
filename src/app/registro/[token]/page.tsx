@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -8,6 +9,23 @@ import { splitList } from "@/lib/text";
 import { OPEN_STATUSES, TRIAL_STATUS, coverageLabel, offerSummary } from "@/lib/trials";
 import { RegisterForm } from "./register-form";
 import { RequestTrialForm } from "./request-trial-form";
+
+/** Título y descripción que se ven al compartir el link (WhatsApp, Facebook, correo). */
+export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
+  const { token } = await params;
+  const invite = await db.inviteLink.findUnique({ where: { token }, include: { organization: { include: { trialOffer: true } } } });
+  const brand = invite?.organization;
+  if (!brand) {
+    const title = invite?.kind === "BRAND" ? "Registra tu marca en Mu9" : "Regístrate en Mu9";
+    return { title, openGraph: { title, siteName: "Mu9" } };
+  }
+  const offer = brand.trialOffer?.active ? offerSummary(brand.trialOffer) : "";
+  const title = `Regístrate en ${brand.name} y prueba nuestro producto`;
+  const description = offer
+    ? `Pide tu prueba sin costo para tu negocio: ${offer}.`
+    : `Pide una prueba de ${brand.name} para tu negocio. Registro en un minuto.`;
+  return { title, description, openGraph: { title, description, siteName: "Mu9", type: "website" }, twitter: { card: "summary_large_image", title, description } };
+}
 
 export default async function RegisterPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
