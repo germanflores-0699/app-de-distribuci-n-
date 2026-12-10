@@ -7,31 +7,35 @@ import { currentUser } from "@/lib/session";
 import { SHOP_TYPES } from "@/lib/shop-types";
 import { splitList } from "@/lib/text";
 import { OPEN_STATUSES, TRIAL_STATUS, coverageLabel, offerSummary } from "@/lib/trials";
+import { loadLinkData } from "@/lib/link-data";
+import { askOf, missingDocs } from "@/lib/business-docs";
 import { RegisterForm } from "./register-form";
 import { RequestTrialForm } from "./request-trial-form";
 
-/** Título y descripción que se ven al compartir el link (WhatsApp, Facebook, correo). */
+/** Título, descripción e imagen que se ven al compartir el link (WhatsApp, Facebook, correo). */
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const { token } = await params;
-  const invite = await db.inviteLink.findUnique({ where: { token }, include: { organization: { include: { trialOffer: true } } } });
-  const brand = invite?.organization;
-  if (!brand) {
-    const title = invite?.kind === "BRAND" ? "Registra tu marca en Mu9" : "Regístrate en Mu9";
-    return { title, openGraph: { title, siteName: "Mu9" } };
+  const data = await loadLinkData(token);
+  if (!data?.brand) {
+    const title = data?.invite.kind === "BRAND" ? "Registra tu marca en Mu9" : "Regístrate en Mu9";
+    if (!data) return { title };
+    return { title, openGraph: { title, siteName: "Mu9", images: [{ url: `/registro/${token}/imagen`, width: 1200, height: 630 }] } };
   }
-  const offer = brand.trialOffer?.active ? offerSummary(brand.trialOffer) : "";
-  const title = `Regístrate en ${brand.name} y prueba nuestro producto`;
-  const description = offer
-    ? `Pide tu prueba sin costo para tu negocio: ${offer}.`
-    : `Pide una prueba de ${brand.name} para tu negocio. Registro en un minuto.`;
-  return { title, description, openGraph: { title, description, siteName: "Mu9", type: "website" }, twitter: { card: "summary_large_image", title, description } };
+  const { title, description } = data.preview;
+  const image = { url: `/registro/${token}/imagen?v=${data.version}`, width: 1200, height: 630, alt: title };
+  return {
+    title,
+    description,
+    openGraph: { title, description, siteName: "Mu9", type: "website", images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
+  };
 }
 
 export default async function RegisterPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const invite = await db.inviteLink.findUnique({
     where: { token },
-    include: { organization: { include: { trialOffer: true, products: { where: { published: true }, take: 6 } } } },
+    include: { organization: { include: { trialOffer: true, shareCard: { select: { askFiscal: true, askPhotos: true } }, products: { where: { published: true }, take: 6 } } } },
   });
   if (!invite) notFound();
 
@@ -96,6 +100,8 @@ export default async function RegisterPage({ params }: { params: Promise<{ token
         ) : offer && brand ? (
           <RequestTrialForm
             brandId={brand.id}
+            brandName={brand.name}
+            ask={await missingDocs(user.organizationId, askOf(brand.shareCard))}
             states={STATE_NAMES}
             cities={cities}
             coverage={coverage}
@@ -105,6 +111,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ token
               address: o.address ?? "",
               neighborhood: o.neighborhood ?? "",
               postalCode: o.postalCode ?? "",
+              interior: o.interior ?? "",
               phone: o.phone ?? "",
               socials: o.instagram ?? "",
             }}
@@ -137,6 +144,8 @@ export default async function RegisterPage({ params }: { params: Promise<{ token
         shopTypes={SHOP_TYPES}
         offerTitle={offer?.title ?? null}
         coverage={coverage}
+        brandName={brand?.name ?? null}
+        ask={askOf(brand?.shareCard)}
       />
       <p className="text-center text-sm text-muted">
         ¿Ya tienes cuenta? <Link href={`/entrar?next=/registro/${token}`} className="underline">Entra aquí</Link>

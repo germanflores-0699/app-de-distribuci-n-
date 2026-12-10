@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { emailBrandAboutTrial } from "@/lib/trial-notify";
+import { askOf, missingDocs, readBusinessDocs, saveBusinessDocs } from "@/lib/business-docs";
 import { revalidatePath } from "next/cache";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
@@ -28,6 +30,7 @@ const shipping = z.object({
   neighborhood: z.string().trim().min(2, "Escribe la colonia."),
   postalCode: z.string().trim().regex(/^\d{5}$/, "El código postal tiene 5 dígitos."),
   phone,
+  interior: optional,
   socials: optional,
   comments: optional,
 });
@@ -46,6 +49,7 @@ const shopSchema = account.merge(shipping).extend({
   placeId: z.string().optional(),
   shopType: z.string().optional(),
   wantsTrial: z.literal("on").optional(),
+  lastName: z.string().trim().max(80).optional().transform((v) => v || ""),
 });
 
 async function uniqueSlug(name: string) {
@@ -69,7 +73,7 @@ async function createTrialRequest(brandId: string, shopId: string, contact: { na
   if (!shipsTo(brand, s.state)) return `${brand.name} todavía no envía a ${s.state}.`;
   const open = await db.trialRequest.findFirst({ where: { brandId, shopId, status: { in: OPEN_STATUSES } } });
   if (open) return "Ya pediste la prueba de esta marca. Si ya te llegó, usa “Volver a pedir” en tu panel.";
-  await db.trialRequest.create({
+  const trial = await db.trialRequest.create({
     data: {
       brandId,
       shopId,
@@ -86,6 +90,7 @@ async function createTrialRequest(brandId: string, shopId: string, contact: { na
       comments: s.comments,
     },
   });
+  await emailBrandAboutTrial(trial.id);
   return null;
 }
 
@@ -126,6 +131,11 @@ export async function register(_: string | null, form: FormData): Promise<string
   if (await db.user.findUnique({ where: { email: d.email } })) {
     return "Ya hay una cuenta con ese correo. Entra con tu cuenta y vuelve a abrir este link.";
   }
+  // Lo que pide la marca dueña del link: datos fiscales, constancia y fotos (como el formulario de LYTO)
+  const card = invite.organizationId ? await db.shareCard.findUnique({ where: { organizationId: invite.organizationId } }) : null;
+  const docs = invite.organizationId ? await readBusinessDocs(form, askOf(card)) : { fiscal: null, files: [] };
+  if ("error" in docs) return docs.error;
+  const fullName = `${d.name} ${d.lastName}`.trim();
 
   let { lat, lng } = locate(d.city, d.state);
   let placeId: string;
@@ -163,22 +173,24 @@ export async function register(_: string | null, form: FormData): Promise<string
       address: d.address,
       neighborhood: d.neighborhood,
       postalCode: d.postalCode,
+      interior: d.interior,
       phone: d.phone,
       instagram: d.socials,
       lat,
       lng,
       placeId,
       invitedById: invite.organizationId,
-      users: { create: { email: d.email, name: d.name, passwordHash: hashPassword(d.password) } },
+      users: { create: { email: d.email, name: fullName, passwordHash: hashPassword(d.password) } },
     },
     include: { users: true },
   });
+  await saveBusinessDocs(org.id, docs);
   await db.inviteLink.update({ where: { id: invite.id }, data: { uses: { increment: 1 } } });
   await createSession(org.users[0].id);
 
   if (d.wantsTrial && invite.organizationId) {
     // La cuenta ya existe; si la prueba no procede, el panel lo explica.
-    await createTrialRequest(invite.organizationId, org.id, { name: d.name, email: d.email }, d);
+    await createTrialRequest(invite.organizationId, org.id, { name: fullName, email: d.email }, d);
   }
   redirect("/panel?bienvenida=1");
 }
@@ -190,6 +202,10 @@ export async function requestTrial(_: string | null, form: FormData): Promise<st
   const parsed = shipping.extend({ brandId: z.string() }).safeParse(Object.fromEntries(form));
   if (!parsed.success) return parsed.error.issues[0].message;
   const d = parsed.data;
+  const card = await db.shareCard.findUnique({ where: { organizationId: d.brandId } });
+  const docs = await readBusinessDocs(form, await missingDocs(user.organizationId, askOf(card)));
+  if ("error" in docs) return docs.error;
+  await saveBusinessDocs(user.organizationId, docs);
 
   // Guarda la dirección en el perfil para la próxima vez
   await db.organization.update({
@@ -200,6 +216,7 @@ export async function requestTrial(_: string | null, form: FormData): Promise<st
       address: d.address,
       neighborhood: d.neighborhood,
       postalCode: d.postalCode,
+      interior: d.interior ?? user.organization.interior,
       phone: d.phone,
       instagram: d.socials ?? user.organization.instagram,
     },

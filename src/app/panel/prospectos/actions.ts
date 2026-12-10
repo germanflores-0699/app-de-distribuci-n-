@@ -75,7 +75,7 @@ export async function importFromDenue(_: string | null, form: FormData): Promise
  * La marca abrió WhatsApp, su correo o la red social para escribirle a un comercio.
  * Se anota por dónde y cuándo. El envío lo hace la marca; Mu9 no manda nada solo.
  */
-export async function markContacted(placeId: string, productId: string | null, channel: string): Promise<void> {
+export async function markContacted(placeId: string, productId: string | null, channel: string, message = ""): Promise<void> {
   const user = await requireBrand();
   if (!(CHANNELS as readonly string[]).includes(channel)) return;
   const org = user.organization;
@@ -86,23 +86,28 @@ export async function markContacted(placeId: string, productId: string | null, c
   ]);
   if (!place) return;
   const now = new Date();
+  const text = String(message).slice(0, 4000);
+  let contactId: string;
   if (existing) {
+    contactId = existing.id;
     await db.contactRequest.update({
       where: { id: existing.id },
       data: { channels: addChannel(existing.channels, channel), lastContactAt: now, productId: existing.productId ?? product?.id ?? null },
     });
   } else {
-    await db.contactRequest.create({
+    const created = await db.contactRequest.create({
       data: {
         brandId: org.id,
         placeId,
         productId: product?.id ?? null,
-        message: draftWhatsApp({ brand: org.name, sender: user.name, product: product?.name, place: place.name, city: place.city }),
+        message: text || draftWhatsApp({ brand: org.name, sender: user.name, product: product?.name, place: place.name, city: place.city }),
         channels: channel,
         lastContactAt: now,
       },
     });
+    contactId = created.id;
   }
+  await db.contactEvent.create({ data: { contactId, kind: "OPENED", channel, message: text } });
   await db.usageEvent.create({ data: { organizationId: org.id, kind: "message_sent" } });
   revalidatePath("/panel/prospectos");
   revalidatePath("/panel/contactos");
@@ -111,11 +116,11 @@ export async function markContacted(placeId: string, productId: string | null, c
 /** La marca anota qué respondió el comercio. OPTED_OUT = pidió no recibir más mensajes. */
 export async function setProspectStatus(placeId: string, status: string): Promise<void> {
   const user = await requireBrand();
-  if (!["SENT", "INTERESTED", "DECLINED", "OPTED_OUT"].includes(status)) return;
+  if (!["SENT", "REPLIED", "INTERESTED", "DECLINED", "OPTED_OUT"].includes(status)) return;
   const org = user.organization;
   const place = await db.place.findUnique({ where: { id: placeId } });
   if (!place) return;
-  await db.contactRequest.upsert({
+  const contact = await db.contactRequest.upsert({
     where: { brandId_placeId: { brandId: org.id, placeId } },
     update: { status, answeredAt: status === "SENT" ? null : new Date() },
     create: {
@@ -126,6 +131,7 @@ export async function setProspectStatus(placeId: string, status: string): Promis
       answeredAt: new Date(),
     },
   });
+  await db.contactEvent.create({ data: { contactId: contact.id, kind: "STATUS", status } });
   revalidatePath("/panel/prospectos");
   revalidatePath("/panel/contactos");
 }

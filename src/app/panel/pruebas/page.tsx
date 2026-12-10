@@ -2,6 +2,12 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireBrand } from "@/lib/auth";
 import { SHOP_TYPES } from "@/lib/shop-types";
+import { FILE_KINDS, PERSON_TYPES, TAX_REGIMES } from "@/lib/fiscal";
+
+const regimeLabel = (type: string | null, code: string | null) => {
+  const found = (TAX_REGIMES[type ?? ""] ?? []).find(([c]) => c === code);
+  return found ? ` · ${found[1]}` : "";
+};
 import { splitList } from "@/lib/text";
 import { STATUS_ACTION, TRIAL_STATUS, nextStatuses } from "@/lib/trials";
 import { moveTrial, saveNote } from "./actions";
@@ -23,7 +29,7 @@ export default async function TrialsPage({ searchParams }: { searchParams: Promi
   const [trials, byStatus, byState] = await Promise.all([
     db.trialRequest.findMany({
       where: trialWhere(user.organizationId, filters),
-      include: { shop: { include: { place: true } } },
+      include: { shop: { include: { place: true, files: { select: { id: true, kind: true }, orderBy: { kind: "asc" } } } } },
       orderBy: { createdAt: "desc" },
     }),
     db.trialRequest.groupBy({ by: ["status"], where: { brandId: user.organizationId }, _count: true }),
@@ -108,6 +114,32 @@ export default async function TrialsPage({ searchParams }: { searchParams: Promi
                 </div>
               </div>
               {t.comments && <p className="rounded bg-canvas p-2 text-sm">“{t.comments}”</p>}
+              {(t.shop.rfc || t.shop.files.length > 0) && (
+                <details className="rounded-2xl bg-canvas p-3 text-sm">
+                  <summary className="cursor-pointer font-medium">Datos fiscales y fotos del negocio</summary>
+                  {t.shop.rfc && (
+                    <div className="mt-2 grid gap-1 sm:grid-cols-2">
+                      <div>{PERSON_TYPES[t.shop.personType ?? ""] ?? ""} · RFC <strong>{t.shop.rfc}</strong></div>
+                      <div>Razón social: {t.shop.legalName}</div>
+                      <div>Régimen fiscal: {t.shop.taxRegime}{regimeLabel(t.shop.personType, t.shop.taxRegime)}</div>
+                      <div>Uso de CFDI: {t.shop.cfdiUse} · C.P. fiscal {t.shop.taxPostalCode}</div>
+                    </div>
+                  )}
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    {t.shop.files.map((f) =>
+                      f.kind === "CSF" ? (
+                        <a key={f.id} href={`/api/comercio/archivo/${f.id}`} target="_blank" rel="noreferrer" className="btn-secondary btn-sm self-center">Ver constancia fiscal (PDF)</a>
+                      ) : (
+                        <a key={f.id} href={`/api/comercio/archivo/${f.id}`} target="_blank" rel="noreferrer" className="block w-32 space-y-1">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={`/api/comercio/archivo/${f.id}`} alt={FILE_KINDS[f.kind]?.label} className="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
+                          <span className="block text-xs text-muted">{FILE_KINDS[f.kind]?.label}</span>
+                        </a>
+                      ),
+                    )}
+                  </div>
+                </details>
+              )}
               <div className="flex flex-wrap items-center gap-2">
                 <form action={saveNote} className="flex flex-1 gap-2">
                   <input type="hidden" name="id" value={t.id} />

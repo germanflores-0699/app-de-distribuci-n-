@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // La foto del producto se reduce en el navegador, pero dejamos margen para subirla.
-  experimental: { serverActions: { bodySizeLimit: "3mb" } },
+  // Fotos (se reducen en el navegador) y la constancia fiscal en PDF; Vercel acepta hasta 4.5 MB.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
 };
 
 export default nextConfig;
