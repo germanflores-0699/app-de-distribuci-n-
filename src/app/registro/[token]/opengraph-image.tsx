@@ -1,8 +1,10 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { ImageResponse } from "next/og";
 import { db } from "@/lib/db";
 import { offerSummary } from "@/lib/trials";
+
+// Logo de Mu9 (public/marca/2-con-carga-icono-oscuro.svg) dentro del código: en Vercel la
+// función no puede leer archivos de public/.
+const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 100"><defs><mask id="m2o" maskUnits="userSpaceOnUse"><rect x="-20" y="-20" width="200" height="140" fill="white"/><circle cx="40" cy="86" r="17" fill="black"/><circle cx="110" cy="86" r="17" fill="black"/></mask><mask id="h2o40" maskUnits="userSpaceOnUse"><rect x="-20" y="-20" width="200" height="140" fill="white"/><circle cx="40" cy="86" r="5" fill="black"/></mask><mask id="h2o110" maskUnits="userSpaceOnUse"><rect x="-20" y="-20" width="200" height="140" fill="white"/><circle cx="110" cy="86" r="5" fill="black"/></mask></defs><g><rect x="74" y="40" width="32" height="28" rx="4" fill="#FFB020"/><path d="M90,40 V51" stroke="#15161A" stroke-width="3" stroke-linecap="round" opacity=".35"/></g><g mask="url(#m2o)" fill="none" stroke="#3D86FF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="48" r="22"/><path d="M40,26 H104 Q122,26 122,62"/></g><circle cx="40" cy="86" r="13" fill="#FFFFFF" mask="url(#h2o40)"/><circle cx="110" cy="86" r="13" fill="#FFFFFF" mask="url(#h2o110)"/></svg>`;
 
 export const alt = "Regístrate y prueba el producto en tu negocio";
 export const size = { width: 1200, height: 630 };
@@ -31,8 +33,7 @@ export default async function Image({ params }: { params: Promise<{ token: strin
   const photo = img && (img.type === "image/jpeg" || img.type === "image/png")
     ? `data:${img.type};base64,${Buffer.from(img.data).toString("base64")}`
     : null;
-  const logo = await readFile(path.join(process.cwd(), "public/marca/2-con-carga-icono-oscuro.svg"));
-  const logoSrc = `data:image/svg+xml;base64,${logo.toString("base64")}`;
+  const logoSrc = `data:image/svg+xml;base64,${Buffer.from(LOGO_SVG).toString("base64")}`;
 
   const title = brand ? `Regístrate en ${brand.name}` : invite?.kind === "BRAND" ? "Registra tu marca en Mu9" : "Regístrate en Mu9";
   const subtitle = brand ? "y prueba nuestro producto en tu negocio" : "Lleva tu producto a negocios de todo México";
