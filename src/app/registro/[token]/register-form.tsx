@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { register } from "./actions";
 import { CoverageNote, ShippingFields } from "./shipping-fields";
+import { BusinessDocsFields } from "./business-docs-fields";
 
 type Props = {
   token: string;
@@ -13,9 +14,11 @@ type Props = {
   shopTypes: Record<string, string>;
   offerTitle: string | null;
   coverage: string[] | null; // null = la marca envía a toda la República
+  brandName: string | null;
+  ask: { fiscal: boolean; photos: boolean };
 };
 
-export function RegisterForm({ token, kind, states, cities, places, shopTypes, offerTitle, coverage }: Props) {
+export function RegisterForm({ token, kind, states, cities, places, shopTypes, offerTitle, coverage, brandName, ask }: Props) {
   const [error, action, pending] = useActionState(register, null);
   const [state, setState] = useState("");
   const [placeId, setPlaceId] = useState("");
@@ -81,18 +84,33 @@ export function RegisterForm({ token, kind, states, cities, places, shopTypes, o
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label" htmlFor="name">Tu nombre</label>
+          <label className="label" htmlFor="name">{isShop ? "Nombre" : "Tu nombre"}</label>
           <input className="input" id="name" name="name" required />
         </div>
+        {isShop ? (
+          <div>
+            <label className="label" htmlFor="lastName">Apellido</label>
+            <input className="input" id="lastName" name="lastName" required />
+          </div>
+        ) : (
+          <div>
+            <label className="label" htmlFor="email">Correo</label>
+            <input className="input" id="email" name="email" type="email" required />
+          </div>
+        )}
+      </div>
+      {isShop && (
         <div>
           <label className="label" htmlFor="email">Correo</label>
           <input className="input" id="email" name="email" type="email" required />
         </div>
-      </div>
+      )}
       <div>
         <label className="label" htmlFor="password">Contraseña (mínimo 8 caracteres)</label>
         <input className="input" id="password" name="password" type="password" minLength={8} required />
       </div>
+
+      {isShop && brandName && <BusinessDocsFields fiscal={ask.fiscal} photos={ask.photos} brand={brandName} />}
 
       {isShop && (
         <div>
@@ -114,8 +132,8 @@ export function RegisterForm({ token, kind, states, cities, places, shopTypes, o
         {isShop && offerTitle && covered ? "Registrarme y pedir la prueba" : "Crear cuenta"}
       </button>
       <p className="text-xs text-muted">
-        Al registrarte aceptas el aviso de privacidad. Solo usamos los datos de tu negocio para
-        conectarte con marcas y enviarte producto.
+        Al registrarte aceptas el aviso de privacidad{isShop && brandName ? ` y que ${brandName} se ponga en contacto contigo para trabajar juntos` : ""}.
+        Solo usamos los datos de tu negocio para conectarte con marcas y enviarte producto.
       </p>
     </form>
   );

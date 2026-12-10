@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { Icon } from "@/components/ui";
 import { markContacted, setProspectStatus } from "./actions";
 
-type Links = { whatsapp: string | null; email: string | null; tel: string | null; instagram: string; facebook: string; dm: string };
+type Links = { whatsapp: string | null; email: string | null; tel: string | null; instagram: string; facebook: string; dm: string; texts: Record<string, string> };
 
 const btn = "inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold transition active:scale-[0.98]";
 
@@ -26,7 +26,7 @@ export function ContactButtons({
 }) {
   const [copied, setCopied] = useState<string | null>(null);
   const [, start] = useTransition();
-  const mark = (channel: string) => start(() => markContacted(placeId, productId, channel));
+  const mark = (channel: string) => start(() => markContacted(placeId, productId, channel, links.texts[channel] ?? ""));
   const copyAndMark = async (channel: string) => {
     try {
       await navigator.clipboard.writeText(links.dm);
@@ -79,6 +79,7 @@ export function ContactButtons({
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <span className="text-muted">¿Qué respondió?</span>
           {[
+            ["REPLIED", "Respondió"],
             ["INTERESTED", "Le interesa"],
             ["DECLINED", "No por ahora"],
             ["OPTED_OUT", "No quiere mensajes"],

@@ -1,6 +1,6 @@
 "use client";
 
-type Defaults = Partial<Record<"state" | "city" | "address" | "neighborhood" | "postalCode" | "phone" | "socials", string>>;
+type Defaults = Partial<Record<"state" | "city" | "address" | "neighborhood" | "postalCode" | "interior" | "phone" | "socials", string>>;
 
 /** Estado, ciudad y datos de envío. Los usan el registro de comercio y el formulario de pedir prueba. */
 export function ShippingFields({
@@ -45,6 +45,10 @@ export function ShippingFields({
           <div>
             <label className="label" htmlFor="address">Calle y número (para enviarte el producto)</label>
             <input className="input" id="address" name="address" defaultValue={defaults.address} required />
+          </div>
+          <div>
+            <label className="label" htmlFor="interior">Apartamento, local, etc. (opcional)</label>
+            <input className="input" id="interior" name="interior" defaultValue={defaults.interior} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>

@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { requestTrial } from "./actions";
 import { CoverageNote, ShippingFields } from "./shipping-fields";
+import { BusinessDocsFields } from "./business-docs-fields";
 
 export function RequestTrialForm({
   brandId,
@@ -10,12 +11,16 @@ export function RequestTrialForm({
   cities,
   coverage,
   defaults,
+  brandName,
+  ask,
 }: {
   brandId: string;
   states: string[];
   cities: Record<string, string[]>;
   coverage: string[] | null;
-  defaults: Record<"state" | "city" | "address" | "neighborhood" | "postalCode" | "phone" | "socials", string>;
+  defaults: Record<"state" | "city" | "address" | "neighborhood" | "postalCode" | "interior" | "phone" | "socials", string>;
+  brandName: string;
+  ask: { fiscal: boolean; photos: boolean };
 }) {
   const [error, action, pending] = useActionState(requestTrial, null);
   const [state, setState] = useState(defaults.state);
@@ -25,6 +30,7 @@ export function RequestTrialForm({
       <input type="hidden" name="brandId" value={brandId} />
       <p className="text-muted">Confirma a dónde te enviamos la prueba.</p>
       <ShippingFields states={states} cities={cities} state={state} onStateChange={setState} defaults={defaults} />
+      <BusinessDocsFields fiscal={ask.fiscal} photos={ask.photos} brand={brandName} />
       <div>
         <label className="label" htmlFor="comments">Comentarios (opcional)</label>
         <textarea className="input" id="comments" name="comments" rows={2} placeholder="Horario para recibir, referencias, etc." />
