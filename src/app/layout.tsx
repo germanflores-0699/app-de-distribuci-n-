@@ -6,6 +6,7 @@ import { currentUser } from "@/lib/session";
 import { logout } from "./entrar/actions";
 import { Avatar, Logo } from "@/components/ui";
 import { TabBar } from "@/components/TabBar";
+import { TourButton, WelcomeTour } from "@/components/WelcomeTour";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
@@ -31,6 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {user && <Link href="/panel" className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink">Panel</Link>}
             </div>
             <div className="ml-auto flex items-center gap-2">
+              <TourButton />
               {user ? (
                 <>
                   <Link href="/panel" className="flex items-center gap-2 rounded-full py-1 pr-3 pl-1 ring-1 ring-line hover:shadow-soft">
@@ -52,6 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 md:pt-10 md:pb-16">{children}</main>
         <TabBar loggedIn={Boolean(user)} />
+        <WelcomeTour kind={user ? (user.organization.kind === "SHOP" ? "SHOP" : "BRAND") : "VISITOR"} />
       </body>
     </html>
   );
