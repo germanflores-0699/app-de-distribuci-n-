@@ -37,6 +37,8 @@ npm run dev          # http://localhost:3000
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | Categorizar productos con Claude | Se categoriza por palabras clave |
 | `GOOGLE_PLACES_API_KEY` | Llenar el directorio con comercios reales (Panel → Directorio) | Se usan 34 comercios de ejemplo en CDMX, Torreón, Guadalajara, Monterrey, Puebla, Querétaro y Mérida |
+| `INEGI_DENUE_TOKEN` | Traer miles de comercios reales de todo México del DENUE del INEGI (Panel → Encontrar comercios). Gratis | El botón “Traer del INEGI” queda apagado |
+| `MU9_SECRET` | Cifrar la contraseña del correo de cada marca para el envío automático de correos | No se puede conectar un correo |
 
 | `MU9_COMMISSION_PCT` | % que cobra Mu9 por recompra | 8 |
 | `MU9_SUBSCRIPTION_MXN` | Suscripción mensual de la marca | 499 |

@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { baseUrl } from "@/lib/share";
 import { requireBrand, requireUser } from "@/lib/auth";
 import { contactMessage } from "@/lib/contacts";
 
@@ -16,8 +16,7 @@ export async function contactPlace(productId: string | null, placeId: string): P
     db.inviteLink.findFirst({ where: { organizationId: org.id, kind: "SHOP" } }),
   ]);
   if (!place) return;
-  const h = await headers();
-  const link = invite ? `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}/registro/${invite.token}` : null;
+  const link = invite ? `${await baseUrl()}/registro/${invite.token}` : null;
   await db.contactRequest.upsert({
     where: { brandId_placeId: { brandId: org.id, placeId } },
     update: {},

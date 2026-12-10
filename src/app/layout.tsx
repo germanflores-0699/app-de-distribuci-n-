@@ -10,6 +10,8 @@ import { TabBar } from "@/components/TabBar";
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
 export const metadata: Metadata = {
+  // Para que las imágenes al compartir links lleven la dirección completa (WhatsApp la necesita).
+  metadataBase: new URL(process.env.PUBLIC_SITE_URL ?? (process.env.VERCEL ? "https://mu9-mu.vercel.app" : "http://localhost:3000")),
   title: "Mu9",
   description: "Lleva tu producto a negocios de todo México y ve dónde se mueve.",
 };
