@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { baseUrl } from "@/lib/share";
 import { requireBrand } from "@/lib/auth";
 import { MAX_BATCH, draftEmail } from "@/lib/outreach";
 import { offerSummary } from "@/lib/trials";
@@ -36,8 +36,7 @@ export default async function ReviewBatch({ searchParams }: { searchParams: Prom
     select: { id: true, name: true, email: true, city: true },
   });
 
-  const h = await headers();
-  const link = invite ? `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}/registro/${invite.token}` : null;
+  const link = invite ? `${await baseUrl()}/registro/${invite.token}` : null;
   const sample = draftEmail({
     brand: org.name,
     sender: account.fromName,

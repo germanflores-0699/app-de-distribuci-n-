@@ -1,7 +1,7 @@
 import { productImageUrl } from "@/lib/images";
 import Link from "next/link";
-import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { baseUrl } from "@/lib/share";
 import { requireUser } from "@/lib/auth";
 import { addReorder, reportSales } from "./desempeno/actions";
 import { answerContact } from "./contactos/actions";
@@ -171,8 +171,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
     db.contactRequest.count({ where: { brandId: org.id } }),
   ]);
   const counts = Object.fromEntries(trialCounts.map((s) => [s.status, s._count]));
-  const h = await headers();
-  const base = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
+  const base = await baseUrl();
 
   const totalTrials = Object.values(counts).reduce((a: number, b) => a + Number(b), 0);
   const shareLink = invite ? `${base}/registro/${invite.token}` : null;

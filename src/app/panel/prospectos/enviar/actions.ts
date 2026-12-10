@@ -2,8 +2,8 @@
 
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { baseUrl } from "@/lib/share";
 import { requireBrand } from "@/lib/auth";
 import { sendMail, transportFor } from "@/lib/mailer";
 import { MAX_BATCH, draftEmail } from "@/lib/outreach";
@@ -38,8 +38,7 @@ export async function sendApprovedBatch(_: string | null, form: FormData): Promi
     db.trialOffer.findUnique({ where: { organizationId: org.id } }),
     db.inviteLink.findFirst({ where: { organizationId: org.id, kind: "SHOP" } }),
   ]);
-  const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
+  const origin = await baseUrl();
   const link = invite ? `${origin}/registro/${invite.token}` : null;
   const offerText = offer?.active ? offerSummary(offer) || null : null;
 

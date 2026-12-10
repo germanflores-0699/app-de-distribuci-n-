@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { baseUrl } from "@/lib/share";
 import { requireBrand } from "@/lib/auth";
 import { STATE_NAMES, distanceKm } from "@/lib/geo";
 import { type Filters, type Search, NEAR_RADII, areaWhere, emailableWhere, listWhere, readFilters, toQuery } from "./filters";
@@ -71,8 +71,7 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
   const wantedScian = new Set(types.flatMap((t) => SCIAN_BY_SHOP_TYPE[t] ?? []));
   const inegiTotal = imports.filter((i) => wantedScian.has(i.scian)).reduce((s, i) => s + (i.total ?? 0), 0);
 
-  const h = await headers();
-  const link = invite ? `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}/registro/${invite.token}` : null;
+  const link = invite ? `${await baseUrl()}/registro/${invite.token}` : null;
   const offerText = offer?.active ? offerSummary(offer) || null : null;
   const draftBase = { brand: org.name, sender: user.name, product: product?.name ?? null, offer: offerText, link };
   const sample = { ...draftBase, place: places[0]?.name ?? "Cafetería La Esquina", city: places[0]?.city ?? city };

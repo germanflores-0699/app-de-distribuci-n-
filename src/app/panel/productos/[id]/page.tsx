@@ -3,6 +3,7 @@ import { ProductImageEditor } from "@/components/ProductImageEditor";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { baseUrl } from "@/lib/share";
 import { requireBrand } from "@/lib/auth";
 import { matchPlaces } from "@/lib/match";
 import { splitList } from "@/lib/text";
@@ -13,7 +14,6 @@ import { STATE_NAMES } from "@/lib/geo";
 import { TRIAL_STATUS, whatsappLink } from "@/lib/trials";
 import { CONTACT_STATUS } from "@/lib/contacts";
 import { contactPlace } from "../../contactos/actions";
-import { headers } from "next/headers";
 import { Avatar, Icon, ProductVisual, ScoreRing } from "@/components/ui";
 
 const RADII = [5, 10, 25, 50];
@@ -82,8 +82,7 @@ export default async function ProductPage({
     ? matchPlaces(origin, splitList(product.category.shopTypes), places, radiusKm)
     : [];
   const trialByShop = new Map(trials.map((t) => [t.shopId, t.status])); // la más reciente gana
-  const h = await headers();
-  const link = invite ? `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}/registro/${invite.token}` : null;
+  const link = invite ? `${await baseUrl()}/registro/${invite.token}` : null;
   const statesInResults = new Set(matches.map((m) => m.state)).size;
   const where =
     scope === "cerca" ? `en ${radiusKm} km alrededor de ${org.city}` : scope === "estado" ? `en ${selectedState}` : org.shipsNationwide ? "en toda la República" : "en los estados a los que envías";
