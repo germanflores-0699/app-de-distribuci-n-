@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { Avatar, CategoryArt, Icon, ProductVisual, ScoreRing, categoryStyle } from "@/components/ui";
 import HeroMap from "@/components/HeroMapLoader";
+import { HeroBuscador, HeroPasos } from "./portadas";
 
 // Negocios de muestra para la ilustración de la portada (no son datos reales).
 const PREVIEW = [
@@ -20,12 +21,24 @@ const MAP_POINTS = [
   { lat: 19.4000, lng: -99.1750 }, // Escandón
 ];
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ diseno?: string }> }) {
+  const { diseno } = await searchParams;
   const [categories, places, brands] = await Promise.all([
     db.category.findMany({ orderBy: { name: "asc" } }),
     db.place.count(),
     db.organization.count({ where: { kind: "BRAND" } }),
   ]);
+
+  // Opciones de portada para escoger (?diseno=b o ?diseno=c). Se deja solo la elegida.
+  if (diseno === "b" || diseno === "c") {
+    const Hero = diseno === "b" ? HeroBuscador : HeroPasos;
+    return (
+      <div className="space-y-14 md:space-y-20">
+        <Hero categories={categories} places={places} />
+        {diseno === "c" && <Categorias categories={categories} />}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-16 md:space-y-24">
@@ -36,15 +49,14 @@ export default async function Home() {
         <div className="relative grid grid-cols-1 items-center gap-10 p-6 md:grid-cols-[1.1fr_1fr] md:p-14">
           <div className="min-w-0 space-y-6">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/15">
-              <span className="h-2 w-2 rounded-full bg-sky-accent" /> Para marcas nuevas de todo México
+              <span className="h-2 w-2 rounded-full bg-sky-accent" /> Para marcas nuevas
             </span>
             <h1 className="text-[2.4rem] leading-[1.05] font-extrabold tracking-tight md:text-6xl">
               Mueve tu producto.<br />
               <span className="text-sky-accent">Nosotros te decimos dónde.</span>
             </h1>
             <p className="max-w-lg text-base text-white/70 md:text-lg">
-              Sube tu producto y en segundos ves los cafés, gimnasios, tiendas y mercados donde encaja.
-              Ellos te piden una prueba con tu link y tú ves quién vuelve a pedir.
+              Sube tu producto, ve qué negocios de todo México encajan y mándales una prueba.
             </p>
             <Link href="/registro/marcas"
               className="flex max-w-lg items-center gap-3 rounded-full bg-white p-2 pl-5 text-night shadow-lift transition hover:scale-[1.01]">
@@ -97,38 +109,19 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Categorías tipo vitrina */}
-      <section className="space-y-5">
-        <div className="flex items-end justify-between gap-4">
-          <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">Explora por categoría</h2>
-          <Link href="/mercado" className="text-sm font-semibold underline-offset-4 hover:underline">Ver todo</Link>
-        </div>
-        <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-5 md:px-0 lg:grid-cols-9">
-          {categories.map((c) => {
-            const s = categoryStyle(c.slug);
-            return (
-              <Link key={c.id} href={`/mercado?categoria=${c.slug}`} className="group w-28 shrink-0 space-y-2 md:w-auto">
-                <div className={`flex aspect-square items-center justify-center rounded-3xl bg-gradient-to-br ${s.bg} transition group-hover:scale-[1.03]`}>
-                  <CategoryArt slug={c.slug} className="h-3/5 w-3/5 transition group-hover:scale-110" />
-                </div>
-                <div className="text-center text-xs leading-tight font-semibold">{c.name}</div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
+      <Categorias categories={categories} />
 
       {/* Cómo funciona */}
       <section className="space-y-6">
         <div className="max-w-xl space-y-2">
           <div className="eyebrow">Cómo funciona</div>
-          <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">De tu cocina a los anaqueles en tres pasos</h2>
+          <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">De tu cocina al anaquel</h2>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           {[
-            ["sparkle", "Sube tu producto", "Lo categorizamos al instante. Si no estás de acuerdo, lo cambias con un toque."],
-            ["pin", "Ve dónde encaja", "Un mapa con los negocios de todo el país ordenados por afinidad con tu producto."],
-            ["link", "Comparte tu link", "Los negocios se registran, dejan su dirección y te piden la prueba. Tú das seguimiento."],
+            ["sparkle", "Sube tu producto", "Lo acomodamos en su categoría al instante."],
+            ["pin", "Ve dónde encaja", "Los negocios de todo México que encajan, en un mapa."],
+            ["link", "Comparte tu link", "Te piden la prueba y ves quién vuelve a pedir."],
           ].map(([icon, t, d], i) => (
             <div key={t} className="card card-hover space-y-4">
               <div className="flex items-center justify-between">
@@ -146,7 +139,7 @@ export default async function Home() {
       <section className="grid items-center gap-6 rounded-[2rem] bg-brand-700 p-7 text-white md:grid-cols-2 md:p-12">
         <div className="space-y-4">
           <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">¿Tienes un producto local que quieres expandir?</h2>
-          <p className="text-white/80">Véndelo en tu ciudad y fuera de ella. Te decimos qué negocios encajan, les mandas tu prueba y ves dónde se mueve.</p>
+          <p className="text-white/80">En tu ciudad y en toda la República.</p>
           <div className="flex flex-wrap gap-3">
             <Link href="/registro/marcas" className="btn bg-white text-night hover:bg-white/90">Registra tu producto</Link>
             <Link href="/mercado" className="btn bg-white/10 text-white ring-1 ring-white/30 hover:bg-white/20">Ver el mercado</Link>
@@ -171,5 +164,29 @@ export default async function Home() {
         </div>
       </section>
     </div>
+  );
+}
+
+function Categorias({ categories }: { categories: { id: string; slug: string; name: string }[] }) {
+  return (
+  <section className="space-y-5">
+    <div className="flex items-end justify-between gap-4">
+      <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">Explora por categoría</h2>
+      <Link href="/mercado" className="text-sm font-semibold underline-offset-4 hover:underline">Ver todo</Link>
+    </div>
+    <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-5 md:px-0 lg:grid-cols-9">
+      {categories.map((c) => {
+        const s = categoryStyle(c.slug);
+        return (
+          <Link key={c.id} href={`/mercado?categoria=${c.slug}`} className="group w-28 shrink-0 space-y-2 md:w-auto">
+            <div className={`flex aspect-square items-center justify-center rounded-3xl bg-gradient-to-br ${s.bg} transition group-hover:scale-[1.03]`}>
+              <CategoryArt slug={c.slug} className="h-3/5 w-3/5 transition group-hover:scale-110" />
+            </div>
+            <div className="text-center text-xs leading-tight font-semibold">{c.name}</div>
+          </Link>
+        );
+      })}
+    </div>
+  </section>
   );
 }
