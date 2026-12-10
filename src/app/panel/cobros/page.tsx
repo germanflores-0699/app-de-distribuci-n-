@@ -2,7 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireBrand } from "@/lib/auth";
 import { Stat } from "@/components/ui";
-import { commissionPctFor, isMonthKey, monthKey, monthLabel, monthRange, mxn, statement } from "@/lib/commission";
+import { perPieceCommission, commissionPctFor, isMonthKey, monthKey, monthLabel, monthRange, mxn, statement } from "@/lib/commission";
 
 /** La cuenta de la marca con Mu9: recompras entregadas del mes, comisión y suscripción. */
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
@@ -26,7 +26,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         <Link href="/panel" className="text-sm text-muted hover:text-ink">← Tu panel</Link>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Ventas y comisión</h1>
         <p className="text-muted">
-          Cada vez que un negocio vuelve a pedir y se lo entregas, Mu9 se queda con el {commissionPctFor(user.organization)}% de esa venta.
+          Cada vez que un negocio vuelve a pedir y se lo entregas, Mu9 se queda con el {commissionPctFor(user.organization)}% de cada pieza (ej. de una pieza de $40, {mxn(perPieceCommission(40, commissionPctFor(user.organization)))}).
           La prueba gratis no paga comisión.
         </p>
       </div>
@@ -58,7 +58,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           <div className="card overflow-x-auto p-0!">
             <table className="w-full text-left text-sm">
               <thead className="text-muted">
-                <tr><th className="p-3">Negocio</th><th>Fecha</th><th>Piezas</th><th>Precio</th><th>Venta</th><th className="pr-3">Comisión</th></tr>
+                <tr><th className="p-3">Negocio</th><th>Fecha</th><th>Piezas</th><th>Precio</th><th>Venta</th><th>Comisión por pieza</th><th className="pr-3">Comisión</th></tr>
               </thead>
               <tbody>
                 {sales.map((s) => (
@@ -68,6 +68,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                     <td>{s.units}</td>
                     <td>{s.unitPriceMxn != null ? mxn(s.unitPriceMxn) : "—"}</td>
                     <td>{s.totalMxn != null ? mxn(s.totalMxn) : "Sin precio"}</td>
+                    <td>{s.unitPriceMxn != null && s.commissionPct != null ? `${mxn(perPieceCommission(s.unitPriceMxn, s.commissionPct))} × ${s.units}` : "—"}</td>
                     <td className="pr-3">{s.commissionMxn != null ? `${mxn(s.commissionMxn)} (${s.commissionPct}%)` : "—"}</td>
                   </tr>
                 ))}

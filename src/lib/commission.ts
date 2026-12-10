@@ -19,10 +19,15 @@ export function commissionPctFor(org: { commissionPct?: number | null }): number
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-/** Venta y comisión de una recompra. */
+/** Comisión de una pieza: el % sobre su precio (ej. 8% de $40 = $3.20). */
+export function perPieceCommission(unitPriceMxn: number, pct: number): number {
+  return round2((unitPriceMxn * pct) / 100);
+}
+
+/** Venta y comisión de una recompra: la comisión se saca de cada pieza y se multiplica por las piezas. */
 export function saleOf(units: number, unitPriceMxn: number, pct: number) {
   const totalMxn = round2(units * unitPriceMxn);
-  return { unitPriceMxn, totalMxn, commissionPct: pct, commissionMxn: round2((totalMxn * pct) / 100) };
+  return { unitPriceMxn, totalMxn, commissionPct: pct, commissionMxn: round2(perPieceCommission(unitPriceMxn, pct) * units) };
 }
 
 export function mxn(n: number): string {

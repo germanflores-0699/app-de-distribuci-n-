@@ -216,6 +216,9 @@ describe("rastreo de envíos", () => {
 });
 
 describe("comisión por recompra", () => {
+  it("saca el 8% de cada pieza", () => {
+    expect(saleOf(5, 40, 8)).toEqual({ unitPriceMxn: 40, totalMxn: 200, commissionPct: 8, commissionMxn: 16 });
+  });
   it("calcula venta y comisión", () => {
     expect(saleOf(24, 35, 8)).toEqual({ unitPriceMxn: 35, totalMxn: 840, commissionPct: 8, commissionMxn: 67.2 });
   });
