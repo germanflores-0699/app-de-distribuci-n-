@@ -289,3 +289,22 @@ describe("mensajes para contactar comercios", () => {
     expect(addChannel("whatsapp,email", "whatsapp")).toBe("whatsapp,email");
   });
 });
+
+import { decrypt, encrypt, hasSecret } from "../src/lib/secret";
+
+describe("cifrado de contraseñas de correo", () => {
+  it("cifra y descifra con MU9_SECRET, sin guardar el texto visible", () => {
+    process.env.MU9_SECRET = "una-llave-de-prueba-bastante-larga";
+    expect(hasSecret()).toBe(true);
+    const box = encrypt("abcd efgh ijkl mnop");
+    expect(box).not.toContain("abcd");
+    expect(decrypt(box)).toBe("abcd efgh ijkl mnop");
+    expect(encrypt("x")).not.toBe(encrypt("x")); // cada vez distinto
+  });
+
+  it("no deja cifrar sin llave", () => {
+    delete process.env.MU9_SECRET;
+    expect(hasSecret()).toBe(false);
+    expect(() => encrypt("x")).toThrow(/MU9_SECRET/);
+  });
+});
