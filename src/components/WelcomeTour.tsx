@@ -27,7 +27,7 @@ const TOURS: Record<Kind, { route: string; steps: Step[] }> = {
     route: "/",
     steps: [
       { icon: "truck", title: "Bienvenido a Mu9", text: "Aquí las marcas nuevas encuentran negocios dónde vender en todo México." },
-      { icon: "store", title: "Mercado", text: "Explora marcas y productos por categoría.", target: ['a[href="/mercado"]'] },
+      { icon: "store", title: "Mercado", text: "Explora marcas y productos por categoría.", target: ['nav a[href="/mercado"]', 'a[href="/mercado"]'] },
       { icon: "plus", title: "Registra tu marca", text: "Sube tu producto y te decimos qué negocios encajan.", target: ['a[href="/registro/marcas"]'] },
     ],
   },
@@ -46,7 +46,7 @@ const TOURS: Record<Kind, { route: string; steps: Step[] }> = {
     steps: [
       { icon: "store", title: "Bienvenido a Mu9", text: "Aquí pides pruebas de marcas nuevas para tu negocio." },
       { icon: "gift", title: "Pedir prueba", text: "Elige una marca y pide tu prueba con un toque.", target: ['main a[href^="/registro/"]'] },
-      { icon: "store", title: "Mercado", text: "Descubre más marcas por categoría.", target: ['a[href="/mercado"]'] },
+      { icon: "store", title: "Mercado", text: "Descubre más marcas por categoría.", target: ['nav a[href="/mercado"]', 'a[href="/mercado"]'] },
       { icon: "chart", title: "Tus pruebas", text: "Cuando te llegue, anota cuánto vendiste y vuelve a pedir desde tu panel." },
     ],
   },
