@@ -4,12 +4,13 @@ import type { StepsState } from "@/components/NextSteps";
 
 /**
  * Dirección pública de Mu9 para los links que salen de la app (registro, baja de correos).
- * En Vercel siempre es el dominio oficial, aunque se esté viendo una vista previa: las vistas
+ * En Vercel siempre es la dirección de producción (mu9-mu.vercel.app; cambiar a mu9.mx con
+ * PUBLIC_SITE_URL cuando el dominio ya abra), aunque se esté viendo una vista previa: las vistas
  * previas están protegidas y un comercio no podría abrirlas. En local, la del navegador.
  */
 export async function baseUrl(): Promise<string> {
   if (process.env.PUBLIC_SITE_URL) return process.env.PUBLIC_SITE_URL.replace(/\/$/, "");
-  if (process.env.VERCEL) return "https://mu9.mx";
+  if (process.env.VERCEL) return "https://mu9-mu.vercel.app";
   const h = await headers();
   return `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
 }
