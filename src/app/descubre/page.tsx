@@ -15,18 +15,21 @@ export default async function Discover() {
   const user = await currentUser();
   const own = user?.organizationId;
 
-  const [products, categories, swipes] = await Promise.all([
+  const [products, categories, swipes, follows] = await Promise.all([
     db.product.findMany({
       where: { published: true, ...(own ? { organizationId: { not: own } } : {}) },
       include: {
         category: true,
-        organization: { include: { trialOffer: true, inviteLinks: { where: { kind: "SHOP" }, take: 1 } } },
+        organization: {
+          include: { trialOffer: true, inviteLinks: { where: { kind: "SHOP" }, take: 1 }, _count: { select: { followers: true } } },
+        },
       },
       orderBy: { createdAt: "desc" },
       take: 300,
     }),
     db.category.findMany({ orderBy: { name: "asc" } }),
     own ? db.productSwipe.findMany({ where: { organizationId: own }, select: { productId: true, kind: true } }) : Promise.resolve([]),
+    own ? db.brandFollow.findMany({ where: { followerId: own }, select: { brandId: true } }) : Promise.resolve([]),
   ]);
 
   const cards: DeckCard[] = products.map((p) => {
@@ -42,6 +45,8 @@ export default async function Discover() {
       image: productImageUrl(p),
       category: p.category ? { slug: p.category.slug, name: p.category.name } : null,
       brand: {
+        id: o.id,
+        followers: o._count.followers,
         name: o.name,
         place: [o.city, o.state].filter(Boolean).join(", ") || c.name,
         country: (o.country ?? "MX").toUpperCase(),
@@ -61,6 +66,7 @@ export default async function Discover() {
       categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
       account={user ? { kind: user.organization.kind as "BRAND" | "SHOP", name: user.organization.name } : null}
       initialSwipes={Object.fromEntries(swipes.map((s) => [s.productId, s.kind]))}
+      initialFollowing={follows.map((f) => f.brandId)}
       seed={new Date().toISOString().slice(0, 10)}
     />
   );
