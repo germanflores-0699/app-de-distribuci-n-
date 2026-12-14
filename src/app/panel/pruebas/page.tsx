@@ -11,6 +11,8 @@ const regimeLabel = (type: string | null, code: string | null) => {
 import { splitList } from "@/lib/text";
 import { STATUS_ACTION, TRIAL_STATUS, nextStatuses } from "@/lib/trials";
 import { moveTrial, saveNote } from "./actions";
+import { CARRIERS, trackingLabel } from "@/lib/tracking";
+import { TrackLink } from "@/components/Tracking";
 import { type TrialFilters, trialWhere } from "./filters";
 
 const BADGE: Record<string, string> = {
@@ -47,7 +49,8 @@ export default async function TrialsPage({ searchParams }: { searchParams: Promi
           <Link href="/panel" className="text-sm text-muted hover:text-ink">← Tu panel</Link>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Solicitudes de prueba</h1>
         </div>
-        <a href={`/panel/pruebas/csv${qs({})}`} className="btn-secondary ml-auto">Descargar CSV</a>
+        <Link href="/panel/envios" className="btn-secondary ml-auto">Ver envíos en el mapa</Link>
+        <a href={`/panel/pruebas/csv${qs({})}`} className="btn-secondary">Descargar CSV</a>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -140,10 +143,10 @@ export default async function TrialsPage({ searchParams }: { searchParams: Promi
               <div className="flex flex-wrap items-center gap-2">
                 <form action={saveNote} className="flex flex-1 gap-2">
                   <input type="hidden" name="id" value={t.id} />
-                  <input name="note" defaultValue={t.brandNote ?? ""} placeholder="Nota interna o guía de paquetería" className="input" />
+                  <input name="note" defaultValue={t.brandNote ?? ""} placeholder="Nota interna" className="input" />
                   <button className="btn-secondary">Guardar nota</button>
                 </form>
-                {nextStatuses(t.status).map((to) => (
+                {nextStatuses(t.status).filter((to) => to !== "SHIPPED").map((to) => (
                   <form key={to} action={moveTrial}>
                     <input type="hidden" name="id" value={t.id} />
                     <input type="hidden" name="to" value={to} />
@@ -151,6 +154,24 @@ export default async function TrialsPage({ searchParams }: { searchParams: Promi
                   </form>
                 ))}
               </div>
+              {t.status === "APPROVED" && (
+                <form action={moveTrial} className="flex flex-wrap items-center gap-2 rounded-2xl bg-canvas p-3">
+                  <input type="hidden" name="id" value={t.id} />
+                  <input type="hidden" name="to" value="SHIPPED" />
+                  <select name="carrier" defaultValue="" className="input w-44!">
+                    <option value="">Paquetería</option>
+                    {Object.entries(CARRIERS).map(([k, c]) => <option key={k} value={k}>{c.name}</option>)}
+                  </select>
+                  <input name="trackingNumber" placeholder="Número de guía (opcional)" className="input flex-1" />
+                  <button className="btn">Marcar enviada</button>
+                </form>
+              )}
+              {["APPROVED", "SHIPPED", "RECEIVED"].includes(t.status) && (
+                <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
+                  <span>Rastreo {trackingLabel(t.trackingCode)}{t.carrier && ` · ${CARRIERS[t.carrier]?.name}`}{t.trackingNumber && ` ${t.trackingNumber}`}</span>
+                  <TrackLink code={t.trackingCode} className="ml-auto text-sm font-semibold text-ink underline-offset-4 hover:underline" />
+                </div>
+              )}
               {(t.shippedAt || t.receivedAt) && (
                 <p className="text-xs text-muted">
                   {t.shippedAt && `Enviada el ${t.shippedAt.toLocaleDateString("es-MX")}. `}

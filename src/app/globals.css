@@ -99,3 +99,18 @@ body {
 .mu9-pin-top::after { border-top-color: #fff; }
 .mu9-pin-brand { background: #fff; color: #08090b; border-color: #fff; }
 .mu9-pin-brand::after { border-top-color: #fff; }
+
+/* Rastreo de envíos: camioneta donde va el paquete y punto del negocio */
+.mu9-truck {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 34px; height: 34px; border-radius: 9999px; padding: 7px;
+  background: #3D86FF; color: #fff; border: 2px solid #fff;
+  box-shadow: 0 0 0 6px rgb(61 134 255 / 0.25), 0 6px 16px rgb(0 0 0 / 0.5);
+}
+.mu9-truck svg { width: 100%; height: 100%; }
+.mu9-dot {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 14px; height: 14px; border-radius: 9999px;
+  background: #0e0f12; border: 3px solid #FFB020; box-shadow: 0 4px 10px rgb(0 0 0 / 0.5);
+}
+.mu9-dot-done { background: #34d399; border-color: #fff; }

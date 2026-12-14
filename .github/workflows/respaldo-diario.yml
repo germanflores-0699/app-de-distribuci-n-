@@ -1,0 +1,66 @@
+# Respaldo diario de la base de Mu9 (Neon). Neon gratis solo deja regresar 6 horas atrás; este
+# respaldo guarda una copia completa cada noche durante 90 días.
+#
+# El archivo va CIFRADO (AES-256) con RESPALDO_CLAVE: el repositorio es público y sin la clave
+# nadie puede abrirlo. Para activarlo, en GitHub → Settings → Secrets and variables → Actions:
+#   - NEON_DATABASE_URL: la conexión directa de Neon (la de DATABASE_URL_UNPOOLED en Vercel)
+#   - RESPALDO_CLAVE: una frase larga que solo tú sepas. Sin ella no se puede restaurar.
+#
+# Restaurar: descarga el respaldo de la pestaña Actions y corre
+#   gpg --decrypt mu9-AAAA-MM-DD.dump.gpg > mu9.dump
+#   pg_restore --clean --if-exists --no-owner -d "<url de la base>" mu9.dump
+name: Respaldo diario de la base
+
+on:
+  schedule:
+    - cron: "0 9 * * *" # 3 de la mañana en CDMX
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+      RESPALDO_CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+    steps:
+      - name: Revisar que estén las claves
+        id: claves
+        run: |
+          if [ -z "$NEON_DATABASE_URL" ] || [ -z "$RESPALDO_CLAVE" ]; then
+            echo "::warning::Faltan NEON_DATABASE_URL o RESPALDO_CLAVE en los secretos del repositorio; no se hizo respaldo."
+            echo "listo=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=si" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Instalar pg_dump
+        if: steps.claves.outputs.listo == 'si'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-18
+
+      - name: Respaldar y cifrar
+        if: steps.claves.outputs.listo == 'si'
+        run: |
+          set -euo pipefail
+          FECHA=$(TZ=America/Mexico_City date +%F)
+          /usr/lib/postgresql/18/bin/pg_dump --format=custom --no-owner --no-privileges "$NEON_DATABASE_URL" -f mu9.dump
+          echo "Tamaño del respaldo: $(du -h mu9.dump | cut -f1)"
+          gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase "$RESPALDO_CLAVE" -o "mu9-$FECHA.dump.gpg" mu9.dump
+          rm mu9.dump
+          echo "ARCHIVO=mu9-$FECHA.dump.gpg" >> "$GITHUB_ENV"
+
+      - name: Guardar 90 días
+        if: steps.claves.outputs.listo == 'si'
+        uses: actions/upload-artifact@v4
+        with:
+          name: respaldo-${{ env.ARCHIVO }}
+          path: ${{ env.ARCHIVO }}
+          retention-days: 90
+          if-no-files-found: error

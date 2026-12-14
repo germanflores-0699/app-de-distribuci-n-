@@ -5,19 +5,23 @@ import { SHOP_TYPES } from "@/lib/shop-types";
 import { splitList } from "@/lib/text";
 import { RESULT, classify, daysSince, sellThrough, summarize, summarizeBy } from "@/lib/performance";
 import { addReorder, deliverReorder, reportSales } from "./actions";
+import { commissionPctFor } from "@/lib/commission";
 
 const pct = (n: number | null) => (n == null ? "—" : `${n}%`);
 
 export default async function PerformancePage() {
   const user = await requireBrand();
   const now = new Date();
-  const [received, inTransit] = await Promise.all([
+  const [received, inTransit, priced] = await Promise.all([
     db.trialRequest.findMany({
       where: { brandId: user.organizationId, status: "RECEIVED" },
       include: { shop: { include: { place: true } }, reorders: { orderBy: { createdAt: "desc" } } },
     }),
     db.trialRequest.count({ where: { brandId: user.organizationId, status: "SHIPPED" } }),
+    db.product.findFirst({ where: { organizationId: user.organizationId, priceMxn: { not: null } }, orderBy: { createdAt: "asc" } }),
   ]);
+  const defaultPrice = priced?.priceMxn ?? undefined;
+  const pctNow = commissionPctFor(user.organization);
 
   const rows = received
     .map((t) => {
@@ -63,12 +67,14 @@ export default async function PerformancePage() {
       {pending.length > 0 && (
         <section className="card space-y-2 border-brand-600">
           <h2 className="font-semibold">Recompras por entregar</h2>
+          <p className="text-sm text-muted">Pon el precio por pieza al entregar. Mu9 se queda con el {pctNow}% de cada recompra (la prueba no paga comisión).</p>
           {pending.map((o) => (
             <form key={o.id} action={deliverReorder} className="flex flex-wrap items-center gap-3 border-t border-line pt-2">
               <input type="hidden" name="id" value={o.id} />
               <span><strong>{o.shop}</strong> pidió {o.units} piezas el {o.createdAt.toLocaleDateString("es-MX")}</span>
               {o.note && <span className="text-sm text-muted">“{o.note}”</span>}
-              <button className="btn ml-auto">Marcar entregada</button>
+              <input name="unitPrice" type="number" min={0.01} step="0.01" defaultValue={defaultPrice} placeholder="$ por pieza" className="input ml-auto w-32!" required />
+              <button className="btn">Marcar entregada</button>
             </form>
           ))}
         </section>
@@ -138,6 +144,7 @@ export default async function PerformancePage() {
                     <form action={addReorder} className="flex gap-2">
                       <input type="hidden" name="trialId" value={r.id} />
                       <input name="units" type="number" min={1} placeholder="Piezas" className="input w-28!" required />
+                      <input name="unitPrice" type="number" min={0.01} step="0.01" defaultValue={defaultPrice} placeholder="$ por pieza" className="input w-32!" required />
                       <button className="btn-secondary whitespace-nowrap">Registrar recompra</button>
                     </form>
                     {r.phone && (

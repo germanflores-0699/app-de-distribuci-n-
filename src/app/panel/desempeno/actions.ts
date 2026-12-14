@@ -3,12 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { commissionPctFor, parsePrice, saleOf } from "@/lib/commission";
 
 /** La prueba, solo si es de la marca o del negocio de quien la toca. */
 async function ownTrial(trialId: string) {
   const user = await requireUser();
   const trial = await db.trialRequest.findFirst({
     where: { id: trialId, OR: [{ brandId: user.organizationId }, { shopId: user.organizationId }] },
+    include: { brand: true },
   });
   return trial ? { trial, isBrand: trial.brandId === user.organizationId } : null;
 }
@@ -16,6 +18,7 @@ async function ownTrial(trialId: string) {
 function refresh() {
   revalidatePath("/panel");
   revalidatePath("/panel/desempeno");
+  revalidatePath("/panel/cobros");
 }
 
 function int(v: FormDataEntryValue | null, max = 100000): number | null {
@@ -34,32 +37,40 @@ export async function reportSales(form: FormData) {
 }
 
 /**
- * Recompra. Si la registra la marca, ya está entregada; si la pide el negocio, queda
- * pendiente hasta que la marca la marque como entregada.
+ * Recompra. Si la registra la marca, ya está entregada y pone el precio por pieza; si la pide
+ * el negocio, queda pendiente hasta que la marca la entregue. Al entregarse se fija la venta y
+ * la comisión de Mu9 (la prueba gratis no paga comisión, solo las recompras).
  */
 export async function addReorder(form: FormData) {
   const found = await ownTrial(String(form.get("trialId")));
   const units = int(form.get("units"));
   if (!found || !units || found.trial.status !== "RECEIVED") return;
   const note = String(form.get("note") ?? "").trim().slice(0, 300) || null;
+  const price = parsePrice(form.get("unitPrice"));
+  if (found.isBrand && !price) return;
   await db.reorder.create({
     data: {
       trialId: found.trial.id,
       units,
       note,
-      status: found.isBrand ? "DELIVERED" : "REQUESTED",
-      deliveredAt: found.isBrand ? new Date() : null,
+      ...(found.isBrand
+        ? { status: "DELIVERED", deliveredAt: new Date(), ...saleOf(units, price!, commissionPctFor(found.trial.brand)) }
+        : { status: "REQUESTED" }),
     },
   });
   refresh();
 }
 
-/** La marca marca como entregada una recompra que pidió el negocio. */
+/** La marca entrega una recompra que pidió el negocio y pone el precio por pieza. */
 export async function deliverReorder(form: FormData) {
   const reorder = await db.reorder.findUnique({ where: { id: String(form.get("id")) } });
   if (!reorder) return;
   const found = await ownTrial(reorder.trialId);
-  if (!found?.isBrand || reorder.status !== "REQUESTED") return;
-  await db.reorder.update({ where: { id: reorder.id }, data: { status: "DELIVERED", deliveredAt: new Date() } });
+  const price = parsePrice(form.get("unitPrice"));
+  if (!found?.isBrand || reorder.status !== "REQUESTED" || !price) return;
+  await db.reorder.update({
+    where: { id: reorder.id },
+    data: { status: "DELIVERED", deliveredAt: new Date(), ...saleOf(reorder.units, price, commissionPctFor(found.trial.brand)) },
+  });
   refresh();
 }
