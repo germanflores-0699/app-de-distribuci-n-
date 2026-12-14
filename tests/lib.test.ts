@@ -7,6 +7,8 @@ import { canMove, offerSentence, offerSummary, shipsTo, toCsv, whatsappLink } fr
 import { matchPlaces } from "../src/lib/match";
 import { normalize, slugify } from "../src/lib/text";
 import { CATEGORIES } from "../prisma/seed-data";
+import { deckOrder, isKept, isSwipeKind } from "../src/lib/swipes";
+import { countryOf, parseOrigin } from "../src/lib/countries";
 
 const cats = CATEGORIES.map((c) => ({ slug: c.slug, name: c.name, keywords: c.keywords.split(",") }));
 
@@ -414,5 +416,37 @@ describe("datos fiscales del comercio", () => {
     expect(validRfc("lyt200101ab1", "MORAL")).toBe(true);
     expect(validRfc("LYT200101AB1", "FISICA")).toBe(false);
     expect(validRfc("GOMA80010", "FISICA")).toBe(false);
+  });
+});
+
+
+describe("Descubre", () => {
+  it("pone primero lo que tiene prueba y foto, y es estable para el mismo día", () => {
+    const items = [
+      { id: "a", hasTrial: false, image: null, createdAt: 1 },
+      { id: "b", hasTrial: true, image: null, createdAt: 2 },
+      { id: "c", hasTrial: true, image: "/x.webp", createdAt: 3 },
+      { id: "d", hasTrial: false, image: "/y.webp", createdAt: 4 },
+    ];
+    const one = deckOrder(items, "2026-12-14").map((i) => i.id);
+    expect(one.slice(0, 2)).toEqual(["c", "b"]);
+    expect(one[2]).toBe("d");
+    expect(deckOrder(items, "2026-12-14").map((i) => i.id)).toEqual(one);
+  });
+
+  it("guardados = me interesa + guardar", () => {
+    expect(isKept("LIKE")).toBe(true);
+    expect(isKept("SAVE")).toBe(true);
+    expect(isKept("PASS")).toBe(false);
+    expect(isSwipeKind("LIKE")).toBe(true);
+    expect(isSwipeKind("SUPER")).toBe(false);
+  });
+
+  it("países y filtro de origen", () => {
+    expect(countryOf("mx").name).toBe("México");
+    expect(countryOf(null).flag).toBe("🇲🇽");
+    expect(countryOf("JP").flag).toBe("🌎");
+    expect(parseOrigin("mundo")).toBe("mundo");
+    expect(parseOrigin("x")).toBe("todo");
   });
 });

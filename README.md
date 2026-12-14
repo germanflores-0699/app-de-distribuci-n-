@@ -30,7 +30,7 @@ npm run dev          # http://localhost:3000
 - Panel → Ventas y comisión: recompras entregadas del mes, comisión de Mu9 y suscripción. La prueba no
   paga comisión. `/admin/comisiones` muestra el total de todas las marcas a los correos de `MU9_ADMIN_EMAILS`.
 - Panel → Clientes: base de clientes como la de Stripe. Se llena sola con los negocios que se registraron con
-  el link, pidieron prueba o dijeron que les interesa; la marca agrega otros a mano. Pestañas Activos, Nuevos,
+  el link, pidieron prueba, dijeron que les interesa o le dieron “me interesa” en Descubre; la marca agrega otros a mano. Pestañas Activos, Nuevos,
   Interesados, Inactivos y Con tarjeta, búsqueda, CSV y ficha con pedidos, mensajes y notas. La tarjeta se guarda
   en Stripe (Checkout en modo setup, sin cobro): la marca la captura o le manda al cliente el link `/tarjeta/<token>`.
   En la base solo queda la referencia de Stripe, marca, últimos 4 dígitos y vencimiento.

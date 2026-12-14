@@ -28,7 +28,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         <div>
           <Link href="/panel" className="text-sm text-muted hover:text-ink">← Tu panel</Link>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Clientes</h1>
-          <p className="text-muted">Todos los negocios que te compran, que pidieron tu prueba o que les interesa tu producto.</p>
+          <p className="text-muted">Todos los negocios que te compran, que pidieron tu prueba o que les interesa tu producto (también en Descubre).</p>
         </div>
         <div className="ml-auto flex gap-2">
           <a href={`/panel/clientes/csv${qs({})}`} className="btn-secondary">Descargar CSV</a>

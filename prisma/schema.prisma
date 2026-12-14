@@ -64,6 +64,7 @@ model Organization {
   outboundEmails OutboundEmail[]
   shareCard      ShareCard?
   files          BusinessFile[]
+  swipes         ProductSwipe[]
   customers      Customer[] @relation("BrandCustomers") // base de clientes de la marca
   customerOf     Customer[] @relation("ShopCustomers")  // marcas que tienen a este comercio como cliente
   @@index([kind, createdAt])
@@ -144,6 +145,7 @@ model Product {
   published      Boolean  @default(true)
   createdAt      DateTime @default(now())
   contacts       ContactRequest[]
+  swipes         ProductSwipe[]
   image          ProductImage?
   imageUpdatedAt DateTime? // se usa en la URL de la imagen para refrescar la caché
   @@index([organizationId])
@@ -431,6 +433,22 @@ model AuditLog {
   @@index([actorUserId, createdAt])
 }
 
+// Sección Descubre: un negocio desliza productos. LIKE = "me interesa" (la marca lo ve en su panel),
+// SAVE = guardado para después, PASS = no le interesa (no se le vuelve a mostrar).
+model ProductSwipe {
+  id             String   @id @default(cuid())
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId      String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+  kind           String   // LIKE | SAVE | PASS
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([productId, organizationId])
+  @@index([organizationId, kind])
+}
+
 // Base de clientes de la marca, como la de Stripe: cada negocio que le compra, que pidió su prueba,
 // que se registró con su link o que dijo que le interesa, y los que la marca agrega a mano.
 // Los que vienen de Mu9 se crean solos (src/lib/customers.ts) y se ligan al comercio o a su ficha
@@ -444,7 +462,7 @@ model Customer {
   shopId      String?  // comercio con cuenta en Mu9
   place       Place?   @relation(fields: [placeId], references: [id], onDelete: SetNull)
   placeId     String?  // comercio del directorio que dijo que le interesa
-  source      String   @default("MANUAL") // MANUAL | LINK (se registró con su link) | TRIAL (pidió prueba) | CONTACT (le interesa)
+  source      String   @default("MANUAL") // MANUAL | LINK (se registró con su link) | TRIAL (pidió prueba) | CONTACT (le interesa) | DESCUBRE (le dio "me interesa" en Descubre)
   name        String
   contactName String?
   email       String?

@@ -7,6 +7,7 @@ import { db } from "./db";
  * - los que se registraron con su link (LINK),
  * - los que le pidieron prueba (TRIAL),
  * - los comercios del directorio que dijeron que les interesa (CONTACT),
+ * - los negocios que dieron "me interesa" a uno de sus productos en Descubre (DESCUBRE),
  * - y los que la marca agrega a mano (MANUAL), por ejemplo los que ya le compraban antes de Mu9.
  *
  * Etapa de cada cliente (la marca la puede fijar a mano):
@@ -23,6 +24,7 @@ export const SOURCES: Record<string, string> = {
   LINK: "Se registró con tu link",
   TRIAL: "Pidió tu prueba",
   CONTACT: "Le interesa (directorio)",
+  DESCUBRE: "Le dio “me interesa” en Descubre",
 };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -128,7 +130,7 @@ export function summarize(rows: CustomerRow[]) {
  * prueba, se registró o respondió), no la de hoy, para que "Nuevos" sea cierto.
  */
 export async function syncCustomers(brandId: string): Promise<number> {
-  const [existing, trials, invited, interested] = await Promise.all([
+  const [existing, trials, invited, interested, liked] = await Promise.all([
     db.customer.findMany({ where: { brandId }, select: { shopId: true, placeId: true } }),
     db.trialRequest.findMany({
       where: { brandId },
@@ -142,6 +144,14 @@ export async function syncCustomers(brandId: string): Promise<number> {
     db.contactRequest.findMany({
       where: { brandId, status: "INTERESTED" },
       select: { placeId: true, answeredAt: true, createdAt: true, place: { select: { name: true, city: true, state: true, phone: true, email: true, claimedBy: { select: { id: true } } } } },
+    }),
+    db.productSwipe.findMany({
+      where: { kind: "LIKE", product: { organizationId: brandId }, organization: { kind: "SHOP" } },
+      orderBy: { createdAt: "asc" },
+      select: {
+        createdAt: true,
+        organization: { select: { id: true, name: true, city: true, state: true, phone: true, users: { select: { name: true, email: true }, take: 1, orderBy: { createdAt: "asc" } } } },
+      },
     }),
   ]);
   const shops = new Set(existing.map((c) => c.shopId).filter(Boolean));
@@ -163,6 +173,15 @@ export async function syncCustomers(brandId: string): Promise<number> {
     rows.push({
       brandId, shopId: s.id, source: "LINK", name: s.name, contactName: u?.name ?? null,
       email: u?.email.toLowerCase() ?? null, phone: s.phone, city: s.city, state: s.state, createdAt: s.createdAt,
+    });
+  }
+  for (const { organization: s, createdAt } of liked) {
+    if (shops.has(s.id)) continue;
+    shops.add(s.id);
+    const u = s.users[0];
+    rows.push({
+      brandId, shopId: s.id, source: "DESCUBRE", name: s.name, contactName: u?.name ?? null,
+      email: u?.email.toLowerCase() ?? null, phone: s.phone, city: s.city, state: s.state, createdAt,
     });
   }
   for (const c of interested) {
