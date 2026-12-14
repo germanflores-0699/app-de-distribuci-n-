@@ -65,6 +65,8 @@ model Organization {
   shareCard      ShareCard?
   files          BusinessFile[]
   swipes         ProductSwipe[]
+  following      BrandFollow[] @relation("Follower")
+  followers      BrandFollow[] @relation("Followed")
   customers      Customer[] @relation("BrandCustomers") // base de clientes de la marca
   customerOf     Customer[] @relation("ShopCustomers")  // marcas que tienen a este comercio como cliente
   @@index([kind, createdAt])
@@ -447,6 +449,19 @@ model ProductSwipe {
 
   @@unique([productId, organizationId])
   @@index([organizationId, kind])
+}
+
+// Un negocio (o marca) sigue a una marca para ver sus novedades en Descubre.
+model BrandFollow {
+  id         String   @id @default(cuid())
+  follower   Organization @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followerId String
+  brand      Organization @relation("Followed", fields: [brandId], references: [id], onDelete: Cascade)
+  brandId    String
+  createdAt  DateTime @default(now())
+
+  @@unique([followerId, brandId])
+  @@index([brandId])
 }
 
 // Base de clientes de la marca, como la de Stripe: cada negocio que le compra, que pidió su prueba,
