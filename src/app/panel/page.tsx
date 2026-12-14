@@ -320,7 +320,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
         <Link href="/panel/interesados" className="card card-hover flex items-center gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-sky-accent/15 text-sky-accent"><Icon name="cards" className="h-7 w-7" /></span>
           <div>
-            <h2 className="font-bold">Interesados en Descubre</h2>
+            <h2 className="font-bold">Seguidores e interesados</h2>
             <p className="text-sm text-muted">{interestedCount} {interestedCount === 1 ? "negocio marcó" : "negocios marcaron"} tu producto con “me interesa” o lo guardaron</p>
           </div>
           <Icon name="arrow" className="ml-auto h-5 w-5 text-muted" />
