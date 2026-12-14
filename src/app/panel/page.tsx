@@ -50,6 +50,14 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
     return (
       <div className="space-y-6">
         <h1 className="text-3xl font-extrabold tracking-tight">Hola, {org.name}</h1>
+        <Link href="/descubre" className="card card-hover flex items-center gap-4 ring-1 ring-brand-600/40">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white"><Icon name="cards" className="h-6 w-6" /></span>
+          <div>
+            <h2 className="font-bold">Descubre productos nuevos</h2>
+            <p className="text-sm text-muted">Desliza marcas de México y del mundo y pide la prueba de las que te gusten.</p>
+          </div>
+          <Icon name="arrow" className="ml-auto h-5 w-5 text-muted" />
+        </Link>
         {(sp.bienvenida || sp.prueba) && (
           <div className="card space-y-3 bg-brand-700/15 text-brand-200">
             <p>
@@ -179,7 +187,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
     );
   }
 
-  const [products, invite, shopsInvited, offer, trialCounts, contactCount] = await Promise.all([
+  const [products, invite, shopsInvited, offer, trialCounts, contactCount, interested] = await Promise.all([
     db.product.findMany({
       where: { organizationId: org.id },
       include: { category: true },
@@ -190,7 +198,13 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
     db.trialOffer.findUnique({ where: { organizationId: org.id } }),
     db.trialRequest.groupBy({ by: ["status"], where: { brandId: org.id }, _count: true }),
     db.contactRequest.count({ where: { brandId: org.id } }),
+    db.productSwipe.findMany({
+      where: { product: { organizationId: org.id }, kind: { in: ["LIKE", "SAVE"] } },
+      distinct: ["organizationId"],
+      select: { organizationId: true },
+    }),
   ]);
+  const interestedCount = interested.length;
   const counts = Object.fromEntries(trialCounts.map((s) => [s.status, s._count]));
   const base = await baseUrl();
 
@@ -287,6 +301,14 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           </div>
           <Icon name="arrow" className="ml-auto h-5 w-5 text-muted" />
         </Link>
+        <Link href="/panel/clientes" className="card card-hover flex items-center gap-4 ring-1 ring-emerald-400/30">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300"><Icon name="user" className="h-7 w-7" /></span>
+          <div>
+            <h2 className="font-bold">Tus clientes</h2>
+            <p className="text-sm text-muted">Activos, nuevos e interesados, con su tarjeta guardada</p>
+          </div>
+          <Icon name="arrow" className="ml-auto h-5 w-5 text-muted" />
+        </Link>
         <Link href="/panel/cobros" className="card card-hover flex items-center gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300"><Icon name="coin" className="h-7 w-7" /></span>
           <div>
@@ -300,6 +322,14 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           <div>
             <h2 className="font-bold">Comercios que contactaste</h2>
             <p className="text-sm text-muted">{contactCount} {contactCount === 1 ? "solicitud" : "solicitudes"} · quién respondió</p>
+          </div>
+          <Icon name="arrow" className="ml-auto h-5 w-5 text-muted" />
+        </Link>
+        <Link href="/panel/interesados" className="card card-hover flex items-center gap-4">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-sky-accent/15 text-sky-accent"><Icon name="cards" className="h-7 w-7" /></span>
+          <div>
+            <h2 className="font-bold">Seguidores e interesados</h2>
+            <p className="text-sm text-muted">{interestedCount} {interestedCount === 1 ? "negocio marcó" : "negocios marcaron"} tu producto con “me interesa” o lo guardaron</p>
           </div>
           <Icon name="arrow" className="ml-auto h-5 w-5 text-muted" />
         </Link>

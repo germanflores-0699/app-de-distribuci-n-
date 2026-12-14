@@ -3,9 +3,11 @@ import Link from "next/link";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { currentUser } from "@/lib/session";
+import { isAdmin } from "@/lib/admin";
 import { logout } from "./entrar/actions";
 import { Avatar, Logo } from "@/components/ui";
 import { TabBar } from "@/components/TabBar";
+import { TourButton, WelcomeTour } from "@/components/WelcomeTour";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
@@ -28,11 +30,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/"><Logo /></Link>
             <div className="hidden items-center gap-1 md:flex">
               <Link href="/mercado" className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink">Mercado</Link>
+              <Link href="/descubre" className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink">Descubre</Link>
               {user && <Link href="/panel" className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink">Panel</Link>}
             </div>
             <div className="ml-auto flex items-center gap-2">
+              <TourButton />
               {user ? (
                 <>
+                  {isAdmin(user.email) && <Link href="/admin" className="rounded-full px-3 py-2 text-sm font-semibold text-brand-400 hover:bg-canvas">Dueño</Link>}
                   <Link href="/panel" className="flex items-center gap-2 rounded-full py-1 pr-3 pl-1 ring-1 ring-line hover:shadow-soft">
                     <Avatar name={user.organization.name} className="h-8 w-8 rounded-full text-sm" />
                     <span className="hidden max-w-40 truncate text-sm font-semibold sm:block">{user.organization.name}</span>
@@ -52,6 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 md:pt-10 md:pb-16">{children}</main>
         <TabBar loggedIn={Boolean(user)} />
+        <WelcomeTour kind={user ? (user.organization.kind === "SHOP" ? "SHOP" : "BRAND") : "VISITOR"} />
       </body>
     </html>
   );

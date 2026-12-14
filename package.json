@@ -17,6 +17,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "@prisma/client": "^6.16.2",
+    "exceljs": "^4.4.0",
     "leaflet": "^1.9.4",
     "next": "15.5.29",
     "nodemailer": "^7.0.13",
@@ -24,6 +25,7 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-leaflet": "^5.0.0",
+    "stripe": "^23.3.0",
     "zod": "^3.25.76"
   },
   "devDependencies": {
