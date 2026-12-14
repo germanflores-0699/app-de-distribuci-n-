@@ -408,7 +408,7 @@ model OutboundEmail {
 
 // Bitácora de cambios (auditoría). Cada alta, cambio o baja de datos de clientes, y cada vez que el
 // dueño ve datos fiscales o exporta, queda aquí: quién, cuándo, qué y desde dónde. La base no deja
-// editar ni borrar estos renglones (trigger en la migración 20261214184500_panel_del_dueno).
+// editar ni borrar estos renglones (trigger en la migración 20261210201519_panel_del_dueno).
 model AuditLog {
   id          String   @id @default(cuid())
   createdAt   DateTime @default(now())
