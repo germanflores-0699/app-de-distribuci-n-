@@ -64,6 +64,8 @@ model Organization {
   outboundEmails OutboundEmail[]
   shareCard      ShareCard?
   files          BusinessFile[]
+  customers      Customer[] @relation("BrandCustomers") // base de clientes de la marca
+  customerOf     Customer[] @relation("ShopCustomers")  // marcas que tienen a este comercio como cliente
   @@index([kind, createdAt])
   @@index([invitedById])
   @@index([rfc])
@@ -183,6 +185,7 @@ model Place {
   claimedBy  Organization?
   contacts   ContactRequest[]
   outboundEmails OutboundEmail[]
+  customers  Customer[]
 
   @@index([country, state, city])
 }
@@ -426,4 +429,45 @@ model AuditLog {
   @@index([orgId, createdAt])
   @@index([orgId2, createdAt])
   @@index([actorUserId, createdAt])
+}
+
+// Base de clientes de la marca, como la de Stripe: cada negocio que le compra, que pidió su prueba,
+// que se registró con su link o que dijo que le interesa, y los que la marca agrega a mano.
+// Los que vienen de Mu9 se crean solos (src/lib/customers.ts) y se ligan al comercio o a su ficha
+// del directorio; sus datos se leen de ahí. La tarjeta se guarda en Stripe: aquí solo queda la
+// referencia y lo que se puede mostrar (marca, últimos 4 dígitos y vencimiento), nunca el número.
+model Customer {
+  id          String   @id @default(cuid())
+  brand       Organization @relation("BrandCustomers", fields: [brandId], references: [id], onDelete: Cascade)
+  brandId     String
+  shop        Organization? @relation("ShopCustomers", fields: [shopId], references: [id], onDelete: SetNull)
+  shopId      String?  // comercio con cuenta en Mu9
+  place       Place?   @relation(fields: [placeId], references: [id], onDelete: SetNull)
+  placeId     String?  // comercio del directorio que dijo que le interesa
+  source      String   @default("MANUAL") // MANUAL | LINK (se registró con su link) | TRIAL (pidió prueba) | CONTACT (le interesa)
+  name        String
+  contactName String?
+  email       String?
+  phone       String?
+  city        String?
+  state       String?
+  notes       String   @default("")
+  stage       String?  // la marca lo fija a mano: LEAD (interesado) | ACTIVE | INACTIVE. Null = se calcula.
+  // Pago con Stripe
+  stripeCustomerId String? @unique
+  paymentMethodId  String?
+  cardBrand        String?  // visa | mastercard | amex...
+  cardLast4        String?
+  cardExpMonth     Int?
+  cardExpYear      Int?
+  cardAddedAt      DateTime?
+  cardToken        String   @unique @default(cuid()) // link para que el cliente guarde su tarjeta él mismo
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([brandId, shopId])
+  @@unique([brandId, placeId])
+  @@index([brandId, createdAt])
+  @@index([shopId])
+  @@index([placeId])
 }

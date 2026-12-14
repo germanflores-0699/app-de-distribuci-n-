@@ -29,6 +29,11 @@ npm run dev          # http://localhost:3000
   negocio lo ve desde su panel y puede marcar "Ya lo recibí".
 - Panel → Ventas y comisión: recompras entregadas del mes, comisión de Mu9 y suscripción. La prueba no
   paga comisión. `/admin/comisiones` muestra el total de todas las marcas a los correos de `MU9_ADMIN_EMAILS`.
+- Panel → Clientes: base de clientes como la de Stripe. Se llena sola con los negocios que se registraron con
+  el link, pidieron prueba o dijeron que les interesa; la marca agrega otros a mano. Pestañas Activos, Nuevos,
+  Interesados, Inactivos y Con tarjeta, búsqueda, CSV y ficha con pedidos, mensajes y notas. La tarjeta se guarda
+  en Stripe (Checkout en modo setup, sin cobro): la marca la captura o le manda al cliente el link `/tarjeta/<token>`.
+  En la base solo queda la referencia de Stripe, marca, últimos 4 dígitos y vencimiento.
 - `npm test` corre las pruebas (categorización, distancias y afinidad).
 
 ## Llaves (todas opcionales en esta etapa)
@@ -43,6 +48,7 @@ npm run dev          # http://localhost:3000
 | `MU9_COMMISSION_PCT` | % que cobra Mu9 por recompra | 8 |
 | `MU9_SUBSCRIPTION_MXN` | Suscripción mensual de la marca | 499 |
 | `MU9_ADMIN_EMAILS` | Correos del dueño: entran a `/admin` (todo Mu9) | Nadie lo ve |
+| `STRIPE_SECRET_KEY` | Guardar tarjetas de los clientes (Panel → Clientes) | La base de clientes funciona; el botón de tarjeta avisa que falta Stripe |
 
 Las llaves van en `.env`, que nunca se sube al repositorio.
 

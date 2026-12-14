@@ -287,6 +287,14 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           </div>
           <Icon name="arrow" className="ml-auto h-5 w-5 text-muted" />
         </Link>
+        <Link href="/panel/clientes" className="card card-hover flex items-center gap-4 ring-1 ring-emerald-400/30">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300"><Icon name="user" className="h-7 w-7" /></span>
+          <div>
+            <h2 className="font-bold">Tus clientes</h2>
+            <p className="text-sm text-muted">Activos, nuevos e interesados, con su tarjeta guardada</p>
+          </div>
+          <Icon name="arrow" className="ml-auto h-5 w-5 text-muted" />
+        </Link>
         <Link href="/panel/cobros" className="card card-hover flex items-center gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300"><Icon name="coin" className="h-7 w-7" /></span>
           <div>

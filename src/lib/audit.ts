@@ -9,13 +9,13 @@ import type { PrismaClient } from "@prisma/client";
 /** Tablas que se auditan. El directorio (Place) se queda fuera: son miles de altas del INEGI. */
 export const AUDITED_MODELS = new Set([
   "Organization", "User", "Product", "TrialOffer", "TrialRequest", "Reorder", "ShipmentEvent",
-  "ContactRequest", "EmailAccount", "ShareCard", "BusinessFile", "InviteLink",
+  "ContactRequest", "EmailAccount", "ShareCard", "BusinessFile", "InviteLink", "Customer",
 ]);
 
 export const WRITE_OPS = new Set(["create", "update", "upsert", "delete", "createMany", "updateMany", "deleteMany"]);
 
 /** Campos que nunca se copian a la bitácora: contraseñas y archivos. */
-const HIDDEN = new Set(["passwordHash", "smtpPassword", "data", "image"]);
+const HIDDEN = new Set(["passwordHash", "smtpPassword", "data", "image", "cardToken"]);
 
 type Row = Record<string, unknown>;
 
