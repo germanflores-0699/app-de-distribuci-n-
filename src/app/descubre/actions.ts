@@ -22,3 +22,20 @@ export async function recordSwipe(productId: string, kind: string | null): Promi
   });
   return { ok: true };
 }
+
+/** Seguir o dejar de seguir a una marca. Sin cuenta, pide entrar. */
+export async function toggleFollow(brandId: string): Promise<{ ok: boolean; following?: boolean; login?: boolean }> {
+  const user = await currentUser();
+  if (!user) return { ok: false, login: true };
+  if (brandId === user.organizationId) return { ok: false };
+  const brand = await db.organization.findUnique({ where: { id: brandId }, select: { kind: true } });
+  if (brand?.kind !== "BRAND") return { ok: false };
+  const key = { followerId_brandId: { followerId: user.organizationId, brandId } };
+  const existing = await db.brandFollow.findUnique({ where: key });
+  if (existing) {
+    await db.brandFollow.delete({ where: key });
+    return { ok: true, following: false };
+  }
+  await db.brandFollow.create({ data: { followerId: user.organizationId, brandId } });
+  return { ok: true, following: true };
+}

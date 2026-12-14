@@ -14,7 +14,7 @@ const KIND: Record<string, { label: string; cls: string }> = {
 export default async function Interested() {
   const user = await requireBrand();
   const org = user.organization;
-  const [swipes, passes, invite] = await Promise.all([
+  const [swipes, passes, invite, followers] = await Promise.all([
     db.productSwipe.findMany({
       where: { product: { organizationId: org.id }, kind: { in: ["LIKE", "SAVE"] } },
       include: { product: { include: { category: true } }, organization: true },
@@ -23,6 +23,7 @@ export default async function Interested() {
     }),
     db.productSwipe.count({ where: { product: { organizationId: org.id }, kind: "PASS" } }),
     db.inviteLink.findFirst({ where: { organizationId: org.id, kind: "SHOP" } }),
+    db.brandFollow.findMany({ where: { brandId: org.id }, include: { follower: true }, orderBy: { createdAt: "desc" }, take: 200 }),
   ]);
   const trialLink = invite ? `${await baseUrl()}/registro/${invite.token}` : null;
   const likes = swipes.filter((s) => s.kind === "LIKE").length;
@@ -32,15 +33,30 @@ export default async function Interested() {
     <div className="space-y-8">
       <div>
         <Link href="/panel" className="text-sm text-muted hover:text-ink">← Tu panel</Link>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Interesados en Descubre</h1>
+        <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Seguidores e interesados</h1>
         <p className="text-muted">Negocios que vieron tu producto en Descubre y lo marcaron con “me interesa” o lo guardaron. Escríbeles o mándales tu link de prueba.</p>
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat label="Seguidores" value={followers.length} icon="user" />
         <Stat label="Me interesa" value={likes} icon="check" />
         <Stat label="Guardado" value={swipes.length - likes} icon="bookmark" />
         <Stat label="Tasa de interés" value={seen ? `${Math.round((swipes.length / seen) * 100)}%` : "—"} icon="chart" />
       </div>
+
+      {followers.length > 0 && (
+        <div className="space-y-3">
+          <h2 className="text-xl font-extrabold tracking-tight">Te siguen</h2>
+          <div className="no-scrollbar flex gap-4 overflow-x-auto">
+            {followers.map((f) => (
+              <div key={f.id} className="w-20 shrink-0 space-y-1 text-center" title={[f.follower.city, f.follower.state].filter(Boolean).join(", ")}>
+                <Avatar name={f.follower.name} className="mx-auto h-14 w-14 rounded-full text-lg" />
+                <div className="truncate text-xs font-semibold">{f.follower.name}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {swipes.length === 0 ? (
         <div className="card py-14 text-center">
