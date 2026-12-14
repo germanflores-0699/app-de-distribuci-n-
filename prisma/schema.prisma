@@ -62,6 +62,7 @@ model Organization {
   outboundEmails OutboundEmail[]
   shareCard      ShareCard?
   files          BusinessFile[]
+  swipes         ProductSwipe[]
 }
 
 // Archivos del comercio que pide la marca al registrarse: constancia fiscal (PDF) y fotos del lugar.
@@ -133,6 +134,7 @@ model Product {
   published      Boolean  @default(true)
   createdAt      DateTime @default(now())
   contacts       ContactRequest[]
+  swipes         ProductSwipe[]
   image          ProductImage?
   imageUpdatedAt DateTime? // se usa en la URL de la imagen para refrescar la caché
 }
@@ -359,4 +361,20 @@ model OutboundEmail {
   createdAt   DateTime @default(now())
 
   @@index([brandId, createdAt])
+}
+
+// Sección Descubre: un negocio desliza productos. LIKE = "me interesa" (la marca lo ve en su panel),
+// SAVE = guardado para después, PASS = no le interesa (no se le vuelve a mostrar).
+model ProductSwipe {
+  id             String   @id @default(cuid())
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId      String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+  kind           String   // LIKE | SAVE | PASS
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([productId, organizationId])
+  @@index([organizationId, kind])
 }

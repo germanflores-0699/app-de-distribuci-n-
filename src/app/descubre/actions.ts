@@ -1,0 +1,24 @@
+"use server";
+
+import { db } from "@/lib/db";
+import { currentUser } from "@/lib/session";
+import { isSwipeKind } from "@/lib/swipes";
+
+/** Guarda la reacción de un negocio a un producto. kind = null la borra (botón deshacer). */
+export async function recordSwipe(productId: string, kind: string | null): Promise<{ ok: boolean }> {
+  const user = await currentUser();
+  if (!user) return { ok: false }; // los visitantes guardan en su navegador
+  const product = await db.product.findUnique({ where: { id: productId }, select: { organizationId: true, published: true } });
+  if (!product || !product.published || product.organizationId === user.organizationId) return { ok: false };
+  if (kind === null) {
+    await db.productSwipe.deleteMany({ where: { productId, organizationId: user.organizationId } });
+    return { ok: true };
+  }
+  if (!isSwipeKind(kind)) return { ok: false };
+  await db.productSwipe.upsert({
+    where: { productId_organizationId: { productId, organizationId: user.organizationId } },
+    create: { productId, organizationId: user.organizationId, kind },
+    update: { kind },
+  });
+  return { ok: true };
+}

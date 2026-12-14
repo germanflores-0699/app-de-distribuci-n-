@@ -61,6 +61,15 @@ export default async function Market({ searchParams }: { searchParams: Promise<{
         </div>
       </section>
 
+      <Link href="/descubre" className="group flex items-center gap-4 rounded-3xl bg-surface p-4 ring-1 ring-brand-600/40 transition hover:-translate-y-0.5 hover:shadow-lift md:p-5">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white"><Icon name="cards" className="h-6 w-6" /></span>
+        <div className="min-w-0">
+          <div className="font-bold">Descubre marcas una por una</div>
+          <div className="text-sm text-muted">Desliza: a la derecha lo que te interesa, a la izquierda lo que no.</div>
+        </div>
+        <Icon name="arrow" className="ml-auto h-5 w-5 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand-400" />
+      </Link>
+
       {products.length === 0 ? (
         <div className="card py-16 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-700/15 text-brand-400"><Icon name="store" className="h-7 w-7" /></div>

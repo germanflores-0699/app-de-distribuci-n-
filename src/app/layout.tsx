@@ -29,6 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/"><Logo /></Link>
             <div className="hidden items-center gap-1 md:flex">
               <Link href="/mercado" className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink">Mercado</Link>
+              <Link href="/descubre" className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink">Descubre</Link>
               {user && <Link href="/panel" className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink">Panel</Link>}
             </div>
             <div className="ml-auto flex items-center gap-2">
