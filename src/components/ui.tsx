@@ -33,6 +33,11 @@ const PATHS: Record<string, ReactNode> = {
   wine: <><path d="M8 3h8l-.5 6a3.5 3.5 0 0 1-7 0Z" /><path d="M12 13v8M8 21h8" /></>,
   drop: <path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12Z" />,
   paw: <><circle cx="6" cy="10" r="2" /><circle cx="10" cy="6" r="2" /><circle cx="14" cy="6" r="2" /><circle cx="18" cy="10" r="2" /><path d="M8 17a4 4 0 0 1 8 0c0 2-2 3-4 3s-4-1-4-3Z" /></>,
+  x: <path d="M6 6l12 12M18 6 6 18" />,
+  bookmark: <path d="M6 3h12v18l-6-4.5L6 21Z" />,
+  undo: <><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></>,
+  globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>,
+  cards: <><rect x="7" y="3" width="12" height="16" rx="2.5" /><path d="M4.5 6.5v11A2.5 2.5 0 0 0 7 20h9" /></>,
   shirt: <path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a3 3 0 0 1-6 0Z" />,
 };
 

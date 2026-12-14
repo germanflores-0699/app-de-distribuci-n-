@@ -64,6 +64,7 @@ model Organization {
   outboundEmails OutboundEmail[]
   shareCard      ShareCard?
   files          BusinessFile[]
+  swipes         ProductSwipe[]
   @@index([kind, createdAt])
   @@index([invitedById])
   @@index([rfc])
@@ -142,6 +143,7 @@ model Product {
   published      Boolean  @default(true)
   createdAt      DateTime @default(now())
   contacts       ContactRequest[]
+  swipes         ProductSwipe[]
   image          ProductImage?
   imageUpdatedAt DateTime? // se usa en la URL de la imagen para refrescar la caché
   @@index([organizationId])
@@ -406,7 +408,7 @@ model OutboundEmail {
 
 // Bitácora de cambios (auditoría). Cada alta, cambio o baja de datos de clientes, y cada vez que el
 // dueño ve datos fiscales o exporta, queda aquí: quién, cuándo, qué y desde dónde. La base no deja
-// editar ni borrar estos renglones (trigger en la migración 20261210201519_panel_del_dueno).
+// editar ni borrar estos renglones (trigger en la migración 20261214184500_panel_del_dueno).
 model AuditLog {
   id          String   @id @default(cuid())
   createdAt   DateTime @default(now())
@@ -426,4 +428,20 @@ model AuditLog {
   @@index([orgId, createdAt])
   @@index([orgId2, createdAt])
   @@index([actorUserId, createdAt])
+}
+
+// Sección Descubre: un negocio desliza productos. LIKE = "me interesa" (la marca lo ve en su panel),
+// SAVE = guardado para después, PASS = no le interesa (no se le vuelve a mostrar).
+model ProductSwipe {
+  id             String   @id @default(cuid())
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId      String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+  kind           String   // LIKE | SAVE | PASS
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([productId, organizationId])
+  @@index([organizationId, kind])
 }
