@@ -71,3 +71,31 @@ describe("visitas", () => {
     expect(pageLabel("/registro/lyto123")).toBe("Link de registro de una marca");
   });
 });
+
+import { base32Decode, base32Encode, newRecoveryCodes, totpAt, spendRecoveryCode, verifyTotp } from "../src/lib/totp";
+
+describe("verificación en dos pasos", () => {
+  it("da los códigos del estándar (RFC 6238)", () => {
+    // Secreto de prueba del RFC: "12345678901234567890"
+    const secret = base32Encode(Buffer.from("12345678901234567890"));
+    expect(totpAt(secret, 59_000)).toBe("287082");
+    expect(totpAt(secret, 1111111109_000)).toBe("081804");
+    expect(base32Decode(secret).toString()).toBe("12345678901234567890");
+  });
+
+  it("acepta el código de ahora y uno de margen, no otros", () => {
+    const secret = base32Encode(Buffer.from("12345678901234567890"));
+    const now = 1_800_000_000_000;
+    expect(verifyTotp(secret, totpAt(secret, now), now)).toBe(true);
+    expect(verifyTotp(secret, totpAt(secret, now - 30_000), now)).toBe(true);
+    expect(verifyTotp(secret, totpAt(secret, now - 120_000), now)).toBe(false);
+    expect(verifyTotp(secret, "abc123", now)).toBe(false);
+  });
+
+  it("cada código de respaldo sirve una sola vez", () => {
+    const { codes, hashes } = newRecoveryCodes();
+    const left = spendRecoveryCode(JSON.stringify(hashes), codes[0].toLowerCase());
+    expect(left).toHaveLength(7);
+    expect(spendRecoveryCode(JSON.stringify(left), codes[0])).toBeNull();
+  });
+});

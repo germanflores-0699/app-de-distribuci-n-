@@ -15,7 +15,7 @@ export const AUDITED_MODELS = new Set([
 export const WRITE_OPS = new Set(["create", "update", "upsert", "delete", "createMany", "updateMany", "deleteMany"]);
 
 /** Campos que nunca se copian a la bitácora: contraseñas y archivos. */
-const HIDDEN = new Set(["passwordHash", "smtpPassword", "data", "image", "cardToken"]);
+const HIDDEN = new Set(["passwordHash", "smtpPassword", "data", "image", "cardToken", "totpSecret", "recoveryCodes", "token"]);
 
 type Row = Record<string, unknown>;
 

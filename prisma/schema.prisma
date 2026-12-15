@@ -97,6 +97,10 @@ model User {
   organization   Organization @relation(fields: [organizationId], references: [id])
   organizationId String
   createdAt      DateTime @default(now())
+  // Verificación en dos pasos (app de códigos: Google Authenticator, Authy...). Obligatoria para el panel del dueño.
+  totpSecret     String?   // cifrado con MU9_SECRET
+  totpEnabledAt  DateTime?
+  recoveryCodes  String?   // JSON con el hash SHA-256 de cada código de respaldo que no se ha usado
   sessions       Session[]
   @@index([organizationId])
 }
@@ -107,6 +111,7 @@ model Session {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    String
   expiresAt DateTime
+  adminVerifiedAt DateTime? // cuándo puso su código de dos pasos en esta sesión (vale 12 horas para /admin)
   @@index([userId])
   @@index([expiresAt])
 }

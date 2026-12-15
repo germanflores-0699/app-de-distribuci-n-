@@ -1,7 +1,6 @@
 import type { NextRequest } from "next/server";
 import { db, logEvent } from "@/lib/db";
-import { accountWhere, auditWhere, contactAdminWhere, isAdmin, trialAdminWhere } from "@/lib/admin";
-import { currentUser } from "@/lib/session";
+import { accountWhere, auditWhere, contactAdminWhere, adminForRoute, trialAdminWhere } from "@/lib/admin";
 import { type Sheet, workbook } from "@/lib/xlsx";
 import { TRIAL_STATUS } from "@/lib/trials";
 import { CONTACT_STATUS } from "@/lib/contacts";
@@ -135,8 +134,8 @@ async function productsSheet(where: Prisma.ProductWhereInput = {}): Promise<Shee
 
 /** Descarga en Excel lo que el dueño está viendo (mismos filtros) o toda la base como respaldo. */
 export async function GET(req: NextRequest) {
-  const user = await currentUser();
-  if (!user || !isAdmin(user.email)) return new Response("No existe", { status: 404 });
+  const user = await adminForRoute();
+  if (!user) return new Response("No existe", { status: 404 });
   const sp = Object.fromEntries(req.nextUrl.searchParams) as Record<string, string>;
   const que = sp.que ?? "todo";
 

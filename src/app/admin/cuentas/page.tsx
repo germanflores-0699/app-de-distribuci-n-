@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { type AccountFilters, PAGE_SIZE, accountWhere, fmtDate, maskRfc, pageOf, withParams } from "@/lib/admin";
+import { type AccountFilters, PAGE_SIZE, accountWhere, fmtDate, maskRfc, pageOf, withParams, requireAdmin } from "@/lib/admin";
 import { STATE_NAMES } from "@/lib/geo";
 import { DateRange, Header, Pager, td, th } from "../ui";
 
@@ -8,6 +8,7 @@ const SUBSCRIPTION: Record<string, string> = { TRIAL: "Prueba", ACTIVE: "Activa"
 
 /** Todas las marcas o todos los comercios registrados, con búsqueda y filtros. */
 export default async function Accounts({ searchParams }: { searchParams: Promise<AccountFilters> }) {
+  await requireAdmin();
   const f = await searchParams;
   const page = pageOf(f.page);
   const where = accountWhere(f);

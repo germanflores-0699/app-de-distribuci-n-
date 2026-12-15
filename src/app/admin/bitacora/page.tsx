@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { AUDIT_ACTIONS, AUDIT_TABLES, type AuditFilters, fieldLabel, PAGE_SIZE, auditWhere, fmtDateTime, pageOf, withParams } from "@/lib/admin";
+import { AUDIT_ACTIONS, AUDIT_TABLES, type AuditFilters, fieldLabel, PAGE_SIZE, auditWhere, fmtDateTime, pageOf, withParams, requireAdmin } from "@/lib/admin";
 import { DateRange, Header, Pager, td, th } from "../ui";
 
 function Changes({ value }: { value: unknown }) {
@@ -23,6 +23,7 @@ function Changes({ value }: { value: unknown }) {
 
 /** Quién hizo qué y cuándo. Los renglones no se pueden editar ni borrar (lo impide la base). */
 export default async function AuditPage({ searchParams }: { searchParams: Promise<AuditFilters> }) {
+  await requireAdmin();
   const f = await searchParams;
   const page = pageOf(f.page);
   const where = auditWhere(f);

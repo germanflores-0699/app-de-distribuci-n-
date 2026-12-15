@@ -38,6 +38,18 @@ export async function destroySession() {
   jar.delete(COOKIE);
 }
 
+/** La sesión completa (con el usuario), para saber si ya puso su código de dos pasos. */
+export async function currentSession() {
+  const token = (await cookies()).get(COOKIE)?.value;
+  if (!token) return null;
+  const session = await db.session.findUnique({
+    where: { token },
+    include: { user: { include: { organization: true } } },
+  });
+  if (!session || session.expiresAt < new Date()) return null;
+  return session;
+}
+
 export async function currentUser() {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;

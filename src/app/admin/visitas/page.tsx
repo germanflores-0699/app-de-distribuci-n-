@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Stat } from "@/components/ui";
@@ -28,6 +29,7 @@ function Ranking({ title, rows, empty }: { title: string; rows: Row[]; empty: st
 
 /** Quién entra a Mu9: visitantes, páginas, de dónde llegan, ciudades y dispositivos. */
 export default async function Visits({ searchParams }: { searchParams: Promise<{ dias?: string }> }) {
+  await requireAdmin();
   const { dias } = await searchParams;
   const days = RANGES[dias ?? ""] ? Number(dias) : 30;
   // "Hoy" es desde la medianoche de CDMX; los demás, los últimos N días contando hoy.
