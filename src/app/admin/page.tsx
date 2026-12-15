@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Avatar, Stat } from "@/components/ui";
-import { AUDIT_ACTIONS, AUDIT_TABLES, fmtDate, fmtDateTime } from "@/lib/admin";
+import { AUDIT_ACTIONS, AUDIT_TABLES, fmtDate, fmtDateTime, requireAdmin } from "@/lib/admin";
 import { TRIAL_STATUS } from "@/lib/trials";
 import { monthKey, monthRange, mxn } from "@/lib/commission";
 
 /** Resumen para el dueño: cuántos clientes hay, qué se está moviendo y lo último que pasó. */
 export default async function AdminHome() {
+  await requireAdmin();
   const { start, end } = monthRange(monthKey(new Date()));
   const weekAgo = new Date(Date.now() - 7 * 86400_000);
   const [brands, shops, users, newThisWeek, withFiscal, trialsByStatus, contacts, sold, latest, changes] = await Promise.all([

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { PAGE_SIZE, type TrialAdminFilters, fmtDate, pageOf, trialAdminWhere, withParams } from "@/lib/admin";
+import { PAGE_SIZE, type TrialAdminFilters, fmtDate, pageOf, trialAdminWhere, withParams, requireAdmin } from "@/lib/admin";
 import { TRIAL_STATUS } from "@/lib/trials";
 import { CARRIERS } from "@/lib/tracking";
 import { STATE_NAMES } from "@/lib/geo";
@@ -9,6 +9,7 @@ import { DateRange, Header, Pager, td, th } from "../ui";
 
 /** Todas las solicitudes de prueba de todas las marcas, con su envío y sus recompras. */
 export default async function AdminTrials({ searchParams }: { searchParams: Promise<TrialAdminFilters> }) {
+  await requireAdmin();
   const f = await searchParams;
   const page = pageOf(f.page);
   const where = trialAdminWhere(f);

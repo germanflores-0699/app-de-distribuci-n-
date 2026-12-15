@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { type ContactAdminFilters, PAGE_SIZE, contactAdminWhere, fmtDate, fmtDateTime, pageOf, withParams } from "@/lib/admin";
+import { type ContactAdminFilters, PAGE_SIZE, contactAdminWhere, fmtDate, fmtDateTime, pageOf, withParams, requireAdmin } from "@/lib/admin";
 import { CONTACT_STATUS } from "@/lib/contacts";
 import { CHANNELS, CHANNEL_LABEL } from "@/lib/outreach";
 import { splitList } from "@/lib/text";
@@ -8,6 +8,7 @@ import { DateRange, Header, Pager, td, th } from "../ui";
 
 /** A qué comercios les escribió cada marca, por dónde y qué contestaron. */
 export default async function AdminContacts({ searchParams }: { searchParams: Promise<ContactAdminFilters> }) {
+  await requireAdmin();
   const f = await searchParams;
   const page = pageOf(f.page);
   const where = contactAdminWhere(f);

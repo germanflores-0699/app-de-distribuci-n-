@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
-import { currentUser } from "./session";
+import { currentSession } from "./session";
 import { TRIAL_STATUS } from "./trials";
 import { CONTACT_STATUS } from "./contacts";
 
@@ -13,11 +13,33 @@ export function isAdmin(email: string | null | undefined): boolean {
   return (process.env.MU9_ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean).includes(email.toLowerCase());
 }
 
-export async function requireAdmin() {
-  const user = await currentUser();
-  if (!user) redirect("/entrar?next=/admin");
+/** Cuánto vale el código de dos pasos en una sesión antes de pedirlo otra vez. */
+export const ADMIN_2FA_HOURS = 12;
+
+/** ¿Esta sesión ya puso su código de dos pasos hace menos de 12 horas? */
+export function adminVerified(session: { adminVerifiedAt: Date | null }): boolean {
+  return Boolean(session.adminVerifiedAt && Date.now() - session.adminVerifiedAt.getTime() < ADMIN_2FA_HOURS * 3600_000);
+}
+
+/**
+ * Para entrar al panel del dueño hacen falta tres cosas: sesión iniciada, que el correo esté en
+ * MU9_ADMIN_EMAILS y el código de dos pasos de su celular (cada 12 horas).
+ */
+export async function requireAdmin(next = "/admin") {
+  const session = await currentSession();
+  if (!session) redirect(`/entrar?next=${encodeURIComponent(next)}`);
+  const user = session.user;
   if (!isAdmin(user.email)) notFound();
+  if (!user.totpEnabledAt) redirect("/acceso-dueno/configurar");
+  if (!adminVerified(session)) redirect(`/acceso-dueno/verificar?next=${encodeURIComponent(next)}`);
   return user;
+}
+
+/** Igual que requireAdmin, para descargas y archivos: sin redirigir, solo dice si puede. */
+export async function adminForRoute() {
+  const session = await currentSession();
+  if (!session || !isAdmin(session.user.email) || !session.user.totpEnabledAt || !adminVerified(session)) return null;
+  return session.user;
 }
 
 /** RFC a medias para las listas (GOMA•••••12A). Completo solo en la ficha, y queda en la bitácora. */
@@ -114,6 +136,7 @@ export type AuditFilters = { q?: string; accion?: string; tabla?: string; cuenta
 
 export const AUDIT_ACTIONS: Record<string, string> = {
   CREATE: "Alta", UPDATE: "Cambio", DELETE: "Baja", VIEW: "Consulta", EXPORT: "Exportación", LOGIN: "Entrada", LOGIN_FAILED: "Entrada fallida",
+  "2FA_OK": "Código de dos pasos correcto", "2FA_FAILED": "Código de dos pasos incorrecto", "2FA_ENABLED": "Activó dos pasos",
 };
 export const AUDIT_TABLES: Record<string, string> = {
   Organization: "Cuenta", User: "Usuario", Product: "Producto", TrialOffer: "Oferta de prueba", TrialRequest: "Solicitud de prueba",

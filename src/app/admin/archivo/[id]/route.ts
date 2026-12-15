@@ -1,11 +1,10 @@
 import { db, logEvent } from "@/lib/db";
-import { isAdmin } from "@/lib/admin";
-import { currentUser } from "@/lib/session";
+import { adminForRoute } from "@/lib/admin";
 
 /** Constancia fiscal o foto de un comercio, para el dueño. Cada vez que se abre queda en la bitácora. */
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
-  const user = await currentUser();
-  if (!user || !isAdmin(user.email)) return new Response("No existe", { status: 404 });
+  const user = await adminForRoute();
+  if (!user) return new Response("No existe", { status: 404 });
   const { id } = await params;
   const file = await db.businessFile.findUnique({ where: { id } });
   if (!file) return new Response("No existe", { status: 404 });

@@ -1,19 +1,13 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/admin";
 import { Stat } from "@/components/ui";
 import { SUBSCRIPTION_MXN, commissionPctFor, isMonthKey, monthKey, monthLabel, monthRange, mxn, statement } from "@/lib/commission";
 
-/** Correos de quienes administran Mu9 (separados por coma), en la variable MU9_ADMIN_EMAILS. */
-function isAdmin(email: string) {
-  return (process.env.MU9_ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean).includes(email.toLowerCase());
-}
 
 /** Lo que gana Mu9 en el mes: comisiones de cada marca + suscripciones. Solo para administradores. */
 export default async function AdminCommissions({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
-  const user = await requireUser();
-  if (!isAdmin(user.email)) notFound();
+  await requireAdmin("/admin/comisiones");
   const { mes } = await searchParams;
   const month = isMonthKey(mes) ? mes : monthKey(new Date());
   const { start, end } = monthRange(month);

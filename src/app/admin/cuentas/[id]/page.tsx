@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db, logEvent } from "@/lib/db";
-import { AUDIT_ACTIONS, AUDIT_TABLES, fieldLabel, fmtDate, fmtDateTime } from "@/lib/admin";
+import { AUDIT_ACTIONS, AUDIT_TABLES, fieldLabel, fmtDate, fmtDateTime, requireAdmin } from "@/lib/admin";
 import { CFDI_USES, FILE_KINDS, PERSON_TYPES, TAX_REGIMES } from "@/lib/fiscal";
 import { TRIAL_STATUS, coverageLabel, offerSummary } from "@/lib/trials";
 import { CONTACT_STATUS } from "@/lib/contacts";
@@ -20,6 +20,7 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
 
 /** Ficha completa de una marca o comercio: todo lo que registró y todo lo que ha hecho en Mu9. */
 export default async function Account({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const org = await db.organization.findUnique({
     where: { id },

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { PAGE_SIZE, fmtDate, pageOf, withParams } from "@/lib/admin";
+import { PAGE_SIZE, fmtDate, pageOf, withParams, requireAdmin } from "@/lib/admin";
 import { productImageUrl } from "@/lib/images";
 import { mxn } from "@/lib/commission";
 import { ProductVisual } from "@/components/ui";
@@ -13,6 +13,7 @@ type Filters = { q?: string; marca?: string; estado?: string; page?: string };
 
 /** Todos los productos de todas las marcas: buscar, ocultar del mercado o borrar los de prueba. */
 export default async function AdminProducts({ searchParams }: { searchParams: Promise<Filters> }) {
+  await requireAdmin();
   const f = await searchParams;
   const page = pageOf(f.page);
   const q = (f.q ?? "").trim();
