@@ -7,6 +7,7 @@ import { isAdmin } from "@/lib/admin";
 import { logout } from "./entrar/actions";
 import { Avatar, Logo } from "@/components/ui";
 import { TabBar } from "@/components/TabBar";
+import { VisitTracker } from "@/components/VisitTracker";
 import { TourButton, WelcomeTour } from "@/components/WelcomeTour";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
@@ -57,6 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 md:pt-10 md:pb-16">{children}</main>
         <TabBar loggedIn={Boolean(user)} />
+        <VisitTracker />
         <WelcomeTour kind={user ? (user.organization.kind === "SHOP" ? "SHOP" : "BRAND") : "VISITOR"} />
       </body>
     </html>

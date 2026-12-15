@@ -7,6 +7,8 @@ const TABS = [
   { href: "/admin", label: "Resumen" },
   { href: "/admin/cuentas?tipo=BRAND", label: "Marcas", match: "BRAND" },
   { href: "/admin/cuentas?tipo=SHOP", label: "Comercios", match: "SHOP" },
+  { href: "/admin/productos", label: "Productos" },
+  { href: "/admin/visitas", label: "Visitas" },
   { href: "/admin/solicitudes", label: "Solicitudes y envíos" },
   { href: "/admin/contactos", label: "Contactos" },
   { href: "/admin/comisiones", label: "Cobros" },

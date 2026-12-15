@@ -99,6 +99,22 @@ async function auditSheet(where: Prisma.AuditLogWhereInput): Promise<Sheet> {
   };
 }
 
+async function customersSheet(where: Prisma.CustomerWhereInput = {}): Promise<Sheet> {
+  const rows = await db.customer.findMany({ where, orderBy: { createdAt: "asc" }, include: { brand: { select: { name: true } } } });
+  return {
+    name: "Clientes de las marcas",
+    columns: [
+      col("id", "Id", 28), col("marca", "Marca", 22), col("cliente", "Cliente", 26), col("contacto", "Contacto", 22), col("correo", "Correo", 28),
+      col("telefono", "Teléfono", 14), col("ciudad", "Ciudad", 16), col("estado", "Estado", 16), col("origen", "Cómo llegó", 12), col("etapa", "Etapa", 10),
+      col("tarjeta", "Tarjeta guardada", 18), col("notas", "Notas", 30), col("alta", "Alta", 20),
+    ],
+    rows: rows.map((c) => ({
+      id: c.id, marca: c.brand.name, cliente: c.name, contacto: c.contactName, correo: c.email, telefono: c.phone, ciudad: c.city, estado: c.state,
+      origen: c.source, etapa: c.stage ?? "", tarjeta: c.cardLast4 ? `${c.cardBrand ?? ""} •••• ${c.cardLast4}` : "", notas: c.notes, alta: c.createdAt,
+    })),
+  };
+}
+
 async function usersSheet(where: Prisma.UserWhereInput = {}): Promise<Sheet> {
   const rows = await db.user.findMany({ where, orderBy: { createdAt: "asc" }, select: { id: true, name: true, email: true, role: true, createdAt: true, organization: { select: { name: true, kind: true } } } });
   return {
@@ -151,6 +167,7 @@ export async function GET(req: NextRequest) {
       sheets = [
         await accountsSheet({ id }, "Cuenta"), await usersSheet({ organizationId: id }), await productsSheet({ organizationId: id }),
         await trialsSheet(trialWhere), await reordersSheet({ trial: trialWhere }), await contactsSheet({ brandId: id }),
+        await customersSheet(org.kind === "BRAND" ? { brandId: id } : { shopId: id }),
         await auditSheet({ OR: [{ orgId: id }, { orgId2: id }] }),
       ];
       file = `cuenta-${org.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)}`;
@@ -159,7 +176,7 @@ export async function GET(req: NextRequest) {
     default:
       sheets = [
         await accountsSheet({ kind: "BRAND" }, "Marcas"), await accountsSheet({ kind: "SHOP" }, "Comercios"), await usersSheet(), await productsSheet(),
-        await trialsSheet({}), await reordersSheet(), await contactsSheet({}), await auditSheet({}),
+        await trialsSheet({}), await reordersSheet(), await contactsSheet({}), await customersSheet(), await auditSheet({}),
       ];
       file = "mu9-respaldo";
   }

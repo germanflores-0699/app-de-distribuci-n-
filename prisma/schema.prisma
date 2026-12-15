@@ -504,3 +504,22 @@ model Customer {
   @@index([shopId])
   @@index([placeId])
 }
+
+// Visitas a la página, para las estadísticas del dueño (/admin/visitas). Anónimas: no se guarda la IP;
+// cada navegador lleva un número al azar en la cookie mu9_vid. Los robots y el panel del dueño no cuentan.
+model PageView {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  visitorId String   // cookie mu9_vid
+  path      String   // sin datos de la URL (?token=...)
+  referrer  String?  // solo el dominio de donde llegó (google.com, instagram.com...)
+  device    String   // MOBILE | TABLET | DESKTOP
+  country   String?  // de Vercel (x-vercel-ip-country)
+  region    String?
+  city      String?
+  orgKind   String?  // BRAND | SHOP si tenía sesión; null = visitante sin cuenta
+
+  @@index([createdAt])
+  @@index([visitorId, createdAt])
+  @@index([path, createdAt])
+}
