@@ -114,3 +114,6 @@ body {
   background: #0e0f12; border: 3px solid #FFB020; box-shadow: 0 4px 10px rgb(0 0 0 / 0.5);
 }
 .mu9-dot-done { background: #34d399; border-color: #fff; }
+
+/* Intro de bienvenida */
+@keyframes tourIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
