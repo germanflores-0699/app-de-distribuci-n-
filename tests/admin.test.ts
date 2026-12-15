@@ -44,3 +44,30 @@ describe("panel del dueño", () => {
     expect(w.OR?.length).toBeGreaterThan(5);
   });
 });
+
+import { cleanPath, deviceOf, isBot, pageLabel, refHost } from "../src/lib/visits";
+
+describe("visitas", () => {
+  it("no cuenta robots ni el panel del dueño", () => {
+    expect(isBot("Mozilla/5.0 (compatible; Googlebot/2.1)")).toBe(true);
+    expect(isBot("WhatsApp/2.23")).toBe(true);
+    expect(isBot("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148")).toBe(false);
+    expect(cleanPath("/admin/visitas")).toBeNull();
+    expect(cleanPath("//evil.com")).toBeNull();
+    expect(cleanPath("/registro/abc?token=secreto")).toBe("/registro/abc");
+  });
+
+  it("solo guarda el dominio de donde llegó", () => {
+    expect(refHost("https://l.instagram.com/?u=x", "mu9.mx")).toBe("instagram.com");
+    expect(refHost("https://www.google.com/search?q=mu9", "mu9.mx")).toBe("google.com");
+    expect(refHost("https://mu9.mx/mercado", "mu9.mx")).toBeNull();
+  });
+
+  it("distingue celular, tableta y computadora y nombra las páginas", () => {
+    expect(deviceOf("Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile")).toBe("MOBILE");
+    expect(deviceOf("Mozilla/5.0 (iPad; CPU OS 17_0)")).toBe("TABLET");
+    expect(deviceOf("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)")).toBe("DESKTOP");
+    expect(pageLabel("/")).toBe("Inicio");
+    expect(pageLabel("/registro/lyto123")).toBe("Link de registro de una marca");
+  });
+});

@@ -25,6 +25,7 @@ export default async function AdminHome() {
     }),
     db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
   ]);
+  const [visits] = await db.$queryRaw<{ n: bigint }[]>`SELECT COUNT(DISTINCT "visitorId") AS n FROM "PageView" WHERE "createdAt" >= ${weekAgo}`;
   const trials = Object.fromEntries(trialsByStatus.map((s) => [s.status, s._count]));
   const totalTrials = trialsByStatus.reduce((n, s) => n + s._count, 0);
 
@@ -38,8 +39,8 @@ export default async function AdminHome() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Link href="/admin/cuentas?tipo=BRAND"><Stat label="Marcas" value={brands} icon="store" /></Link>
         <Link href="/admin/cuentas?tipo=SHOP"><Stat label="Comercios" value={shops} icon="pin" /></Link>
-        <Stat label="Usuarios" value={users} icon="user" />
         <Stat label="Nuevos esta semana" value={newThisWeek} icon="sparkle" />
+        <Link href="/admin/visitas?dias=7"><Stat label="Visitantes (7 días)" value={Number(visits?.n ?? 0).toLocaleString("es-MX")} icon="search" /></Link>
         <Link href="/admin/solicitudes"><Stat label="Solicitudes de prueba" value={totalTrials} icon="gift" /></Link>
         <Link href="/admin/solicitudes?estatus=SHIPPED"><Stat label="Envíos en camino" value={trials.SHIPPED ?? 0} icon="truck" /></Link>
         <Link href="/admin/comisiones"><Stat label="Comisión del mes" value={mxn(sold._sum.commissionMxn ?? 0)} icon="coin" /></Link>
@@ -51,6 +52,7 @@ export default async function AdminHome() {
           <Link key={k} href={`/admin/solicitudes?estatus=${k}`} className="chip">{label}: {trials[k] ?? 0}</Link>
         ))}
         <span className="chip">Comercios con datos fiscales: {withFiscal} de {shops}</span>
+        <span className="chip">Usuarios: {users}</span>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
