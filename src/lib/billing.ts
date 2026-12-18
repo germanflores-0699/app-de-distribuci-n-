@@ -7,7 +7,7 @@ import { SUBSCRIPTION_MXN, mxn } from "@/lib/commission";
  * Cobro de Mu9 a las marcas con Stripe Billing.
  *
  * - Suscripción: la marca da de alta su tarjeta en la página segura de Stripe (Checkout en modo
- *   "subscription") y Stripe le cobra $499 (MU9_SUBSCRIPTION_MXN) cada mes en automático.
+ *   "subscription") y Stripe le cobra $300 (MU9_SUBSCRIPTION_MXN) cada mes en automático.
  * - Comisión: cada recompra entregada se agrega como renglón (invoice item) a la próxima factura de la
  *   suscripción, así la marca recibe un solo cargo al mes: suscripción + comisiones del periodo.
  * - Stripe avisa a /api/stripe/webhook cuando cambia la suscripción (pagó, falló el pago, canceló) y
