@@ -15,7 +15,7 @@ import { db } from "@/lib/db";
 export const stripeEnabled = () => Boolean(process.env.STRIPE_SECRET_KEY);
 
 let client: Stripe | null = null;
-function stripe(): Stripe {
+export function stripe(): Stripe {
   if (!process.env.STRIPE_SECRET_KEY) throw new Error("Falta STRIPE_SECRET_KEY");
   // STRIPE_API_BASE solo sirve para pruebas locales contra un Stripe falso (ej. http://localhost:12111).
   const base = process.env.STRIPE_API_BASE ? new URL(process.env.STRIPE_API_BASE) : null;

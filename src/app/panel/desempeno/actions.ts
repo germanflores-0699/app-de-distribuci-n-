@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { commissionPctFor, parsePrice, saleOf } from "@/lib/commission";
+import { billPendingCommissionsQuietly } from "@/lib/billing";
 
 /** La prueba, solo si es de la marca o del negocio de quien la toca. */
 async function ownTrial(trialId: string) {
@@ -58,6 +59,7 @@ export async function addReorder(form: FormData) {
         : { status: "REQUESTED" }),
     },
   });
+  if (found.isBrand) await billPendingCommissionsQuietly(found.trial.brandId);
   refresh();
 }
 
@@ -72,5 +74,6 @@ export async function deliverReorder(form: FormData) {
     where: { id: reorder.id },
     data: { status: "DELIVERED", deliveredAt: new Date(), ...saleOf(reorder.units, price, commissionPctFor(found.trial.brand)) },
   });
+  await billPendingCommissionsQuietly(found.trial.brandId);
   refresh();
 }
