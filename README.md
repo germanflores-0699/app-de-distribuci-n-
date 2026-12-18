@@ -46,9 +46,20 @@ npm run dev          # http://localhost:3000
 | `MU9_SECRET` | Cifrar la contraseña del correo de cada marca para el envío automático de correos | No se puede conectar un correo |
 
 | `MU9_COMMISSION_PCT` | % que cobra Mu9 por recompra | 8 |
-| `MU9_SUBSCRIPTION_MXN` | Suscripción mensual de la marca | 499 |
+| `MU9_SUBSCRIPTION_MXN` | Suscripción mensual de la marca | 300 |
 | `MU9_ADMIN_EMAILS` | Correos del dueño: entran a `/admin` (todo Mu9) | Nadie lo ve |
-| `STRIPE_SECRET_KEY` | Guardar tarjetas de los clientes (Panel → Clientes) | La base de clientes funciona; el botón de tarjeta avisa que falta Stripe |
+| `STRIPE_SECRET_KEY` | Guardar tarjetas de los clientes (Panel → Clientes) y cobrar a las marcas (Panel → Cobros) | La base de clientes funciona; los botones de tarjeta y de pago avisan que falta Stripe |
+| `STRIPE_WEBHOOK_SECRET` | Avisos de Stripe en `/api/stripe/webhook` (pagó, falló el pago, canceló) | La suscripción se activa al volver de Stripe, pero no se entera de cobros fallidos ni cancelaciones |
+
+### Cobro a las marcas (Stripe Billing)
+
+Panel → Cobros → **Activar con tarjeta** abre la página de Stripe (Checkout, modo suscripción) por
+`MU9_SUBSCRIPTION_MXN` al mes. Cada recompra entregada se agrega como renglón a la próxima factura de
+la suscripción, así la marca recibe un solo cargo al mes: suscripción + comisiones. Con **Cambiar
+tarjeta, ver facturas o cancelar** entra al portal de Stripe (activarlo una vez en Stripe →
+Settings → Billing → Customer portal). Webhook: `https://mu9.mx/api/stripe/webhook` con los eventos
+`checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`,
+`customer.subscription.deleted`, `invoice.paid` e `invoice.payment_failed`.
 
 Las llaves van en `.env`, que nunca se sube al repositorio.
 

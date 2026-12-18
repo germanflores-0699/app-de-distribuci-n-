@@ -43,6 +43,11 @@ model Organization {
   shipStates      String  @default("") // estados separados por coma, si no envía a todo el país
   // Arquitectura lista para cobros (etapa 2): estado de suscripción de la marca
   subscriptionStatus String @default("TRIAL") // TRIAL | ACTIVE | PAST_DUE | CANCELED
+  // Cobro de Mu9 a la marca con Stripe Billing: suscripción mensual + comisiones en la misma factura
+  stripeCustomerId      String?   @unique
+  stripeSubscriptionId  String?   @unique
+  subscriptionPeriodEnd DateTime? // próximo cobro (o fin, si la marca canceló)
+  subscriptionCancelAt  DateTime? // la marca pidió cancelar: sigue activa hasta esta fecha
   // Comisión de Mu9 por cada recompra entregada (%). Null = la tarifa general de la plataforma.
   commissionPct      Float?
   createdAt   DateTime @default(now())
@@ -314,6 +319,9 @@ model Reorder {
   totalMxn      Float?
   commissionPct Float?
   commissionMxn Float?
+  // Cobro de la comisión: renglón en la próxima factura de Stripe de la marca
+  stripeInvoiceItemId String? @unique
+  billedAt            DateTime?
 
   @@index([trialId])
   @@index([status, deliveredAt])
