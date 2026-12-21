@@ -14,13 +14,29 @@ import { db } from "@/lib/db";
  */
 export const stripeEnabled = () => Boolean(process.env.STRIPE_SECRET_KEY);
 
+/** Error claro cuando falta configurar una llave de Stripe en Vercel (o en .env en local). */
+export class StripeConfigError extends Error {
+  constructor(variable: string, help: string) {
+    super(`Falta ${variable}. ${help}`);
+    this.name = "StripeConfigError";
+  }
+}
+
 let client: Stripe | null = null;
-export function stripe(): Stripe {
-  if (!process.env.STRIPE_SECRET_KEY) throw new Error("Falta STRIPE_SECRET_KEY");
+/**
+ * El "Stripe Client": TODAS las llamadas a Stripe de Mu9 pasan por aquí.
+ *
+ * PENDIENTE (llenar): STRIPE_SECRET_KEY = la Secret key de la cuenta MU9-APP
+ * (Stripe → Developers → API keys). sk_live_... para cobrar de verdad, sk_test_... para probar.
+ * No hace falta fijar la versión de la API: el SDK usa la suya (2026-12-16 o la que traiga el paquete).
+ */
+export function stripeClient(): Stripe {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) throw new StripeConfigError("STRIPE_SECRET_KEY", "Pégala en Vercel → Settings → Environment Variables (Stripe → Developers → API keys → Secret key).");
   // STRIPE_API_BASE solo sirve para pruebas locales contra un Stripe falso (ej. http://localhost:12111).
   const base = process.env.STRIPE_API_BASE ? new URL(process.env.STRIPE_API_BASE) : null;
   client ??= new Stripe(
-    process.env.STRIPE_SECRET_KEY,
+    key,
     base ? { host: base.hostname, port: Number(base.port) || undefined, protocol: base.protocol.replace(":", "") as "http" | "https" } : undefined,
   );
   return client;
@@ -38,7 +54,7 @@ type CustomerForCard = {
 /** Cliente en Stripe para este cliente de la marca (se crea la primera vez). */
 async function ensureStripeCustomer(c: CustomerForCard, brandName: string): Promise<string> {
   if (c.stripeCustomerId) return c.stripeCustomerId;
-  const created = await stripe().customers.create({
+  const created = await stripeClient().customers.create({
     name: c.name,
     ...(c.email ? { email: c.email } : {}),
     ...(c.phone ? { phone: c.phone } : {}),
@@ -56,7 +72,7 @@ async function ensureStripeCustomer(c: CustomerForCard, brandName: string): Prom
 export async function cardSetupUrl(c: CustomerForCard, brandName: string, returnUrl: string, cancelUrl: string): Promise<string> {
   const customer = await ensureStripeCustomer(c, brandName);
   const sep = returnUrl.includes("?") ? "&" : "?";
-  const session = await stripe().checkout.sessions.create({
+  const session = await stripeClient().checkout.sessions.create({
     mode: "setup",
     currency: "mxn",
     customer,
@@ -77,7 +93,7 @@ export async function cardSetupUrl(c: CustomerForCard, brandName: string, return
 export async function finishCardSetup(customerId: string, sessionId: string): Promise<boolean> {
   const c = await db.customer.findUnique({ where: { id: customerId } });
   if (!c?.stripeCustomerId || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return false;
-  const session = await stripe().checkout.sessions.retrieve(sessionId, { expand: ["setup_intent.payment_method"] });
+  const session = await stripeClient().checkout.sessions.retrieve(sessionId, { expand: ["setup_intent.payment_method"] });
   const sessionCustomer = typeof session.customer === "string" ? session.customer : session.customer?.id;
   if (session.status !== "complete" || sessionCustomer !== c.stripeCustomerId || session.metadata?.mu9CustomerId !== c.id) return false;
   const intent = session.setup_intent;
@@ -86,9 +102,9 @@ export async function finishCardSetup(customerId: string, sessionId: string): Pr
   if (!pm || typeof pm === "string" || !pm.card) return false;
   if (pm.id === c.paymentMethodId) return true; // ya estaba guardada (recargaron la página)
 
-  await stripe().customers.update(c.stripeCustomerId, { invoice_settings: { default_payment_method: pm.id } });
+  await stripeClient().customers.update(c.stripeCustomerId, { invoice_settings: { default_payment_method: pm.id } });
   // La tarjeta anterior se quita de Stripe: cada cliente tiene una sola tarjeta en Mu9 por ahora.
-  if (c.paymentMethodId) await stripe().paymentMethods.detach(c.paymentMethodId).catch(() => null);
+  if (c.paymentMethodId) await stripeClient().paymentMethods.detach(c.paymentMethodId).catch(() => null);
   await db.customer.update({
     where: { id: c.id },
     data: {
@@ -107,7 +123,7 @@ export async function finishCardSetup(customerId: string, sessionId: string): Pr
 export async function removeCard(customerId: string): Promise<void> {
   const c = await db.customer.findUnique({ where: { id: customerId } });
   if (!c?.paymentMethodId) return;
-  if (stripeEnabled()) await stripe().paymentMethods.detach(c.paymentMethodId).catch(() => null);
+  if (stripeEnabled()) await stripeClient().paymentMethods.detach(c.paymentMethodId).catch(() => null);
   await db.customer.update({
     where: { id: c.id },
     data: { paymentMethodId: null, cardBrand: null, cardLast4: null, cardExpMonth: null, cardExpYear: null, cardAddedAt: null },

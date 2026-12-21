@@ -43,8 +43,9 @@ model Organization {
   shipStates      String  @default("") // estados separados por coma, si no envía a todo el país
   // Arquitectura lista para cobros (etapa 2): estado de suscripción de la marca
   subscriptionStatus String @default("TRIAL") // TRIAL | ACTIVE | PAST_DUE | CANCELED
-  // Cobro de Mu9 a la marca con Stripe Billing: suscripción mensual + comisiones en la misma factura
-  stripeCustomerId      String?   @unique
+  // Cuenta conectada de la marca en Stripe (Connect, Accounts v2, acct_...). La misma cuenta sirve para
+  // recibir el dinero de sus ventas en la tienda (recipient) y para pagarle a Mu9 su suscripción (customer).
+  stripeAccountId       String?   @unique
   stripeSubscriptionId  String?   @unique
   subscriptionPeriodEnd DateTime? // próximo cobro (o fin, si la marca canceló)
   subscriptionCancelAt  DateTime? // la marca pidió cancelar: sigue activa hasta esta fecha
@@ -155,6 +156,11 @@ model Product {
   categorySource String   @default("rules") // rules | claude | manual
   categoryReason String?
   published      Boolean  @default(true)
+  // Producto en Stripe (a nivel plataforma) para venderse en la tienda de Mu9. El producto de Stripe guarda
+  // en metadata la cuenta conectada de la marca que recibe el dinero (stripeAccountId).
+  stripeProductId String? @unique
+  stripePriceId   String?
+  inStore         Boolean @default(false) // está a la venta en la tienda de Mu9
   createdAt      DateTime @default(now())
   contacts       ContactRequest[]
   swipes         ProductSwipe[]

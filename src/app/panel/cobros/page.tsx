@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import { requireBrand } from "@/lib/auth";
 import { Stat } from "@/components/ui";
 import { stripeEnabled } from "@/lib/stripe";
-import { startSubscription, openBillingPortal } from "./actions";
+import { startSubscription, openBillingPortal, publishProduct, unpublishProduct } from "./actions";
+import { onboardingStatus, type OnboardingStatus } from "@/lib/connect";
 import { perPieceCommission, commissionPctFor, isMonthKey, monthKey, monthLabel, monthRange, mxn, statement } from "@/lib/commission";
 
 /** La cuenta de la marca con Mu9: recompras entregadas del mes, comisión y suscripción. */
@@ -23,11 +24,39 @@ const SUB_LABEL: Record<string, [string, string]> = {
 
 const day = (d: Date) => d.toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
 
-export default async function BillingPage({ searchParams }: { searchParams: Promise<{ mes?: string; pago?: string }> }) {
+const STRIPE_NOTICE: Record<string, [string, string]> = {
+  volvio: ["Volviste de Stripe. Abajo ves si ya puedes recibir pagos.", "bg-sky-400/10 text-sky-200 ring-sky-400/20"],
+  error: ["No se pudo abrir Stripe. Intenta de nuevo en un momento.", "bg-red-500/10 text-red-300 ring-red-400/20"],
+};
+
+export default async function BillingPage({ searchParams }: { searchParams: Promise<{ mes?: string; pago?: string; stripe?: string; tienda?: string }> }) {
   const user = await requireBrand();
-  const { mes, pago } = await searchParams;
+  const { mes, pago, stripe: stripeParam, tienda } = await searchParams;
   const org = user.organization;
   const stripeOn = stripeEnabled();
+  // Estado del onboarding de Connect: siempre se le pregunta a Stripe (no se guarda en la base).
+  let connect: OnboardingStatus | null = null;
+  let connectError = false;
+  if (stripeOn && org.stripeAccountId) {
+    connect = await onboardingStatus(org.stripeAccountId).catch((e) => {
+      console.error("Stripe: no se pudo leer la cuenta", e);
+      connectError = true;
+      return null;
+    });
+  }
+  const products = await db.product.findMany({
+    where: { organizationId: org.id },
+    select: { id: true, name: true, priceMxn: true, inStore: true },
+    orderBy: { createdAt: "desc" },
+  });
+  const stripeNotice = stripeParam ? STRIPE_NOTICE[stripeParam] : null;
+  const storeNotice: [string, string] | null = tienda
+    ? tienda === "ok"
+      ? ["Listo: tu producto ya está en la tienda.", "bg-emerald-400/10 text-emerald-200 ring-emerald-400/20"]
+      : tienda === "quitado"
+        ? ["Quitaste el producto de la tienda.", "bg-sky-400/10 text-sky-200 ring-sky-400/20"]
+        : [tienda.slice(0, 160), "bg-amber-400/10 text-amber-200 ring-amber-400/20"]
+    : null;
   const live = (org.subscriptionStatus === "ACTIVE" || org.subscriptionStatus === "PAST_DUE") && !!org.stripeSubscriptionId;
   const notice = pago ? NOTICE[pago] : null;
   const [subLabel, subColor] = SUB_LABEL[org.subscriptionStatus] ?? [org.subscriptionStatus, "text-muted"];
@@ -55,6 +84,73 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       </div>
 
       {notice && <p className={`rounded-2xl p-3 text-sm ring-1 ${notice[1]}`}>{notice[0]}</p>}
+
+      {stripeNotice && <p className={`rounded-2xl p-3 text-sm ring-1 ${stripeNotice[1]}`}>{stripeNotice[0]}</p>}
+
+      {/* Stripe Connect: la marca activa su cuenta para recibir el dinero de sus ventas en la tienda. */}
+      <section className="card space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-xl font-extrabold tracking-tight">Recibe tus pagos con Stripe</h2>
+          <span className={`text-sm font-bold ${connect?.readyToReceivePayments ? "text-emerald-300" : org.stripeAccountId ? "text-amber-300" : "text-muted"}`}>
+            · {connect?.readyToReceivePayments ? "Lista para recibir pagos" : org.stripeAccountId ? (connect?.onboardingComplete ? "Stripe está revisando tus datos" : "Faltan datos") : "Sin activar"}
+          </span>
+        </div>
+        <p className="text-sm text-muted">
+          Cuando un cliente te compra en la tienda de Mu9, Stripe te deposita la venta menos la comisión de Mu9 ({commissionPctFor(org)}%).
+          Para eso Stripe necesita tus datos y tu cuenta de banco. Los llenas en su página segura: Mu9 no los ve.
+        </p>
+        {connectError && <p className="text-sm text-red-300">No pudimos leer tu cuenta de Stripe en este momento.</p>}
+        {connect && (
+          <ul className="space-y-1 text-sm">
+            <li>{connect.onboardingComplete ? "✓" : "○"} Datos entregados a Stripe{connect.requirementsStatus ? ` (${connect.requirementsStatus === "eventually_due" ? "pedirá más datos después" : connect.requirementsStatus === "past_due" ? "vencidos" : connect.requirementsStatus === "currently_due" ? "pendientes" : connect.requirementsStatus})` : ""}</li>
+            <li>{connect.readyToReceivePayments ? "✓" : "○"} Transferencias a tu cuenta activas</li>
+          </ul>
+        )}
+        {stripeOn ? (
+          !connect?.readyToReceivePayments || !connect.onboardingComplete ? (
+            <a href="/panel/cobros/stripe" className="btn">{org.stripeAccountId ? "Completar mis datos en Stripe" : "Activar cobros con Stripe"}</a>
+          ) : null
+        ) : (
+          <p className="text-sm text-amber-200">Los pagos con Stripe se activan muy pronto.</p>
+        )}
+      </section>
+
+      {/* Productos de la marca en la tienda: se crean en Stripe a nivel plataforma (MU9-APP). */}
+      <section id="tienda" className="card space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-xl font-extrabold tracking-tight">Tus productos en la tienda</h2>
+          <Link href="/tienda" className="ml-auto text-sm text-muted underline hover:text-ink">Ver la tienda</Link>
+        </div>
+        {storeNotice && <p className={`rounded-2xl p-3 text-sm ring-1 ${storeNotice[1]}`}>{storeNotice[0]}</p>}
+        {products.length === 0 ? (
+          <p className="text-sm text-muted">Todavía no tienes productos. <Link href="/panel/productos/nuevo" className="underline">Agrega uno</Link> con su precio.</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {products.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center gap-3 py-2">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-medium">{p.name}</div>
+                  <div className="text-xs text-muted">{p.priceMxn ? `${mxn(p.priceMxn)} por pieza` : "Sin precio"} · {p.inStore ? "A la venta" : "No está en la tienda"}</div>
+                </div>
+                {stripeOn && (
+                  <div className="flex gap-2">
+                    <form action={publishProduct}>
+                      <input type="hidden" name="productId" value={p.id} />
+                      <button className="btn-secondary btn-sm" disabled={!org.stripeAccountId}>{p.inStore ? "Actualizar precio" : "Vender en la tienda"}</button>
+                    </form>
+                    {p.inStore && (
+                      <form action={unpublishProduct}>
+                        <input type="hidden" name="productId" value={p.id} />
+                        <button className="btn-secondary btn-sm">Quitar</button>
+                      </form>
+                    )}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section className="card space-y-3">
         <div className="flex flex-wrap items-center gap-2">
