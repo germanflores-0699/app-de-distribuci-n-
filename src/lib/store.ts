@@ -8,10 +8,9 @@ import { commissionPctFor } from "@/lib/commission";
  *
  * - Los productos se crean en Stripe a nivel PLATAFORMA (cuenta MU9-APP), no en la cuenta de la marca.
  *   La marca dueña queda en metadata.stripeAccountId (y en Mu9: Product.stripeProductId).
- * - Cada compra es un "destination charge": el cliente le paga a Mu9 en el Checkout de Stripe, Stripe
- *   transfiere el dinero a la cuenta de la marca (transfer_data.destination) y Mu9 se queda con su
- *   comisión (application_fee_amount = el % de la marca, 8% por defecto).
- * - Las tarifas de Stripe por cada pago las paga la plataforma (salen de la comisión de Mu9).
+ * - Cada compra es un CARGO DIRECTO en la cuenta de la marca (Checkout creado con stripeAccount = acct_...):
+ *   el cliente le paga a la marca y Mu9 se queda con su comisión (application_fee_amount = el % de la
+ *   marca, 8% por defecto). Stripe le cobra sus tarifas a la marca y responde por pérdidas.
  */
 
 type ProductForStripe = { id: string; name: string; description: string; priceMxn: number | null; stripeProductId: string | null; stripePriceId: string | null };
@@ -91,14 +90,14 @@ export async function listStoreProducts(): Promise<StoreProduct[]> {
 }
 
 /**
- * Página de pago (Checkout hospedado) para comprar un producto de la tienda. Destination charge:
- * el dinero va a la cuenta de la marca y Mu9 se queda con su comisión.
+ * Página de pago (Checkout hospedado) para comprar un producto de la tienda. Cargo directo: la sesión
+ * se crea EN la cuenta de la marca y Mu9 se queda con su comisión (application fee).
  */
 export async function storeCheckoutUrl(stripeProductId: string, quantity: number, successUrl: string, cancelUrl: string): Promise<string> {
   const client = stripeClient();
   const product = await client.products.retrieve(stripeProductId, { expand: ["default_price"] });
   const price = product.default_price as Stripe.Price | null;
-  const destination = product.metadata?.stripeAccountId;
+  const destination = product.metadata?.stripeAccountId; // cuenta conectada de la marca
   if (!product.active || !price || typeof price === "string" || price.unit_amount == null || !destination) throw new Error("Producto no disponible");
 
   // La comisión es la de la marca en Mu9 (8% por defecto, o la que tenga pactada).
@@ -123,13 +122,13 @@ export async function storeCheckoutUrl(stripeProductId: string, quantity: number
     ],
     payment_intent_data: {
       application_fee_amount: applicationFee, // comisión de Mu9, en centavos
-      transfer_data: { destination }, // cuenta conectada de la marca que recibe el resto
       metadata: { mu9ProductId: product.metadata.mu9ProductId ?? "", mu9BrandId: brand.id },
     },
     metadata: { mu9ProductId: product.metadata.mu9ProductId ?? "", stripeProductId, mu9BrandId: brand.id },
-    success_url: `${successUrl}${successUrl.includes("?") ? "&" : "?"}session_id={CHECKOUT_SESSION_ID}`,
+    // La página de gracias necesita la cuenta para leer la sesión (vive en la cuenta de la marca).
+    success_url: `${successUrl}${successUrl.includes("?") ? "&" : "?"}cuenta=${destination}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: cancelUrl,
-  });
+  }, { stripeAccount: destination }); // cargo directo: la sesión se crea en la cuenta conectada de la marca
   if (!session.url) throw new Error("Stripe no regresó la página de pago");
   return session.url;
 }
