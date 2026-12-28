@@ -55,12 +55,12 @@ npm run dev          # http://localhost:3000
 
 ### Stripe Connect: tienda y cuentas de las marcas
 
-Cada marca es una cuenta conectada de Stripe (Accounts v2, México, Dashboard Express, la plataforma
-cobra comisiones y responde por pérdidas). Panel → Ventas y comisión → **Activar cobros con Stripe**
+Cada marca es una cuenta conectada de Stripe (Accounts v2, México, Dashboard Express, configuración
+merchant; Stripe cobra sus tarifas a la marca y responde por pérdidas, como se eligió en el Dashboard). Panel → Ventas y comisión → **Activar cobros con Stripe**
 crea la cuenta y abre el onboarding de Stripe (`/panel/cobros/stripe`); el estado se lee siempre en
 vivo de Stripe. **Vender en la tienda** crea el producto en Stripe a nivel plataforma (la cuenta de la
 marca queda en `metadata.stripeAccountId`). `/tienda` muestra productos y marcas; cada compra es un
-destination charge con `application_fee_amount` = comisión de la marca (8%). Código en
+cargo directo en la cuenta de la marca con `application_fee_amount` = comisión de la marca (8%). Código en
 `src/lib/connect.ts` y `src/lib/store.ts`.
 
 ### Cobro a las marcas (Stripe Billing)

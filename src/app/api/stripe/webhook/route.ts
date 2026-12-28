@@ -46,7 +46,9 @@ export async function POST(req: NextRequest) {
       if (s.mode === "subscription" && typeof s.subscription === "string") {
         await syncSubscription(await stripeClient().subscriptions.retrieve(s.subscription));
       } else if (s.mode === "payment") {
-        // Venta en la tienda (destination charge): el dinero ya va a la marca y la comisión a Mu9.
+        // Las ventas de la tienda son cargos directos en la cuenta de la marca: sus avisos llegan con
+        // "Connected accounts" (event.account = acct_...). Para recibirlos, en el destino de webhooks
+        // elige también "Connected accounts".
         // TODO: cuando la tienda arme pedidos en Mu9, guardar aquí el pedido (s.id, s.metadata.mu9ProductId).
         console.info("Tienda Mu9: pago completado", s.id, s.metadata?.mu9ProductId, s.amount_total);
       }

@@ -12,11 +12,11 @@ import { onboardingStatus } from "@/lib/connect";
  * PENDIENTE (llenar): en Stripe → Developers → Webhooks → Add destination:
  *   - Events from: "Connected accounts"   - Payload style (opciones avanzadas): "Thin"
  *   - Eventos: v2.core.account[requirements].updated y
- *              v2.core.account[configuration.recipient].capability_status_updated
+ *              v2.core.account[configuration.merchant].capability_status_updated
  *   - URL: https://mu9.mx/api/stripe/webhook-cuentas
  * y su "Signing secret" (otro whsec_..., distinto al del otro webhook) va en STRIPE_CONNECT_WEBHOOK_SECRET.
  *
- * En local: stripe listen --thin-events 'v2.core.account[requirements].updated,v2.core.account[configuration.recipient].capability_status_updated' --forward-thin-to localhost:3000/api/stripe/webhook-cuentas
+ * En local: stripe listen --thin-events 'v2.core.account[requirements].updated,v2.core.account[configuration.merchant].capability_status_updated' --forward-thin-to localhost:3000/api/stripe/webhook-cuentas
  */
 export async function POST(req: NextRequest) {
   const secret = process.env.STRIPE_CONNECT_WEBHOOK_SECRET;
@@ -50,11 +50,11 @@ export async function POST(req: NextRequest) {
       }
       break;
     }
-    case "v2.core.account[configuration.recipient].capability_status_updated": {
-      // Cambió si la marca puede recibir el dinero de sus ventas (stripe_transfers).
+    case "v2.core.account[configuration.merchant].capability_status_updated": {
+      // Cambió si la marca puede cobrar con tarjeta (card_payments).
       if (accountId) {
         const st = await onboardingStatus(accountId);
-        console.info("Stripe Connect: transferencias de", brand?.name ?? accountId, st.readyToReceivePayments ? "activas" : "inactivas");
+        console.info("Stripe Connect: tarjetas de", brand?.name ?? accountId, st.readyToReceivePayments ? "cobros activos" : "cobros inactivos");
       }
       break;
     }
