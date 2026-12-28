@@ -185,7 +185,7 @@ describe("desempeño", () => {
 describe("contactar comercios", () => {
   it("arma el mensaje con producto y link", () => {
     expect(contactMessage("LYTO", "LYTO Limón", "Café Origen", "https://mu9.mx/registro/abc")).toBe(
-      "Hola, Café Origen. Nos gustaría ver cómo meter LYTO Limón de LYTO en su negocio. Pueden pedir su prueba sin costo aquí: https://mu9.mx/registro/abc",
+      "Hola, Café Origen. Nos gustaría ver cómo meter LYTO Limón de LYTO en su negocio. El producto de prueba va por nuestra cuenta y ustedes solo pagan el envío. Pueden pedirlo aquí: https://mu9.mx/registro/abc",
     );
     expect(contactMessage("LYTO", null, "Gym Uno", null)).toBe("Hola, Gym Uno. Nos gustaría ver cómo meter los productos de LYTO en su negocio.");
   });
@@ -316,7 +316,7 @@ describe("mensajes para contactar comercios", () => {
   it("DM y correo también llevan la salida", () => {
     expect(draftDM(d)).toContain(OPT_OUT_LINE);
     const m = draftEmail({ ...d, unsubscribeUrl: "https://mu9.mx/baja/xyz" });
-    expect(m.subject).toBe("Prueba sin costo de LYTO Limonada para Gym Fit");
+    expect(m.subject).toBe("Producto de prueba de LYTO Limonada para Gym Fit");
     expect(m.body).toContain("https://mu9.mx/baja/xyz");
     expect(draftEmail(d).body).toContain("respondan NO");
   });
@@ -392,7 +392,7 @@ describe("link de registro diseñado por la marca", () => {
   it("usa lo de Mu9 cuando la marca deja todo vacío", () => {
     const p = linkPreview({ name: "LYTO" }, "1 pieza de regalo", null);
     expect(p.title).toBe(defaultLinkTitle({ name: "LYTO" }));
-    expect(p.description).toBe("Pide tu prueba sin costo para tu negocio: 1 pieza de regalo.");
+    expect(p.description).toBe("Pide tu prueba para tu negocio: 1 pieza de regalo. Tú solo pagas el envío.");
     expect(p.customTitle).toBe(false);
     expect(p.customImage).toBe(false);
   });

@@ -13,7 +13,7 @@ export function defaultLinkTitle(brand: Brand): string {
 /** Descripción por omisión (la línea gris debajo del título en WhatsApp). */
 export function defaultLinkDescription(brand: Brand, offer: string): string {
   return offer
-    ? `Pide tu prueba sin costo para tu negocio: ${offer}.`
+    ? `Pide tu prueba para tu negocio: ${offer}. Tú solo pagas el envío.`
     : `Pide una prueba de ${brand.name} para tu negocio. Registro en un minuto.`;
 }
 

@@ -56,7 +56,7 @@ export function OfferForm({
         <div>
           <label className="label" htmlFor="title">Título</label>
           <input className="input" id="title" name="title" defaultValue={offer.title} required
-            placeholder="Ej. Prueba LYTO en tu negocio sin costo" />
+            placeholder="Ej. Prueba LYTO en tu negocio" />
         </div>
 
         <div className="space-y-2">

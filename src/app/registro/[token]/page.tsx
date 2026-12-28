@@ -67,7 +67,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ token
             <p className="text-sm text-muted">Regístrate para conocer y pedir sus productos.</p>
           )}
           <p className="text-xs text-muted">{brand.name} desde {brand.city}, {brand.state}. Envía a: {coverageLabel(brand)}.</p>
-          {labelsAvailable(false) && <p className="text-sm text-muted">El envío lo paga tu negocio: cuando {brand.name} tenga lista tu prueba, eliges la paquetería y pagas en línea.</p>}
+          <p className="text-sm text-muted">El envío lo paga tu negocio{labelsAvailable(false) && `: cuando ${brand.name} tenga lista tu prueba, eliges la paquetería y pagas en línea`}.</p>
         </div>
       )}
     </div>

@@ -58,7 +58,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
             {subtitle && <div style={{ fontSize: 40, marginTop: 18, color: "rgba(255,255,255,0.8)" }}>{subtitle}</div>}
             {offer && (
               <div style={{ display: "flex", marginTop: 36, fontSize: 30, fontWeight: 700, background: "rgba(255,255,255,0.12)", borderRadius: 24, padding: "16px 26px", alignSelf: "flex-start" }}>
-                Prueba sin costo: {offer}
+                Prueba: {offer}. Solo pagas el envío
               </div>
             )}
           </div>
