@@ -54,7 +54,7 @@ export default async function PayShippingPage({ params, searchParams }: { params
             <div>Llega a {to?.city}, {to?.state}, CP {to?.postalCode}</div>
             <div className="text-muted">{parcel?.content} · {parcel?.weight} kg · {parcel?.length} × {parcel?.width} × {parcel?.height} cm</div>
           </div>
-          <p className="text-sm text-muted">El producto lo pone la marca; tú pagas solo el envío. Elige la paquetería que prefieras.</p>
+          <p className="text-sm text-muted">El producto lo pone la marca; aquí pagas solo el envío. Elige la paquetería que prefieras.</p>
           {error && <p role="alert" className="card text-amber-200">{error}</p>}
           <ul className="space-y-2">
             {quotes.map((q, i) => (

@@ -253,7 +253,7 @@ export const TOURS: Record<Kind, { route: string; slides: Slide[]; spots: Spot[]
     slides: [
       { title: "Bienvenido a Mu9", text: "La app para que tu marca llegue a más tiendas, en tu ciudad y en todo México. Te enseñamos a usarla en 5 pasos.", art: ArtWelcome },
       { title: "Si tienes una marca", text: "Sube tu producto y te mostramos los negocios donde encaja. Les mandas una prueba y ves quién vuelve a pedir.", how: ["Toca Registra tu marca", "Sube tu producto", "Comparte tu link"], art: ArtFind },
-      { title: "Si tienes un negocio", text: "Descubre marcas nuevas y pide producto de prueba para tu café, tienda o gimnasio. Solo pagas el envío.", how: ["Abre Descubre", "Toca ✓ en lo que te guste", "Pide tu prueba"], art: ArtSwipe },
+      { title: "Si tienes un negocio", text: "Descubre marcas nuevas y pide producto de prueba para tu café, tienda o gimnasio. El envío va por tu cuenta.", how: ["Abre Descubre", "Toca ✓ en lo que te guste", "Pide tu prueba"], art: ArtSwipe },
       { title: "Cómo moverte en la app", text: "Abajo en tu celular (o arriba en la computadora) tienes estos botones.", art: ArtTabs },
       { title: "¡Listo para empezar!", text: "Elige lo que eres. Puedes volver a ver esta guía cuando quieras con el botón ? de arriba.", art: ArtStart("VISITOR") },
     ],

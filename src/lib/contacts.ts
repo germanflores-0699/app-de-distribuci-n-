@@ -1,7 +1,7 @@
 /** Mensaje que recibe el comercio cuando una marca pica "Contactar". */
 export function contactMessage(brand: string, product: string | null, place: string, link: string | null): string {
   const what = product ? `${product} de ${brand}` : `los productos de ${brand}`;
-  const tail = link ? ` El producto de prueba va por nuestra cuenta y ustedes solo pagan el envío. Pueden pedirlo aquí: ${link}` : "";
+  const tail = link ? ` Pueden pedir su prueba aquí (el envío va por su cuenta): ${link}` : "";
   return `Hola, ${place}. Nos gustaría ver cómo meter ${what} en su negocio.${tail}`;
 }
 

@@ -39,8 +39,8 @@ function who(d: DraftInput): string {
 }
 
 function offerLine(d: DraftInput): string {
-  if (d.offer) return `Nos gustaría mandarles una prueba sin compromiso (${d.offer}) para ver cómo se mueve con sus clientes. Ustedes solo pagan el envío.`;
-  return "Nos gustaría mandarles una prueba sin compromiso para ver cómo se mueve con sus clientes. Ustedes solo pagan el envío.";
+  if (d.offer) return `Nos gustaría mandarles una prueba sin compromiso (${d.offer}) para ver cómo se mueve con sus clientes. El envío va por su cuenta.`;
+  return "Nos gustaría mandarles una prueba sin compromiso para ver cómo se mueve con sus clientes. El envío va por su cuenta.";
 }
 
 /** WhatsApp: corto y directo. */

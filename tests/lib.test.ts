@@ -185,7 +185,7 @@ describe("desempeño", () => {
 describe("contactar comercios", () => {
   it("arma el mensaje con producto y link", () => {
     expect(contactMessage("LYTO", "LYTO Limón", "Café Origen", "https://mu9.mx/registro/abc")).toBe(
-      "Hola, Café Origen. Nos gustaría ver cómo meter LYTO Limón de LYTO en su negocio. El producto de prueba va por nuestra cuenta y ustedes solo pagan el envío. Pueden pedirlo aquí: https://mu9.mx/registro/abc",
+      "Hola, Café Origen. Nos gustaría ver cómo meter LYTO Limón de LYTO en su negocio. Pueden pedir su prueba aquí (el envío va por su cuenta): https://mu9.mx/registro/abc",
     );
     expect(contactMessage("LYTO", null, "Gym Uno", null)).toBe("Hola, Gym Uno. Nos gustaría ver cómo meter los productos de LYTO en su negocio.");
   });
@@ -392,7 +392,7 @@ describe("link de registro diseñado por la marca", () => {
   it("usa lo de Mu9 cuando la marca deja todo vacío", () => {
     const p = linkPreview({ name: "LYTO" }, "1 pieza de regalo", null);
     expect(p.title).toBe(defaultLinkTitle({ name: "LYTO" }));
-    expect(p.description).toBe("Pide tu prueba para tu negocio: 1 pieza de regalo. Tú solo pagas el envío.");
+    expect(p.description).toBe("Pide tu prueba para tu negocio: 1 pieza de regalo. El envío va por tu cuenta.");
     expect(p.customTitle).toBe(false);
     expect(p.customImage).toBe(false);
   });
