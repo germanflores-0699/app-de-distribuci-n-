@@ -10,6 +10,7 @@ const TABS = [
   { href: "/admin/productos", label: "Productos" },
   { href: "/admin/visitas", label: "Visitas" },
   { href: "/admin/solicitudes", label: "Solicitudes y envíos" },
+  { href: "/admin/guias", label: "Guías" },
   { href: "/admin/contactos", label: "Contactos" },
   { href: "/admin/comisiones", label: "Cobros" },
   { href: "/admin/bitacora", label: "Bitácora" },

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireBrand, requireUser } from "@/lib/auth";
 import { STATE_NAMES, locate } from "@/lib/geo";
+import { withdrawLabel } from "@/lib/shipping-labels";
 import { canMove } from "@/lib/trials";
 import { CARRIERS, MANUAL_STAGES, pointOf, type Stage } from "@/lib/tracking";
 
@@ -37,6 +38,11 @@ export async function moveTrial(form: FormData) {
   const note = text(form.get("note"), 300);
   const trial = await db.trialRequest.findFirst({ where: { id, brandId: user.organizationId } });
   if (!trial || !canMove(trial.status, to)) return;
+  // Con una guía comprada en Mu9 no se cambian la paquetería ni el número, y para rechazar primero se cancela.
+  const label = await db.shippingLabel.findUnique({ where: { activeTrialId: id } });
+  const bought = label && label.status !== "AWAITING";
+  if (bought && (to === "REJECTED" || label.status !== "ACTIVE")) return;
+  if (label && !bought) await withdrawLabel(id); // la marca lo manda por su cuenta: ya no se le cobra al comercio
   const brand = user.organization;
   const origin = pointOf(brand);
   const dest = locate(trial.city, trial.state);
@@ -50,7 +56,7 @@ export async function moveTrial(form: FormData) {
     data: {
       status: to,
       ...(note ? { brandNote: note } : {}),
-      ...(to === "SHIPPED" ? { shippedAt: new Date(), ...shippingData(form) } : {}),
+      ...(to === "SHIPPED" ? { shippedAt: new Date(), ...(bought ? {} : shippingData(form)) } : {}),
       ...(to === "RECEIVED" ? { receivedAt: new Date() } : {}),
       ...(event ? { events: { create: event } } : {}),
     },
@@ -71,7 +77,7 @@ export async function saveNote(form: FormData) {
 export async function saveTracking(form: FormData) {
   const user = await requireBrand();
   const trial = await db.trialRequest.findFirst({ where: { id: String(form.get("id")), brandId: user.organizationId } });
-  if (!trial) return;
+  if (!trial || (await db.shippingLabel.findUnique({ where: { activeTrialId: trial.id } }))) return;
   await db.trialRequest.update({ where: { id: trial.id }, data: shippingData(form) });
   refresh(trial.trackingCode);
 }

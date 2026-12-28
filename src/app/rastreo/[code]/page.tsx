@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { currentUser } from "@/lib/session";
@@ -6,6 +7,7 @@ import ShipmentsMap from "@/components/ShipmentsMapLoader";
 import { TrackingSteps } from "@/components/Tracking";
 import { CARRIERS, STAGE_LABEL, STAGE_TEXT, carrierLink, isStage, pointOf, toMapShipment, trackingLabel } from "@/lib/tracking";
 import { locate } from "@/lib/geo";
+import { refreshLabels } from "@/lib/shipping-labels";
 import { confirmReceived } from "@/app/panel/pruebas/actions";
 
 export const dynamic = "force-dynamic";
@@ -16,9 +18,12 @@ export const dynamic = "force-dynamic";
  */
 export default async function TrackingPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
+  const found = await db.trialRequest.findUnique({ where: { trackingCode: code }, select: { id: true } });
+  if (!found) notFound();
+  await refreshLabels({ trialId: found.id }); // si la guía se compró en Mu9, pregunta a la paquetería
   const trial = await db.trialRequest.findUnique({
     where: { trackingCode: code },
-    include: { brand: true, shop: true, events: { orderBy: { createdAt: "desc" } } },
+    include: { brand: true, shop: true, events: { orderBy: { createdAt: "desc" } }, labels: { where: { activeTrialId: { not: null }, status: "AWAITING" }, select: { id: true } } },
   });
   if (!trial || trial.status === "REJECTED") notFound();
   const user = await currentUser();
@@ -43,6 +48,13 @@ export default async function TrackingPage({ params }: { params: Promise<{ code:
           {last && <> · actualizado el {last.createdAt.toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</>}
         </p>
       </div>
+
+      {isShop && trial.status === "APPROVED" && trial.labels.length > 0 && (
+        <div className="card flex flex-wrap items-center gap-3">
+          <span className="flex-1">Tu prueba está lista. Elige la paquetería y paga tu envío para que salga.</span>
+          <Link href={`/envio/${trial.trackingCode}`} className="btn btn-sm">Pagar mi envío</Link>
+        </div>
+      )}
 
       <div className="overflow-hidden rounded-3xl ring-1 ring-line">
         {ship ? (

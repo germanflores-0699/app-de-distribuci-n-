@@ -6,6 +6,7 @@ import { CITIES, STATE_NAMES, locate } from "@/lib/geo";
 import { CARRIERS, MANUAL_STAGES, STAGES, STAGE_LABEL, pointOf, toMapShipment, trackingLabel } from "@/lib/tracking";
 import { whatsappLink } from "@/lib/trials";
 import ShipmentsMap from "@/components/ShipmentsMapLoader";
+import { refreshLabels } from "@/lib/shipping-labels";
 import { TrackingSteps } from "@/components/Tracking";
 import { addShipmentUpdate, saveTracking } from "../pruebas/actions";
 
@@ -13,9 +14,10 @@ export default async function ShipmentsPage({ searchParams }: { searchParams: Pr
   const user = await requireBrand();
   const brand = user.organization;
   const { ver } = await searchParams;
+  await refreshLabels({ brandId: brand.id }); // las guías compradas en Mu9 se actualizan solas
   const trials = await db.trialRequest.findMany({
     where: { brandId: brand.id, status: { in: ["APPROVED", "SHIPPED", "RECEIVED"] } },
-    include: { shop: true, events: { orderBy: { createdAt: "asc" } } },
+    include: { shop: true, events: { orderBy: { createdAt: "asc" } }, labels: { where: { activeTrialId: { not: null } } } },
     orderBy: { updatedAt: "desc" },
   });
   const origin = pointOf(brand) ?? locate("", "Ciudad de México");
@@ -85,6 +87,12 @@ export default async function ShipmentsPage({ searchParams }: { searchParams: Pr
                     </div>
                   </div>
                   <TrackingSteps stage={s.stage} />
+                  {t.labels[0]?.trackingNumber && !s.delivered && (
+                    <div className="flex flex-wrap items-center gap-3 text-sm">
+                      <span className={`flex-1 ${t.labels[0].issue ? "text-amber-200" : "text-muted"}`}>{t.labels[0].issue ?? "Guía comprada en Mu9: el rastreo se actualiza solo."}</span>
+                      <Link href={`/panel/envios/guia/${t.id}`} className="btn-secondary btn-sm">Ver guía</Link>
+                    </div>
+                  )}
                   {t.status === "SHIPPED" && (
                     <details className="rounded-2xl bg-canvas p-3">
                       <summary className="cursor-pointer text-sm font-semibold">Actualizar dónde va</summary>
@@ -101,7 +109,7 @@ export default async function ShipmentsPage({ searchParams }: { searchParams: Pr
                         <button className="btn">Guardar</button>
                         <input name="note" placeholder="Nota opcional (ej. llegó al centro de DHL)" className="input sm:col-span-4" />
                       </form>
-                      <form action={saveTracking} className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
+                      {t.labels.length === 0 && <form action={saveTracking} className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
                         <input type="hidden" name="id" value={t.id} />
                         <select name="carrier" defaultValue={t.carrier ?? ""} className="input w-44!">
                           <option value="">Paquetería</option>
@@ -109,7 +117,7 @@ export default async function ShipmentsPage({ searchParams }: { searchParams: Pr
                         </select>
                         <input name="trackingNumber" defaultValue={t.trackingNumber ?? ""} placeholder="Número de guía" className="input flex-1" />
                         <button className="btn-secondary">Guardar guía</button>
-                      </form>
+                      </form>}
                     </details>
                   )}
                 </div>

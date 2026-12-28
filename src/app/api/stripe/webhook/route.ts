@@ -3,6 +3,9 @@ import type Stripe from "stripe";
 import { stripeClient } from "@/lib/stripe";
 import { accountOf, billPendingCommissions, syncSubscription } from "@/lib/billing";
 import { db } from "@/lib/db";
+import { fulfillPaidLabel } from "@/lib/shipping-labels";
+
+export const maxDuration = 60; // comprar una guía puede tardar
 
 /**
  * Avisos de Stripe con eventos normales ("snapshot", v1). No son "thin": los de las cuentas
@@ -43,6 +46,10 @@ export async function POST(req: NextRequest) {
 
     case "checkout.session.completed": {
       const s = event.data.object;
+      if (s.metadata?.mu9LabelId) {
+        await fulfillPaidLabel(s.id); // el comercio pagó el envío de su prueba: comprar la guía
+        break;
+      }
       if (s.mode === "subscription" && typeof s.subscription === "string") {
         await syncSubscription(await stripeClient().subscriptions.retrieve(s.subscription));
       } else if (s.mode === "payment") {

@@ -75,6 +75,7 @@ model Organization {
   followers      BrandFollow[] @relation("Followed")
   customers      Customer[] @relation("BrandCustomers") // base de clientes de la marca
   customerOf     Customer[] @relation("ShopCustomers")  // marcas que tienen a este comercio como cliente
+  shippingLabels ShippingLabel[]
   @@index([kind, createdAt])
   @@index([invitedById])
   @@index([rfc])
@@ -304,6 +305,7 @@ model TrialRequest {
   receivedAt   DateTime?
   reorders     Reorder[]
   events       ShipmentEvent[]
+  labels       ShippingLabel[]
 
   @@index([brandId, status])
   @@index([shopId])
@@ -541,4 +543,51 @@ model PageView {
   @@index([createdAt])
   @@index([visitorId, createdAt])
   @@index([path, createdAt])
+}
+
+// Guía de paquetería comprada desde Mu9 (hoy con Envia.com). La paga el comercio que recibe la prueba: la marca
+// prepara el paquete, el comercio elige paquetería y paga con tarjeta, y hasta entonces se compra la guía.
+// Mueve dinero real: activeTrialId y stripePaymentIntentId (únicos) impiden comprar dos guías o cobrar dos veces.
+model ShippingLabel {
+  id            String   @id @default(cuid())
+  trial         TrialRequest @relation(fields: [trialId], references: [id])
+  trialId       String
+  brand         Organization @relation(fields: [brandId], references: [id])
+  brandId       String
+  activeTrialId String?  @unique // = trialId mientras la guía cuenta; null si se canceló o no se compró
+  // AWAITING (espera el pago del comercio) | BUYING (pagada, comprando) | ACTIVE | CANCELING | CANCELED
+  // | FAILED (no se compró) | UNKNOWN (la paquetería no contestó)
+  status        String   @default("AWAITING")
+  live          Boolean  // false = guía del modo de prueba: no sirve para enviar ni se cobra
+  origin        Json     // de dónde sale
+  destination   Json
+  parcel        Json     // contenido, peso y medidas
+  quotes        Json?    // últimas tarifas que vio el comercio
+  quotedAt      DateTime?
+  // Lo que eligió el comercio (vacío hasta que paga)
+  carrier       String?  // clave de CARRIERS
+  service       String?
+  serviceName   String?
+  quotedMxn     Float?   // costo de la paquetería al elegir
+  costMxn       Float?   // lo que cobró la paquetería
+  shipmentId    String?
+  trackingNumber String?
+  labelUrl      String?
+  // Último estado según la paquetería
+  carrierStatus String?
+  syncKey       String?  // último movimiento ya anotado, para no repetirlo
+  syncedAt      DateTime?
+  issue         String?  // problema de entrega que hay que atender (dirección, intentos...)
+  error         String?  // por qué no se pudo comprar o cancelar
+  // Pago del comercio (Stripe) y su devolución
+  paidMxn       Float?
+  paidAt        DateTime?
+  stripePaymentIntentId String? @unique
+  refundedAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([brandId, createdAt])
+  @@index([trialId])
+  @@index([trackingNumber])
 }

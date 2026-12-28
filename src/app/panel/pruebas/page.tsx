@@ -12,6 +12,8 @@ import { splitList } from "@/lib/text";
 import { STATUS_ACTION, TRIAL_STATUS, nextStatuses } from "@/lib/trials";
 import { moveTrial, saveNote } from "./actions";
 import { CARRIERS, trackingLabel } from "@/lib/tracking";
+import { carrierName, labelsAvailable } from "@/lib/shipping-labels";
+import { isAdmin } from "@/lib/admin";
 import { TrackLink } from "@/components/Tracking";
 import { type TrialFilters, trialWhere } from "./filters";
 
@@ -26,10 +28,11 @@ const BADGE: Record<string, string> = {
 export default async function TrialsPage({ searchParams }: { searchParams: Promise<TrialFilters> }) {
   const user = await requireBrand();
   const filters = await searchParams;
+  const canLabel = labelsAvailable(isAdmin(user.email));
   const [trials, byStatus, byState] = await Promise.all([
     db.trialRequest.findMany({
       where: trialWhere(user.organizationId, filters),
-      include: { shop: { include: { place: true, files: { select: { id: true, kind: true }, orderBy: { kind: "asc" } } } } },
+      include: { shop: { include: { place: true, files: { select: { id: true, kind: true }, orderBy: { kind: "asc" } } } }, labels: { where: { activeTrialId: { not: null } } } },
       orderBy: { createdAt: "desc" },
     }),
     db.trialRequest.groupBy({ by: ["status"], where: { brandId: user.organizationId }, _count: true }),
@@ -146,7 +149,7 @@ export default async function TrialsPage({ searchParams }: { searchParams: Promi
                   <input name="note" defaultValue={t.brandNote ?? ""} placeholder="Nota interna" className="input" />
                   <button className="btn-secondary">Guardar nota</button>
                 </form>
-                {nextStatuses(t.status).filter((to) => to !== "SHIPPED").map((to) => (
+                {nextStatuses(t.status).filter((to) => to !== "SHIPPED" && !(to === "REJECTED" && t.labels[0] && t.labels[0].status !== "AWAITING")).map((to) => (
                   <form key={to} action={moveTrial}>
                     <input type="hidden" name="id" value={t.id} />
                     <input type="hidden" name="to" value={to} />
@@ -154,7 +157,19 @@ export default async function TrialsPage({ searchParams }: { searchParams: Promi
                   </form>
                 ))}
               </div>
-              {t.status === "APPROVED" && (
+              {t.status === "APPROVED" && (t.labels.length > 0 || canLabel) && (
+                <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-canvas p-3 text-sm">
+                  <span className="flex-1">
+                    {t.labels[0]?.trackingNumber
+                      ? `Guía lista: ${carrierName(t.labels[0].carrier)} ${t.labels[0].trackingNumber}. Imprímela y déjalo en la sucursal.`
+                      : t.labels[0]?.status === "AWAITING" ? "Falta que el negocio pague su envío. En cuanto pague, aquí aparece la guía."
+                        : t.labels.length ? "Esta guía está en proceso."
+                          : "Prepara el paquete y el negocio paga su envío por DHL, Estafeta u otra paquetería. A ti te llega la guía lista."}
+                  </span>
+                  <Link href={`/panel/envios/guia/${t.id}`} className="btn btn-sm">{t.labels[0]?.status === "AWAITING" ? "Ver envío" : t.labels.length ? "Ver guía" : "Enviar por paquetería"}</Link>
+                </div>
+              )}
+              {t.status === "APPROVED" && (t.labels.length === 0 || t.labels[0].status === "AWAITING") && (
                 <form action={moveTrial} className="flex flex-wrap items-center gap-2 rounded-2xl bg-canvas p-3">
                   <input type="hidden" name="id" value={t.id} />
                   <input type="hidden" name="to" value="SHIPPED" />
@@ -162,8 +177,8 @@ export default async function TrialsPage({ searchParams }: { searchParams: Promi
                     <option value="">Paquetería</option>
                     {Object.entries(CARRIERS).map(([k, c]) => <option key={k} value={k}>{c.name}</option>)}
                   </select>
-                  <input name="trackingNumber" placeholder="Número de guía (opcional)" className="input flex-1" />
-                  <button className="btn">Marcar enviada</button>
+                  <input name="trackingNumber" placeholder="¿Ya tienes guía? Ponla aquí (opcional)" className="input flex-1" />
+                  <button className={canLabel ? "btn-secondary" : "btn"}>Marcar enviada</button>
                 </form>
               )}
               {["APPROVED", "SHIPPED", "RECEIVED"].includes(t.status) && (
