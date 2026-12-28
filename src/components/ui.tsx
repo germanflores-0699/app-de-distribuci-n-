@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import Image from "next/image";
 
 /** Íconos de línea (estilo Lucide), dibujados inline para no agregar dependencias. */
@@ -76,6 +76,15 @@ export function CategoryArt({ slug, className = "h-14 w-14" }: { slug?: string |
   );
 }
 
+/** Mosaico de categoría: ilustración 3D sobre una tarjeta sobria, igual en la portada y en el mercado. */
+export function CategoryTile({ slug, active = false }: { slug: string; active?: boolean }) {
+  return (
+    <div className={`flex aspect-square items-center justify-center rounded-2xl transition duration-200 ${active ? "bg-brand-700 ring-2 ring-white" : "bg-surface ring-1 ring-white/[0.07] group-hover:bg-line"}`}>
+      <CategoryArt slug={slug} className="h-1/2 w-1/2 transition duration-200 group-hover:-translate-y-1" />
+    </div>
+  );
+}
+
 /** Foto del producto; si la marca aún no sube una, degradado de su categoría con su ilustración. */
 export function ProductVisual({ slug, image, className = "aspect-[4/3]" }: { slug?: string | null; image?: string | null; className?: string }) {
   if (image) {
@@ -136,40 +145,56 @@ export function Stat({ label, value, icon }: { label: string; value: ReactNode; 
   );
 }
 
-/** Logo de Mu9: el 9 acostado es una camioneta que lleva la caja (lo que sea) a cualquier lado. */
-export function LogoMark({ className = "h-9 w-auto" }: { className?: string }) {
+/**
+ * Logo de Mu9: el 9 acostado es una camioneta que lleva la caja (lo que sea) a cualquier lado.
+ * Las partes llevan clase para poder moverlas (ruedas, carrocería y caja) desde globals.css; por sí
+ * solo el logo no se mueve. `spokes` marca las ruedas para que se note que giran.
+ */
+export function LogoMark({ className = "h-9 w-auto", spokes = false }: { className?: string; spokes?: boolean }) {
+  // Un id por logo: si dos comparten máscara y uno está oculto, el navegador deja al otro sin dibujar.
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
-    <svg viewBox="0 0 140 100" className={className} role="img" aria-label="Mu9">
+    <svg viewBox="0 0 140 100" className={`mu9-logo overflow-visible ${className}`} role="img" aria-label="Mu9">
       <defs>
-        <mask id="mu9-cut" maskUnits="userSpaceOnUse">
+        <mask id={`cut${id}`} maskUnits="userSpaceOnUse">
           <rect x="-20" y="-20" width="200" height="140" fill="white" />
           <circle cx="40" cy="86" r="17" fill="black" />
           <circle cx="110" cy="86" r="17" fill="black" />
         </mask>
-        <mask id="mu9-hub" maskUnits="userSpaceOnUse">
+        <mask id={`hub${id}`} maskUnits="userSpaceOnUse">
           <rect x="-20" y="-20" width="200" height="140" fill="white" />
           <circle cx="40" cy="86" r="5" fill="black" />
           <circle cx="110" cy="86" r="5" fill="black" />
         </mask>
       </defs>
-      <rect x="74" y="40" width="32" height="28" rx="4" fill="#FFB020" />
-      <path d="M90,40 V51" stroke="#15161A" strokeWidth="3" strokeLinecap="round" opacity=".35" />
-      <g mask="url(#mu9-cut)" fill="none" stroke="#3D86FF" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="40" cy="48" r="22" />
-        <path d="M40,26 H104 Q122,26 122,62" />
+      <g className="mu9-body">
+        <g className="mu9-box">
+          <rect x="74" y="40" width="32" height="28" rx="4" fill="#FFB020" />
+          <path d="M90,40 V51" stroke="#15161A" strokeWidth="3" strokeLinecap="round" opacity=".35" />
+        </g>
+        <g mask={`url(#cut${id})`} fill="none" stroke="#3D86FF" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="40" cy="48" r="22" />
+          <path d="M40,26 H104 Q122,26 122,62" />
+        </g>
       </g>
-      <g mask="url(#mu9-hub)" fill="currentColor">
-        <circle cx="40" cy="86" r="13" />
-        <circle cx="110" cy="86" r="13" />
+      <g mask={`url(#hub${id})`} fill="currentColor">
+        {[40, 110].map((cx) => (
+          <g key={cx} className="mu9-wheel" style={{ transformOrigin: `${cx}px 86px` }}>
+            <circle cx={cx} cy="86" r="13" />
+            <path className="mu9-spokes" opacity={spokes ? 1 : 0} stroke="#08090b" strokeWidth="2.4"
+              d={`M${cx} 73v6M${cx} 93v6M${cx - 13} 86h6M${cx + 7} 86h6`} />
+          </g>
+        ))}
       </g>
     </svg>
   );
 }
 
+/** Logo del encabezado: la camioneta llega rodando al abrir la página y vuelve a arrancar al pasar el cursor. */
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
-      <LogoMark className="h-9 w-auto" />
+    <span className={`mu9-brand inline-flex items-center gap-2 ${className}`}>
+      <span className="mu9-drive-in"><LogoMark className="h-9 w-auto" /></span>
       <span className="text-xl font-extrabold tracking-tight">Mu9</span>
     </span>
   );

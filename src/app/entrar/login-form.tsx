@@ -17,8 +17,8 @@ export function LoginForm({ next }: { next: string }) {
         <label className="label" htmlFor="password">Contraseña</label>
         <input className="input" id="password" name="password" type="password" required />
       </div>
-      {error && <p className="text-sm text-red-700">{error}</p>}
-      <button className="btn w-full" disabled={pending}>Entrar</button>
+      {error && <p className="text-sm text-red-300">{error}</p>}
+      <button className="btn-brand w-full" disabled={pending}>Entrar</button>
     </form>
   );
 }
