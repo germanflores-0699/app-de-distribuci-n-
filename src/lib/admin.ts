@@ -137,6 +137,7 @@ export type AuditFilters = { q?: string; accion?: string; tabla?: string; cuenta
 export const AUDIT_ACTIONS: Record<string, string> = {
   CREATE: "Alta", UPDATE: "Cambio", DELETE: "Baja", VIEW: "Consulta", EXPORT: "Exportación", LOGIN: "Entrada", LOGIN_FAILED: "Entrada fallida",
   "2FA_OK": "Código de dos pasos correcto", "2FA_FAILED": "Código de dos pasos incorrecto", "2FA_ENABLED": "Activó dos pasos",
+  RESET_REQUESTED: "Pidió recuperar contraseña", RESET_LINK: "Enlace de contraseña nueva creado", PASSWORD_RESET: "Puso contraseña nueva",
 };
 export const AUDIT_TABLES: Record<string, string> = {
   Organization: "Cuenta", User: "Usuario", Product: "Producto", TrialOffer: "Oferta de prueba", TrialRequest: "Solicitud de prueba",

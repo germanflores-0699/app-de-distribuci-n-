@@ -96,14 +96,14 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           </span>
         </div>
         <p className="text-sm text-muted">
-          Cuando un cliente te compra en la tienda de Mu9, Stripe te deposita la venta menos la comisión de Mu9 ({commissionPctFor(org)}%).
+          Cuando un cliente te compra en la tienda de Mu9, el pago llega a tu cuenta de Stripe menos la comisión de Mu9 ({commissionPctFor(org)}%) y la tarifa de Stripe.
           Para eso Stripe necesita tus datos y tu cuenta de banco. Los llenas en su página segura: Mu9 no los ve.
         </p>
         {connectError && <p className="text-sm text-red-300">No pudimos leer tu cuenta de Stripe en este momento.</p>}
         {connect && (
           <ul className="space-y-1 text-sm">
             <li>{connect.onboardingComplete ? "✓" : "○"} Datos entregados a Stripe{connect.requirementsStatus ? ` (${connect.requirementsStatus === "eventually_due" ? "pedirá más datos después" : connect.requirementsStatus === "past_due" ? "vencidos" : connect.requirementsStatus === "currently_due" ? "pendientes" : connect.requirementsStatus})` : ""}</li>
-            <li>{connect.readyToReceivePayments ? "✓" : "○"} Transferencias a tu cuenta activas</li>
+            <li>{connect.readyToReceivePayments ? "✓" : "○"} Cobros con tarjeta activos</li>
           </ul>
         )}
         {stripeOn ? (

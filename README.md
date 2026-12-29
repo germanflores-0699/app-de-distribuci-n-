@@ -47,6 +47,7 @@ npm run dev          # http://localhost:3000
 
 | `MU9_COMMISSION_PCT` | % que cobra Mu9 por recompra | 8 |
 | `MU9_SUBSCRIPTION_MXN` | Suscripción mensual de la marca | 300 |
+| `MU9_SMTP_HOST`, `MU9_SMTP_PORT`, `MU9_SMTP_USER`, `MU9_SMTP_PASSWORD`, `MU9_MAIL_FROM` | Correo de Mu9 que manda el enlace de “¿Olvidaste tu contraseña?”. Sin ellos, el dueño crea el enlace en `/admin` → cuenta → Usuarios | Nadie lo ve |
 | `MU9_ADMIN_EMAILS` | Correos del dueño: entran a `/admin` (todo Mu9) | Nadie lo ve |
 | `STRIPE_SECRET_KEY` | Guardar tarjetas de los clientes (Panel → Clientes) y cobrar a las marcas (Panel → Cobros) | La base de clientes funciona; los botones de tarjeta y de pago avisan que falta Stripe |
 | `STRIPE_WEBHOOK_SECRET` | Avisos de Stripe en `/api/stripe/webhook` (pagó, falló el pago, canceló) | La suscripción se activa al volver de Stripe, pero no se entera de cobros fallidos ni cancelaciones |
@@ -71,12 +72,12 @@ saldo de Envia.com y la marca imprime el PDF. Si no se puede comprar o la marca 
 
 ### Stripe Connect: tienda y cuentas de las marcas
 
-Cada marca es una cuenta conectada de Stripe (Accounts v2, México, Dashboard Express, la plataforma
-cobra comisiones y responde por pérdidas). Panel → Ventas y comisión → **Activar cobros con Stripe**
+Cada marca es una cuenta conectada de Stripe (Accounts v2, México, Dashboard Express, configuración
+merchant; Stripe cobra sus tarifas a la marca y responde por pérdidas, como se eligió en el Dashboard). Panel → Ventas y comisión → **Activar cobros con Stripe**
 crea la cuenta y abre el onboarding de Stripe (`/panel/cobros/stripe`); el estado se lee siempre en
 vivo de Stripe. **Vender en la tienda** crea el producto en Stripe a nivel plataforma (la cuenta de la
 marca queda en `metadata.stripeAccountId`). `/tienda` muestra productos y marcas; cada compra es un
-destination charge con `application_fee_amount` = comisión de la marca (8%). Código en
+cargo directo en la cuenta de la marca con `application_fee_amount` = comisión de la marca (8%). Código en
 `src/lib/connect.ts` y `src/lib/store.ts`.
 
 ### Cobro a las marcas (Stripe Billing)

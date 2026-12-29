@@ -4,10 +4,12 @@ import { stripeClient } from "@/lib/stripe";
 /**
  * Stripe Connect para Mu9: cada MARCA es una cuenta conectada (Accounts v2).
  *
- * - La plataforma (MU9-APP) pone los precios y cobra las comisiones: fees_collector y losses_collector
- *   = "application". Por eso los cobros de la tienda son "destination charges": el cliente le paga a
- *   Mu9, Stripe le transfiere el dinero a la marca y Mu9 se queda su comisión (application fee).
- * - La configuración "recipient" (con stripe_transfers) deja que la marca reciba esas transferencias.
+ * - Configuración elegida en el Dashboard de MU9-APP (Connect → Configuración de la plataforma):
+ *   cargos DIRECTOS, Stripe responsable de las pérdidas (losses_collector = "stripe") y Stripe cobra sus
+ *   tarifas a la marca (fees_collector = "stripe"). El cliente le paga a la cuenta de la marca; los
+ *   reembolsos y contracargos salen de la marca y Stripe cubre lo que no se recupere. Mu9 se queda su
+ *   comisión como application fee en cada cobro, sin riesgo de saldos negativos.
+ * - La configuración "merchant" (con card_payments) deja que la marca acepte pagos con tarjeta.
  * - La configuración "customer" deja que la misma cuenta pague su suscripción mensual a Mu9
  *   (customer_account = acct_...), sin crear un "Customer" aparte.
  * - Mu9 guarda solo el acct_... de cada marca (Organization.stripeAccountId). El estado del onboarding
@@ -31,14 +33,14 @@ export async function ensureBrandAccount(brand: Brand, contactEmail: string): Pr
     dashboard: "express", // la marca ve sus pagos en el Dashboard Express de Stripe
     defaults: {
       responsibilities: {
-        fees_collector: "application", // Mu9 cobra comisiones y paga las tarifas de Stripe
-        losses_collector: "application", // Mu9 responde por saldos negativos (contracargos, reembolsos)
+        fees_collector: "stripe", // Stripe le cobra sus tarifas a la marca; Mu9 recibe su comisión completa
+        losses_collector: "stripe", // Stripe responde por saldos negativos (no Mu9)
       },
     },
     configuration: {
       customer: {}, // para cobrarle su suscripción a Mu9 con customer_account
-      recipient: {
-        capabilities: { stripe_balance: { stripe_transfers: { requested: true } } }, // recibir el dinero de sus ventas
+      merchant: {
+        capabilities: { card_payments: { requested: true } }, // aceptar pagos con tarjeta en la tienda (cargos directos)
       },
     },
     metadata: { mu9BrandId: brand.id },
@@ -66,7 +68,7 @@ export async function onboardingLink(accountId: string, refreshUrl: string, retu
 }
 
 export type OnboardingStatus = {
-  /** Ya puede recibir dinero de sus ventas (stripe_transfers activo). */
+  /** Ya puede cobrar sus ventas con tarjeta (card_payments activo). */
   readyToReceivePayments: boolean;
   /** Ya entregó todo lo que Stripe pide por ahora. */
   onboardingComplete: boolean;
@@ -76,8 +78,8 @@ export type OnboardingStatus = {
 
 /** Estado del onboarding, leído directo de Stripe (no de la base). */
 export async function onboardingStatus(accountId: string): Promise<OnboardingStatus> {
-  const account = await stripeClient().v2.core.accounts.retrieve(accountId, { include: ["configuration.recipient", "requirements"] });
-  const readyToReceivePayments = account.configuration?.recipient?.capabilities?.stripe_balance?.stripe_transfers?.status === "active";
+  const account = await stripeClient().v2.core.accounts.retrieve(accountId, { include: ["configuration.merchant", "requirements"] });
+  const readyToReceivePayments = account.configuration?.merchant?.capabilities?.card_payments?.status === "active";
   const requirementsStatus = account.requirements?.summary?.minimum_deadline?.status ?? null;
   const onboardingComplete = requirementsStatus !== "currently_due" && requirementsStatus !== "past_due";
   return { readyToReceivePayments, onboardingComplete, requirementsStatus };

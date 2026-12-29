@@ -109,6 +109,7 @@ model User {
   totpEnabledAt  DateTime?
   recoveryCodes  String?   // JSON con el hash SHA-256 de cada código de respaldo que no se ha usado
   sessions       Session[]
+  passwordResets PasswordReset[]
   @@index([organizationId])
 }
 
@@ -590,4 +591,17 @@ model ShippingLabel {
   @@index([brandId, createdAt])
   @@index([trialId])
   @@index([trackingNumber])
+}
+
+/** Enlace de un solo uso para poner una contraseña nueva (por correo o creado por el dueño en /admin). */
+model PasswordReset {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique // SHA-256 del token; el token solo viaja en el enlace
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdBy String    // "email" o el correo del dueño que lo creó
+  createdAt DateTime  @default(now())
+  @@index([userId])
 }
