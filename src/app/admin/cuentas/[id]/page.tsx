@@ -8,6 +8,7 @@ import { CONTACT_STATUS } from "@/lib/contacts";
 import { mxn } from "@/lib/commission";
 import { Avatar } from "@/components/ui";
 import { td, th } from "../../ui";
+import { ResetLinkButton } from "./reset-button";
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -139,7 +140,7 @@ export default async function Account({ params }: { params: Promise<{ id: string
       <section className="card space-y-3">
         <h2 className="text-lg font-bold">Usuarios</h2>
         <table className="w-full text-left text-sm">
-          <thead className="text-muted"><tr><th className={th}>Nombre</th><th className={th}>Correo</th><th className={th}>Rol</th><th className={th}>Alta</th><th className={th}>Última entrada</th></tr></thead>
+          <thead className="text-muted"><tr><th className={th}>Nombre</th><th className={th}>Correo</th><th className={th}>Rol</th><th className={th}>Alta</th><th className={th}>Última entrada</th><th className={th}>Contraseña</th></tr></thead>
           <tbody>
             {org.users.map((u) => (
               <tr key={u.id} className="border-t border-line">
@@ -148,6 +149,7 @@ export default async function Account({ params }: { params: Promise<{ id: string
                 <td className={td}>{u.role}</td>
                 <td className={td}>{fmtDate(u.createdAt)}</td>
                 <td className={td}>{fmtDateTime(lastLogin[u.id]) || <span className="text-muted">—</span>}</td>
+                <td className={td}><ResetLinkButton userId={u.id} /></td>
               </tr>
             ))}
           </tbody>
