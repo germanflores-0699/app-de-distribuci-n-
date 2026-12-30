@@ -27,8 +27,8 @@ export function Manifiesto({ categorias }: { categorias: number }) {
   const it = (t: string) => t.split(" ").map((w) => <em key={w}>{w}</em>);
   const w = (t: string): ReactNode[] => t.split(" ");
   const partes: ReactNode[] = [
-    ...w("Tu marca nace en un"), ...it("taller."), foto("/inicio/taller.jpg"),
-    ...w("Mu9 encuentra los negocios donde encaja, lleva tu prueba hasta el"), ...it("mostrador"), foto("/inicio/tienda.jpg"),
+    ...w("Tu marca nace en un"), ...it("taller."), foto("/inicio/caja-artesanal.jpg"),
+    ...w("Mu9 encuentra los negocios donde encaja, lleva tu prueba hasta el"), ...it("mostrador"), foto("/inicio/tienda-artesanal.jpg"),
     ...w("y te dice"), ...it("quién vuelve a pedir.").map((e, i) => <span key={i} className="text-brand-700">{e}</span>),
   ];
   const datos = [
@@ -73,14 +73,14 @@ export function DelTaller() {
     <Escena className="relative h-[280vh] bg-night text-white">
       <div className="mu9-fijo sticky top-0 h-svh overflow-hidden">
         <div className="mu9-crece absolute inset-0">
-          <Image src="/inicio/taller.jpg" alt="Frascos y una caja de cartón lista para enviarse en la mesa de un taller" fill sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" className="object-cover object-[45%_50%]" />
-          <div className="mu9-aparece absolute inset-0 bg-[linear-gradient(180deg,rgb(8_9_11/0.35),rgb(8_9_11/0.82)_85%)] md:bg-[linear-gradient(90deg,rgb(8_9_11/0.9),rgb(8_9_11/0.45)_50%,transparent_75%)]" />
+          <Image src="/inicio/caja-artesanal.jpg" alt="Caja de cartón con salsas, miel, jugos y jabón artesanales sobre la mesa del taller" fill sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" className="object-cover object-[70%_50%]" />
+          <div className="mu9-aparece absolute inset-0 bg-[linear-gradient(180deg,transparent_25%,rgb(1_30_84/0.92)_62%)] lg:bg-[linear-gradient(90deg,rgb(1_36_100/0.94),rgb(1_36_100/0.82)_28%,transparent_58%)]" />
         </div>
         <div className="mu9-abre display pointer-events-none absolute inset-0 flex flex-col items-center justify-between py-[17svh] text-[clamp(3.25rem,7vw,8rem)] leading-none md:flex-row md:px-12 md:py-0" aria-hidden>
           <span>Del taller</span><em>a la tienda</em>
         </div>
-        <div className="mu9-aparece absolute inset-x-0 bottom-[96px] space-y-6 px-5 md:inset-y-0 md:bottom-0 md:flex md:max-w-[46rem] md:flex-col md:justify-center md:px-12">
-          <h2 className="display text-[clamp(2.75rem,5.6vw,5.75rem)] leading-[1]">Tienes una marca. <em className="text-[#FFC25C]">Haz que la prueben.</em></h2>
+        <div className="mu9-aparece absolute inset-x-0 bottom-[96px] space-y-6 px-5 lg:inset-y-0 lg:bottom-0 lg:flex lg:max-w-[40vw] lg:flex-col lg:justify-center lg:px-12">
+          <h2 className="display text-[clamp(2.6rem,3.8vw,4.6rem)] leading-[1]">Tienes una marca. <em className="text-[#FFC25C]">Haz que la prueben.</em></h2>
           <Ficha filas={[["Dónde", "Negocios que van con tu producto"], ["Prueba", "Tú eliges piezas y estados"], ["Resultado", "Ves qué se vende y quién repite"]]} />
           <Link href="/registro/marcas" className="btn w-fit">Registra tu marca <Icon name="arrow" className="h-4 w-4" /></Link>
         </div>
@@ -150,9 +150,9 @@ export function TresPasos() {
           {PASOS.map((p, i) => (
             <li key={p.t} className="flex flex-col justify-center gap-6 md:min-h-svh md:py-16">
               <div className="relative aspect-[16/10] overflow-hidden rounded-3xl bg-night">
-                {i === 0 && <Image src="/inicio/taller.jpg" alt="" fill sizes="(min-width: 768px) 55vw, 100vw" className="object-cover" />}
+                {i === 0 && <Image src="/inicio/productos.jpg" alt="" fill sizes="(min-width: 768px) 55vw, 100vw" className="object-cover" />}
                 {i === 1 && <MapaMexico className="absolute inset-0 h-full w-full p-[7%]" />}
-                {i === 2 && <Image src="/inicio/tienda.jpg" alt="" fill sizes="(min-width: 768px) 80vw, 160vw" className="origin-[52%_48%] scale-[1.45] object-cover" />}
+                {i === 2 && <Image src="/inicio/tienda-artesanal.jpg" alt="" fill sizes="(min-width: 768px) 80vw, 160vw" className="origin-[47%_45%] scale-[1.45] object-cover" />}
               </div>
               <h3 className="display text-[clamp(2.25rem,4vw,4rem)] leading-[1.02]"><span className="md:hidden">{i + 1}. </span>{p.t} <em>{p.e}</em></h3>
               <p className="max-w-md text-night/70 md:text-lg">{p.d}</p>
@@ -170,8 +170,8 @@ export function EnTuTienda() {
     <Escena className="relative h-[230vh] bg-night text-white">
       <div className="mu9-fijo sticky top-0 h-svh overflow-hidden">
         <div className="mu9-circulo absolute inset-0">
-          <Image src="/inicio/tienda.jpg" alt="Tienda de barrio con la puerta abierta y una caja sobre el mostrador" fill sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" className="object-cover object-[52%_50%]" />
-          <div className="mu9-aparece absolute inset-0 bg-[linear-gradient(180deg,rgb(8_9_11/0.25),rgb(8_9_11/0.88)_92%)]" />
+          <Image src="/inicio/tienda-artesanal.jpg" alt="Tienda de barrio de colores con la puerta abierta y productos artesanales en el mostrador" fill sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" className="object-cover object-[47%_50%]" />
+          <div className="mu9-aparece absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgb(8_9_11/0.86)_88%)]" />
         </div>
         <div className="mu9-aparece absolute inset-x-0 bottom-[96px] grid items-end gap-6 px-5 md:bottom-14 md:grid-cols-[1.4fr_1fr] md:px-12">
           <h2 className="display text-[clamp(2.75rem,7vw,7rem)] leading-[0.98]">Tienes un negocio. <em className="text-[#FFC25C]">Prueba antes de comprar.</em></h2>
