@@ -39,8 +39,8 @@ function who(d: DraftInput): string {
 }
 
 function offerLine(d: DraftInput): string {
-  if (d.offer) return `Nos gustaría mandarles una prueba sin compromiso (${d.offer}) para ver cómo se mueve con sus clientes.`;
-  return "Nos gustaría mandarles una prueba sin compromiso para ver cómo se mueve con sus clientes.";
+  if (d.offer) return `Nos gustaría mandarles una prueba sin compromiso (${d.offer}) para ver cómo se mueve con sus clientes. El envío va por su cuenta.`;
+  return "Nos gustaría mandarles una prueba sin compromiso para ver cómo se mueve con sus clientes. El envío va por su cuenta.";
 }
 
 /** WhatsApp: corto y directo. */
@@ -64,7 +64,7 @@ export function draftDM(d: DraftInput): string {
 
 /** Correo: con asunto, un poco más formal. */
 export function draftEmail(d: DraftInput): { subject: string; body: string } {
-  const subject = `Prueba sin costo de ${d.product ?? d.brand} para ${d.place}`;
+  const subject = `Producto de prueba de ${d.product ?? d.brand} para ${d.place}`;
   const body = [
     `Hola, equipo de ${d.place}:`,
     `Mi nombre es ${who(d)}. Encontramos su negocio${d.city ? ` en ${d.city}` : ""} y creemos que ${what(d)} encaja muy bien con lo que ofrecen.`,

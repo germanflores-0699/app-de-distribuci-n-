@@ -13,8 +13,8 @@ export function defaultLinkTitle(brand: Brand): string {
 /** Descripción por omisión (la línea gris debajo del título en WhatsApp). */
 export function defaultLinkDescription(brand: Brand, offer: string): string {
   return offer
-    ? `Te mandamos ${offer} para que veas cómo se vende en tu negocio. Regístrate en un minuto.`
-    : `Recibe una prueba de ${brand.name} sin costo para tu negocio. Regístrate en un minuto.`;
+    ? `Te mandamos ${offer} para que veas cómo se vende en tu negocio. El envío va por tu cuenta. Regístrate en un minuto.`
+    : `Recibe una prueba de ${brand.name} para tu negocio. El envío va por tu cuenta. Regístrate en un minuto.`;
 }
 
 /** Lo que se ve al compartir el link: lo que escribió la marca o, si lo dejó vacío, lo de Mu9. */

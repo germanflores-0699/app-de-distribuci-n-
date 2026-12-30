@@ -141,7 +141,7 @@ export const AUDIT_ACTIONS: Record<string, string> = {
 };
 export const AUDIT_TABLES: Record<string, string> = {
   Organization: "Cuenta", User: "Usuario", Product: "Producto", TrialOffer: "Oferta de prueba", TrialRequest: "Solicitud de prueba",
-  Reorder: "Recompra", ShipmentEvent: "Envío", ContactRequest: "Contacto", EmailAccount: "Correo de la marca",
+  Reorder: "Recompra", ShipmentEvent: "Envío", ShippingLabel: "Guía de paquetería", ContactRequest: "Contacto", EmailAccount: "Correo de la marca",
   ShareCard: "Link de la marca", BusinessFile: "Archivo del comercio", InviteLink: "Link de registro", Export: "Exportación", Session: "Sesión",
 };
 

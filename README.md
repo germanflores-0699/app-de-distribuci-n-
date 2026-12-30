@@ -53,6 +53,22 @@ npm run dev          # http://localhost:3000
 | `STRIPE_WEBHOOK_SECRET` | Avisos de Stripe en `/api/stripe/webhook` (pagó, falló el pago, canceló) | La suscripción se activa al volver de Stripe, pero no se entera de cobros fallidos ni cancelaciones |
 | `STRIPE_CONNECT_WEBHOOK_SECRET` | Avisos "thin" de las cuentas conectadas en `/api/stripe/webhook-cuentas` | El panel igual lee el estado en vivo de Stripe |
 | `STRIPE_SUBSCRIPTION_PRICE_ID` | Precio mensual creado en Stripe para la suscripción | Se arma el precio con `MU9_SUBSCRIPTION_MXN` |
+| `ENVIA_TOKEN` | Cotizar, comprar y rastrear guías con Envia.com | El botón no aparece; la marca pone su guía a mano |
+| `ENVIA_MODE` | `live` = guías reales. Otro valor = ambiente de prueba, solo visible para `MU9_ADMIN_EMAILS` | Prueba |
+| `ENVIA_WEBHOOK_SECRET` | Avisos de rastreo en `/api/envia/webhook` | El rastreo se actualiza al abrirlo, cada 30 minutos |
+| `MU9_SHIPPING_FEE_MXN` | Pesos que se suman a cada envío que paga el comercio, para cubrir la tarifa de Stripe | 0 |
+
+### Guías de paquetería (Envia.com)
+
+El envío de la prueba lo paga el comercio. Panel → Solicitudes → **Enviar por paquetería**: la marca pone peso y medidas;
+el comercio abre `/envio/<código>` (desde su panel o el link que le manda la marca), compara DHL, Estafeta, FedEx y
+Paquetexpress y paga con tarjeta (Stripe Checkout en la cuenta de Mu9). Con el pago confirmado, Mu9 compra la guía con su
+saldo de Envia.com y la marca imprime el PDF. Si no se puede comprar o la marca la cancela, al comercio se le regresa su dinero.
+
+- Para guías reales hacen falta `ENVIA_TOKEN`, `ENVIA_MODE=live`, `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET`.
+- `activeTrialId` y `stripePaymentIntentId` únicos evitan comprar o cobrar dos veces. Si Envia no confirma una compra,
+  queda **Por revisar** en `/admin/guias`, donde también se ven las devoluciones pendientes.
+- Código: `src/lib/envia.ts` (API), `src/lib/shipping.ts` (reglas), `src/lib/shipping-labels.ts` (pago, compra y rastreo).
 
 ### Stripe Connect: tienda y cuentas de las marcas
 

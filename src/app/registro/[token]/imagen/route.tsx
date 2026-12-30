@@ -65,6 +65,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
             ) : (
               <div style={{ display: "flex", fontSize: 26, color: "rgba(255,255,255,0.8)" }}>en tu negocio</div>
             )}
+            <div style={{ display: "flex", fontSize: 22, color: "rgba(255,255,255,0.8)", lineHeight: 1.2 }}>El envío va por tu cuenta</div>
           </div>
         </div>
       ),
@@ -96,6 +97,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
               Gratis: {offer}
             </div>
           )}
+          {brand && <div style={{ display: "flex", marginTop: 18, fontSize: 26, color: "rgba(255,255,255,0.8)" }}>El envío va por tu cuenta</div>}
         </div>
       ),
       size,

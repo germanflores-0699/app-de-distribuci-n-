@@ -4,7 +4,7 @@ import { linkPreview } from "@/lib/link-preview";
 import { linkImageVersion } from "@/lib/link-version";
 
 // Cambia cuando cambia el diseño de la imagen, para que WhatsApp no muestre la anterior.
-const IMAGE_DESIGN = "d2";
+const IMAGE_DESIGN = "d3";
 
 /** Todo lo que hace falta para el título, la descripción y la imagen del link de registro. */
 export async function loadLinkData(token: string) {

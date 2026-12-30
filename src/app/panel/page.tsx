@@ -32,7 +32,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
       }),
       db.trialRequest.findMany({
         where: { shopId: org.id },
-        include: { brand: { include: { shareCard: { select: { notifyWhatsApp: true, notifyInstagram: true } } } }, reorders: { orderBy: { createdAt: "desc" } }, events: true },
+        include: { brand: { include: { shareCard: { select: { notifyWhatsApp: true, notifyInstagram: true } } } }, reorders: { orderBy: { createdAt: "desc" } }, events: true, labels: { where: { activeTrialId: { not: null }, status: "AWAITING" }, select: { id: true } } },
         orderBy: { createdAt: "desc" },
       }),
       org.placeId
@@ -115,8 +115,10 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
                 {["APPROVED", "SHIPPED"].includes(t.status) && (
                   <div className="space-y-3">
                     <TrackingSteps stage={currentStage(t.status, t.events)} />
+                    {t.status === "APPROVED" && t.labels.length > 0 && <p className="text-sm text-muted">Tu prueba está lista. Elige la paquetería y paga tu envío para que salga.</p>}
                     <div className="flex flex-wrap gap-2">
-                      <Link href={`/rastreo/${t.trackingCode}`} className="btn btn-sm">Rastrear mi envío</Link>
+                      {t.status === "APPROVED" && t.labels.length > 0 && <Link href={`/envio/${t.trackingCode}`} className="btn btn-sm">Pagar mi envío</Link>}
+                      <Link href={`/rastreo/${t.trackingCode}`} className={t.status === "APPROVED" && t.labels.length > 0 ? "btn-secondary btn-sm" : "btn btn-sm"}>Rastrear mi envío</Link>
                       {t.status === "SHIPPED" && (
                         <form action={confirmReceived}>
                           <input type="hidden" name="id" value={t.id} />

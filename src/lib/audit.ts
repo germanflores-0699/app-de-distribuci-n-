@@ -9,7 +9,7 @@ import type { PrismaClient } from "@prisma/client";
 /** Tablas que se auditan. El directorio (Place) se queda fuera: son miles de altas del INEGI. */
 export const AUDITED_MODELS = new Set([
   "Organization", "User", "Product", "TrialOffer", "TrialRequest", "Reorder", "ShipmentEvent",
-  "ContactRequest", "EmailAccount", "ShareCard", "BusinessFile", "InviteLink", "Customer",
+  "ContactRequest", "EmailAccount", "ShareCard", "BusinessFile", "InviteLink", "Customer", "ShippingLabel",
 ]);
 
 export const WRITE_OPS = new Set(["create", "update", "upsert", "delete", "createMany", "updateMany", "deleteMany"]);

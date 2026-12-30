@@ -9,6 +9,7 @@ import { splitList } from "@/lib/text";
 import { OPEN_STATUSES, TRIAL_STATUS, coverageLabel, offerSummary } from "@/lib/trials";
 import { loadLinkData } from "@/lib/link-data";
 import { askOf, missingDocs } from "@/lib/business-docs";
+import { labelsAvailable } from "@/lib/shipping-labels";
 import { RegisterForm } from "./register-form";
 import { RequestTrialForm } from "./request-trial-form";
 
@@ -66,6 +67,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ token
             <p className="text-sm text-muted">Regístrate para conocer y pedir sus productos.</p>
           )}
           <p className="text-xs text-muted">{brand.name} desde {brand.city}, {brand.state}. Envía a: {coverageLabel(brand)}.</p>
+          <p className="text-sm text-muted">El envío lo paga tu negocio{labelsAvailable(false) && `: cuando ${brand.name} tenga lista tu prueba, eliges la paquetería y pagas en línea`}.</p>
         </div>
       )}
     </div>
