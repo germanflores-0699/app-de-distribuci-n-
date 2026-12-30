@@ -7,14 +7,14 @@ type Card = { title: string; description: string; imageType?: string | null; upd
 
 /** Título por omisión del link de registro de una marca. */
 export function defaultLinkTitle(brand: Brand): string {
-  return `Regístrate en ${brand.name} y prueba nuestro producto`;
+  return `Únete a ${brand.name} y pruébalo gratis en tu negocio 🚀`;
 }
 
 /** Descripción por omisión (la línea gris debajo del título en WhatsApp). */
 export function defaultLinkDescription(brand: Brand, offer: string): string {
   return offer
-    ? `Pide tu prueba sin costo para tu negocio: ${offer}.`
-    : `Pide una prueba de ${brand.name} para tu negocio. Registro en un minuto.`;
+    ? `Te mandamos ${offer} para que veas cómo se vende en tu negocio. Regístrate en un minuto.`
+    : `Recibe una prueba de ${brand.name} sin costo para tu negocio. Regístrate en un minuto.`;
 }
 
 /** Lo que se ve al compartir el link: lo que escribió la marca o, si lo dejó vacío, lo de Mu9. */

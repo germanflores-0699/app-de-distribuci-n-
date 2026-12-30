@@ -47,7 +47,7 @@ export function LinkForm(props: {
   const [removeImage, setRemoveImage] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
 
-  const defaultTitle = `Regístrate en ${name.trim() || props.brandName} y prueba nuestro producto`;
+  const defaultTitle = `Únete a ${name.trim() || props.brandName} y pruébalo gratis en tu negocio 🚀`;
   const shownTitle = title.trim() || defaultTitle;
   const shownDescription = description.trim() || props.defaultDescription;
   const customImage = newImage ? newImage.url : props.hasCustomImage && !removeImage ? props.generatedImageUrl : null;
