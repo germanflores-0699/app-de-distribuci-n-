@@ -12,7 +12,7 @@ const CACHE = "public, max-age=31536000, immutable"; // la URL lleva ?v= y cambi
 /**
  * Imagen que sale al pegar el link de registro en WhatsApp, Facebook, etc.
  * Si la marca subió su propia imagen, se manda tal cual. Si no, se arma una con su título,
- * su oferta, la foto de su producto (si es JPG o PNG) y el logo de Mu9.
+ * su oferta, la foto de su producto y el logo de Mu9.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -29,55 +29,90 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
 
   const offer = brand ? data!.offer : "";
   const img = data?.productId ? await db.productImage.findUnique({ where: { productId: data.productId } }) : null;
-  const photo = img && (img.type === "image/jpeg" || img.type === "image/png")
-    ? `data:${img.type};base64,${Buffer.from(img.data).toString("base64")}`
-    : null;
+  const photo = img ? await squarePhoto(Buffer.from(img.data)) : null;
   const logoSrc = `data:image/svg+xml;base64,${Buffer.from(LOGO_SVG).toString("base64")}`;
 
-  let title: string;
-  let subtitle: string | null;
-  if (brand && data?.preview?.customTitle) {
-    title = data.preview.title;
-    subtitle = null;
-  } else if (brand) {
-    title = `Regístrate en ${brand.name}`;
-    subtitle = "y prueba nuestro producto en tu negocio";
-  } else {
-    title = data?.invite.kind === "BRAND" ? "Registra tu marca en Mu9" : "Regístrate en Mu9";
-    subtitle = "Lleva tu producto a negocios de todo México";
-  }
-  const titleSize = title.length > 60 ? 50 : title.length > 36 ? 62 : 76;
-
-  const res = new ImageResponse(
-    (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#15161A", color: "white", fontFamily: "sans-serif" }}>
-        <div style={{ position: "absolute", top: -200, right: -120, width: 620, height: 620, borderRadius: 620, background: "#024FC0", opacity: 0.55, display: "flex" }} />
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72 }}>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: titleSize, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>{title}</div>
-            {subtitle && <div style={{ fontSize: 40, marginTop: 18, color: "rgba(255,255,255,0.8)" }}>{subtitle}</div>}
-            {offer && (
-              <div style={{ display: "flex", marginTop: 36, fontSize: 30, fontWeight: 700, background: "rgba(255,255,255,0.12)", borderRadius: 24, padding: "16px 26px", alignSelf: "flex-start" }}>
-                Prueba sin costo: {offer}
+  let res: ImageResponse;
+  if (brand && photo) {
+    // Con foto del producto: la foto al centro (WhatsApp recorta la vista chica a un cuadro
+    // del centro, así siempre se ve el producto), la marca a la izquierda y la oferta a la derecha.
+    const custom = data?.preview?.customTitle ? data.preview.title : null;
+    const nameSize = brand.name.length > 12 ? 54 : brand.name.length > 7 ? 72 : 96;
+    res = new ImageResponse(
+      (
+        <div style={{ width: "100%", height: "100%", display: "flex", background: "linear-gradient(135deg, #0B1E45 0%, #15161A 55%, #024FC0 100%)", color: "white", fontFamily: "sans-serif" }}>
+          <div style={{ width: 300, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "56px 0 48px 48px" }}>
+            {custom ? (
+              <div style={{ fontSize: custom.length > 50 ? 34 : 42, fontWeight: 800, lineHeight: 1.1 }}>{custom}</div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                <div style={{ fontSize: 40, fontWeight: 700, color: "#FFB020" }}>Únete a</div>
+                <div style={{ fontSize: nameSize, fontWeight: 800, lineHeight: 1, letterSpacing: -2 }}>{brand.name}</div>
               </div>
             )}
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <img src={logoSrc} width={63} height={45} alt="" />
+              <div style={{ fontSize: 28, fontWeight: 800 }}>Mu9</div>
+            </div>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <img src={logoSrc} width={98} height={70} alt="" />
-            <div style={{ fontSize: 40, fontWeight: 800 }}>Mu9</div>
+          <div style={{ width: 600, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <img src={photo} width={560} height={560} alt="" style={{ borderRadius: 48, objectFit: "cover", boxShadow: "0 30px 80px rgba(0,0,0,0.5)" }} />
+          </div>
+          <div style={{ width: 300, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-start", padding: "0 44px 0 20px", gap: 18 }}>
+            <div style={{ display: "flex", fontSize: 40, fontWeight: 800, lineHeight: 1.05 }}>¡Pruébalo gratis!</div>
+            {offer ? (
+              <div style={{ display: "flex", fontSize: 26, fontWeight: 700, background: "#FFB020", color: "#15161A", borderRadius: 22, padding: "12px 18px", lineHeight: 1.2 }}>{offer}</div>
+            ) : (
+              <div style={{ display: "flex", fontSize: 26, color: "rgba(255,255,255,0.8)" }}>en tu negocio</div>
+            )}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", paddingRight: 72 }}>
-          {photo ? (
-            <img src={photo} width={380} height={380} alt="" style={{ objectFit: "cover", borderRadius: 40 }} />
-          ) : (
-            <img src={logoSrc} width={340} height={243} alt="" />
+      ),
+      size,
+    );
+  } else {
+    let title: string;
+    let subtitle: string | null;
+    if (brand && data?.preview?.customTitle) {
+      title = data.preview.title;
+      subtitle = null;
+    } else if (brand) {
+      title = `Únete a ${brand.name}`;
+      subtitle = "y pruébalo gratis en tu negocio";
+    } else {
+      title = data?.invite.kind === "BRAND" ? "Registra tu marca en Mu9" : "Regístrate en Mu9";
+      subtitle = "Lleva tu producto a negocios de todo México";
+    }
+    const titleSize = title.length > 60 ? 50 : title.length > 36 ? 62 : 80;
+    // Sin foto: todo centrado, para que la vista chica de WhatsApp (un cuadro del centro) se lea.
+    res = new ImageResponse(
+      (
+        <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", background: "linear-gradient(135deg, #0B1E45 0%, #15161A 55%, #024FC0 100%)", color: "white", fontFamily: "sans-serif", padding: "0 150px" }}>
+          <img src={logoSrc} width={140} height={100} alt="" />
+          <div style={{ display: "flex", fontSize: titleSize, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2, marginTop: 28 }}>{title}</div>
+          {subtitle && <div style={{ display: "flex", fontSize: 38, marginTop: 14, color: "rgba(255,255,255,0.85)" }}>{subtitle}</div>}
+          {offer && (
+            <div style={{ display: "flex", marginTop: 30, fontSize: 30, fontWeight: 700, background: "#FFB020", color: "#15161A", borderRadius: 24, padding: "14px 26px" }}>
+              Gratis: {offer}
+            </div>
           )}
         </div>
-      </div>
-    ),
-    size,
-  );
+      ),
+      size,
+    );
+  }
   res.headers.set("Cache-Control", CACHE);
   return res;
+}
+
+/** La foto del producto en cuadro y en PNG (la imagen del link no acepta WebP, que es como se guardan). */
+async function squarePhoto(data: Buffer): Promise<string | null> {
+  try {
+    const sharp = (await import("sharp")).default;
+    const png = await sharp(data).resize(560, 560, { fit: "cover" }).flatten({ background: "#ffffff" }).png().toBuffer();
+    return `data:image/png;base64,${png.toString("base64")}`;
+  } catch (e) {
+    console.error("No se pudo preparar la foto del producto para el link", e);
+    return null;
+  }
 }
