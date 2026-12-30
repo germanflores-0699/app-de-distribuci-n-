@@ -31,3 +31,27 @@ export function TabBar({ loggedIn }: { loggedIn: boolean }) {
     </nav>
   );
 }
+
+/** Secciones del encabezado en computadora; la actual queda resaltada. */
+export function NavLinks({ loggedIn }: { loggedIn: boolean }) {
+  const path = usePathname();
+  const links = [
+    { href: "/mercado", label: "Mercado" },
+    { href: "/descubre", label: "Descubre" },
+    { href: "/tienda", label: "Tienda" },
+    ...(loggedIn ? [{ href: "/panel", label: "Panel" }] : []),
+  ];
+  return (
+    <div className="hidden items-center gap-1 md:flex">
+      {links.map((l) => {
+        const on = path.startsWith(l.href);
+        return (
+          <Link key={l.href} href={l.href} aria-current={on ? "page" : undefined}
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${on ? "bg-surface text-ink" : "text-muted hover:text-ink"}`}>
+            {l.label}
+          </Link>
+        );
+      })}
+    </div>
+  );
+}

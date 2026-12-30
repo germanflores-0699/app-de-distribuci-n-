@@ -8,7 +8,7 @@ export function LoginForm({ next }: { next: string }) {
   const [error, action, pending] = useActionState(login, null);
   return (
     <form action={action} className="card mx-auto max-w-sm space-y-4">
-      <h1 className="text-2xl font-extrabold tracking-tight">Entrar</h1>
+      <h1 className="display text-4xl">Entrar</h1>
       <input type="hidden" name="next" value={next} />
       <div>
         <label className="label" htmlFor="email">Correo</label>
@@ -19,8 +19,8 @@ export function LoginForm({ next }: { next: string }) {
         <input className="input" id="password" name="password" type="password" required />
         <Link href="/recuperar" className="mt-2 inline-block text-sm text-muted hover:underline">¿Olvidaste tu contraseña?</Link>
       </div>
-      {error && <p className="text-sm text-red-700">{error}</p>}
-      <button className="btn w-full" disabled={pending}>Entrar</button>
+      {error && <p className="text-sm text-red-300">{error}</p>}
+      <button className="btn-brand w-full" disabled={pending}>Entrar</button>
     </form>
   );
 }

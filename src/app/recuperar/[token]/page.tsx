@@ -10,7 +10,7 @@ export default async function NewPasswordPage({ params }: { params: Promise<{ to
   if (!reset) {
     return (
       <div className="card mx-auto max-w-sm space-y-4">
-        <h1 className="text-2xl font-extrabold tracking-tight">Este enlace ya no sirve</h1>
+        <h1 className="display text-4xl">Este enlace ya no sirve</h1>
         <p className="text-muted">Ya se usó o venció. Pide uno nuevo.</p>
         <Link href="/recuperar" className="btn w-full">Pedir otro enlace</Link>
       </div>

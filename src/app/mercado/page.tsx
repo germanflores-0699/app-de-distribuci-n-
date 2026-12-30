@@ -1,7 +1,7 @@
 import { productImageUrl } from "@/lib/images";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { Avatar, CategoryArt, Icon, ProductVisual, categoryStyle } from "@/components/ui";
+import { Avatar, CategoryTile, Icon, ProductVisual } from "@/components/ui";
 
 export default async function Market({ searchParams }: { searchParams: Promise<{ categoria?: string }> }) {
   const { categoria } = await searchParams;
@@ -21,43 +21,33 @@ export default async function Market({ searchParams }: { searchParams: Promise<{
 
   return (
     <div className="space-y-10">
-      {/* Encabezado oscuro con categorías, mismo estilo que la portada */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-night text-white">
-        <div className="absolute -top-32 -right-24 h-96 w-96 rounded-full bg-brand-700/60 blur-3xl" />
-        <div className="absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-sky-accent/20 blur-3xl" />
-        <div className="relative space-y-7 p-6 md:p-10">
-          <div className="space-y-3">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/15">
-              <span className="h-2 w-2 rounded-full bg-sky-accent" /> {products.length} productos de {brands} marcas
-            </span>
-            <h1 className="text-4xl leading-[1.05] font-extrabold tracking-tight md:text-6xl">
-              {active ? active.name : <>El mercado de las <span className="text-sky-accent">marcas nuevas</span></>}
-            </h1>
-            <p className="max-w-xl text-white/70">Productos de todo México listos para llegar a tu café, gimnasio o tienda. Pide una prueba y decide si vuelves a pedir.</p>
-          </div>
-          <div className="no-scrollbar -mx-6 flex gap-3 overflow-x-auto px-6 pb-1 md:-mx-10 md:px-10">
-            <Link href="/mercado" className="group w-24 shrink-0 space-y-2 text-center">
-              <div className={`flex aspect-square items-center justify-center rounded-3xl transition group-hover:scale-[1.04] ${!categoria ? "bg-white text-night" : "bg-white/10 text-white ring-1 ring-white/15"}`}>
-                <Icon name="grid" className="h-8 w-8" />
+      <section className="space-y-7">
+        <div className="space-y-3">
+          <h1 className="display text-5xl leading-[1] md:text-7xl">{active ? active.name : "Mercado"}</h1>
+          <p className="max-w-xl text-muted">
+            Marcas nuevas de todo México. Pide una prueba y decide si vuelves a pedir.
+          </p>
+          {products.length > 0 && (
+            <p className="text-sm font-semibold">
+              {products.length} {products.length === 1 ? "producto" : "productos"} de {brands} {brands === 1 ? "marca" : "marcas"}
+            </p>
+          )}
+        </div>
+        <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 py-1 md:mx-0 md:grid md:grid-cols-10 md:overflow-visible md:px-0">
+          <Link href="/mercado" aria-current={!categoria ? "page" : undefined} className="group w-24 shrink-0 space-y-2 text-center md:w-auto">
+            <div className={`flex aspect-square items-center justify-center rounded-2xl transition ${!categoria ? "bg-brand-700 text-white ring-2 ring-white" : "bg-surface text-muted ring-1 ring-white/[0.07] group-hover:bg-line"}`}>
+              <Icon name="grid" className="h-8 w-8" />
+            </div>
+            <div className={`text-xs leading-tight font-semibold ${!categoria ? "text-ink" : "text-muted"}`}>Todo</div>
+          </Link>
+          {categories.map((c) => (
+            <Link key={c.id} href={`/mercado?categoria=${c.slug}`} aria-current={categoria === c.slug ? "page" : undefined} className="group w-24 shrink-0 space-y-2 text-center md:w-auto">
+              <CategoryTile slug={c.slug} active={categoria === c.slug} />
+              <div className={`text-xs leading-tight font-semibold ${categoria === c.slug ? "text-ink" : "text-muted"}`}>
+                {c.name}{c._count.products > 0 && ` (${c._count.products})`}
               </div>
-              <div className={`text-xs leading-tight font-semibold ${!categoria ? "text-white" : "text-white/60"}`}>Todo</div>
             </Link>
-            {categories.map((c) => {
-              const st = categoryStyle(c.slug);
-              const on = categoria === c.slug;
-              return (
-                <Link key={c.id} href={`/mercado?categoria=${c.slug}`} className="group w-24 shrink-0 space-y-2 text-center">
-                  <div className={`relative flex aspect-square items-center justify-center rounded-3xl bg-gradient-to-br ${st.bg} transition group-hover:scale-[1.04] ${on ? "ring-4 ring-sky-accent" : categoria ? "opacity-60" : ""}`}>
-                    <CategoryArt slug={c.slug} className="h-3/5 w-3/5" />
-                    {c._count.products > 0 && (
-                      <span className="absolute -top-1 -right-1 flex h-6 min-w-6 items-center justify-center rounded-full bg-brand-700 px-1.5 text-[11px] font-bold text-white ring-2 ring-ink">{c._count.products}</span>
-                    )}
-                  </div>
-                  <div className={`text-xs leading-tight font-semibold ${on || !categoria ? "text-white" : "text-white/60"}`}>{c.name}</div>
-                </Link>
-              );
-            })}
-          </div>
+          ))}
         </div>
       </section>
 
@@ -79,7 +69,7 @@ export default async function Market({ searchParams }: { searchParams: Promise<{
         </div>
       ) : (
         <section className="space-y-5">
-          <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">{active ? `Productos de ${active.name.toLowerCase()}` : "Lo más nuevo"}</h2>
+          <h2 className="display text-3xl md:text-4xl">{active ? `Productos de ${active.name.toLowerCase()}` : "Lo más nuevo"}</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {products.map((p) => (
               <div key={p.id} className="group overflow-hidden rounded-3xl bg-surface shadow-soft ring-1 ring-white/5 transition hover:-translate-y-1 hover:shadow-lift">

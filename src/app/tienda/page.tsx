@@ -49,17 +49,14 @@ export default async function Store({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <div className="space-y-10">
-      <section className="relative overflow-hidden rounded-[2rem] bg-night text-white">
-        <div className="absolute -top-32 -right-24 h-96 w-96 rounded-full bg-brand-700/60 blur-3xl" />
-        <div className="relative space-y-3 p-6 md:p-10">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/15">
-            <span className="h-2 w-2 rounded-full bg-sky-accent" /> {products.length} {products.length === 1 ? "producto" : "productos"} de {brands.length} {brands.length === 1 ? "marca" : "marcas"}
-          </span>
-          <h1 className="text-4xl leading-[1.05] font-extrabold tracking-tight md:text-6xl">
-            Tienda <span className="text-sky-accent">Mu9</span>
-          </h1>
-          <p className="max-w-xl text-white/70">Compra directo a marcas nuevas de México. Pagas seguro con tarjeta en Stripe.</p>
-        </div>
+      <section className="space-y-3">
+        <h1 className="display text-5xl leading-[1] md:text-7xl">Tienda</h1>
+        <p className="max-w-xl text-muted">Compra directo a marcas nuevas de México. Pagas seguro con tarjeta en Stripe.</p>
+        {products.length > 0 && (
+          <p className="text-sm font-semibold">
+            {products.length} {products.length === 1 ? "producto" : "productos"} de {brands.length} {brands.length === 1 ? "marca" : "marcas"}
+          </p>
+        )}
       </section>
 
       {error && ERRORS[error] && <p className="rounded-2xl bg-amber-400/10 p-3 text-sm text-amber-200 ring-1 ring-amber-400/20">{ERRORS[error]}</p>}
@@ -67,7 +64,7 @@ export default async function Store({ searchParams }: { searchParams: Promise<{ 
       {failed && <p className="card text-red-300">No pudimos cargar los productos. Intenta de nuevo en un momento.</p>}
 
       <section className="space-y-3">
-        <h2 className="text-2xl font-extrabold tracking-tight">Productos</h2>
+        <h2 className="display text-3xl md:text-4xl">Productos</h2>
         {on && !failed && products.length === 0 && <p className="card text-muted">Todavía no hay productos a la venta.</p>}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((p) => {
@@ -95,7 +92,7 @@ export default async function Store({ searchParams }: { searchParams: Promise<{ 
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-2xl font-extrabold tracking-tight">Marcas</h2>
+        <h2 className="display text-3xl md:text-4xl">Marcas</h2>
         {brands.length === 0 ? (
           <p className="card text-muted">Todavía no hay marcas con cobros activos.</p>
         ) : (

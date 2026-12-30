@@ -1,40 +1,39 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Bodoni_Moda, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { currentUser } from "@/lib/session";
 import { isAdmin } from "@/lib/admin";
 import { logout } from "./entrar/actions";
 import { Avatar, Logo } from "@/components/ui";
-import { TabBar } from "@/components/TabBar";
+import { HeaderShell } from "@/components/HeaderShell";
+import { NavLinks, TabBar } from "@/components/TabBar";
+import { SiteFooter } from "@/components/SiteFooter";
 import { VisitTracker } from "@/components/VisitTracker";
 import { TourButton, WelcomeTour } from "@/components/WelcomeTour";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+/** Letra de los títulos grandes. */
+const bodoni = Bodoni_Moda({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-bodoni", display: "swap" });
 
 export const metadata: Metadata = {
   // Para que las imágenes al compartir links lleven la dirección completa (WhatsApp la necesita).
   metadataBase: new URL(process.env.PUBLIC_SITE_URL ?? (process.env.VERCEL ? "https://mu9-mu.vercel.app" : "http://localhost:3000")),
-  title: "Mu9",
+  title: "Mu9: lleva tu producto a negocios de todo México",
   description: "Lleva tu producto a negocios de todo México y ve dónde se mueve.",
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#111317", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   return (
-    <html lang="es" className={jakarta.variable}>
+    <html lang="es" className={`${jakarta.variable} ${bodoni.variable}`}>
       <body>
-        <header className="sticky top-0 z-[1000] border-b border-line bg-canvas/90 backdrop-blur">
+        <HeaderShell>
           <nav className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
             <Link href="/"><Logo /></Link>
-            <div className="hidden items-center gap-1 md:flex">
-              <Link href="/mercado" className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink">Mercado</Link>
-              <Link href="/descubre" className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink">Descubre</Link>
-              <Link href="/tienda" className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink">Tienda</Link>
-              {user && <Link href="/panel" className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink">Panel</Link>}
-            </div>
+            <NavLinks loggedIn={Boolean(user)} />
             <div className="ml-auto flex items-center gap-2">
               <TourButton />
               {user ? (
@@ -56,8 +55,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               )}
             </div>
           </nav>
-        </header>
-        <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 md:pt-10 md:pb-16">{children}</main>
+        </HeaderShell>
+        <main className="mu9-main mx-auto max-w-6xl px-4 pt-6 pb-16 md:pt-10 md:pb-24">{children}</main>
+        <SiteFooter loggedIn={Boolean(user)} />
         <TabBar loggedIn={Boolean(user)} />
         <VisitTracker />
         <WelcomeTour kind={user ? (user.organization.kind === "SHOP" ? "SHOP" : "BRAND") : "VISITOR"} />
