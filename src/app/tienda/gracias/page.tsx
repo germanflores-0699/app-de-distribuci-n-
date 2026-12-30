@@ -5,14 +5,15 @@ import { mxn } from "@/lib/commission";
 export const dynamic = "force-dynamic";
 
 /** Stripe regresa aquí después de pagar (success_url con ?session_id=...). */
-export default async function Thanks({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
-  const { session_id } = await searchParams;
+export default async function Thanks({ searchParams }: { searchParams: Promise<{ session_id?: string; cuenta?: string }> }) {
+  const { session_id, cuenta } = await searchParams;
   let paid = false;
   let total: number | null = null;
   let item: string | null = null;
-  if (stripeEnabled() && session_id && /^cs_[A-Za-z0-9_]+$/.test(session_id)) {
+  if (stripeEnabled() && session_id && /^cs_[A-Za-z0-9_]+$/.test(session_id) && cuenta && /^acct_[A-Za-z0-9]+$/.test(cuenta)) {
+    // Cargo directo: la sesión vive en la cuenta de la marca.
     const session = await stripeClient()
-      .checkout.sessions.retrieve(session_id, { expand: ["line_items"] })
+      .checkout.sessions.retrieve(session_id, { expand: ["line_items"] }, { stripeAccount: cuenta })
       .catch(() => null);
     if (session?.mode === "payment") {
       paid = session.payment_status === "paid";

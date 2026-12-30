@@ -7,7 +7,7 @@ import { storeCheckoutUrl } from "@/lib/store";
 import { onboardingStatus } from "@/lib/connect";
 import { stripeClient } from "@/lib/stripe";
 
-/** El cliente toca "Comprar": se abre el Checkout de Stripe (destination charge con comisión de Mu9). */
+/** El cliente toca "Comprar": se abre el Checkout de Stripe (cargo directo en la cuenta de la marca, con comisión de Mu9). */
 export async function buyProduct(form: FormData) {
   if (!stripeEnabled()) redirect("/tienda?error=sin-stripe");
   const stripeProductId = String(form.get("stripeProductId") ?? "");
