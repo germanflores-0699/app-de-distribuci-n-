@@ -392,7 +392,7 @@ describe("link de registro diseñado por la marca", () => {
   it("usa lo de Mu9 cuando la marca deja todo vacío", () => {
     const p = linkPreview({ name: "LYTO" }, "1 pieza de regalo", null);
     expect(p.title).toBe(defaultLinkTitle({ name: "LYTO" }));
-    expect(p.description).toBe("Pide tu prueba para tu negocio: 1 pieza de regalo. El envío va por tu cuenta.");
+    expect(p.description).toBe("Te mandamos 1 pieza de regalo para que veas cómo se vende en tu negocio. El envío va por tu cuenta. Regístrate en un minuto.");
     expect(p.customTitle).toBe(false);
     expect(p.customImage).toBe(false);
   });
