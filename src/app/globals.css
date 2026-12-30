@@ -177,7 +177,7 @@ body {
 .mu9-abre > :first-child { transform: translateX(calc(var(--k) * -18vw)); }
 .mu9-abre > :last-child { transform: translateX(calc(var(--k) * 18vw)); }
 .mu9-aparece { opacity: clamp(0, (var(--p, 1) - 0.52) / 0.16, 1); }
-.mu9-circulo { --k: clamp(0, var(--p, 1) / 0.5, 1); clip-path: circle(calc(14vmin + var(--k) * var(--k) * 110vmax) at 52% 50%); }
+.mu9-circulo { --k: clamp(0, var(--p, 1) / 0.5, 1); clip-path: circle(calc(14vmin + var(--k) * var(--k) * 110vmax) at 47% 50%); }
 .mu9-circulo img { transform: scale(calc(1.2 - var(--k) * 0.2)); }
 @media (max-width: 767px) { .mu9-crece { clip-path: inset(calc((1 - var(--k)) * 32%) calc((1 - var(--k)) * 14%) round calc((1 - var(--k)) * 24px)); } }
 @media (min-width: 768px) { .mu9-riel { transform: translate3d(calc(var(--sobra, 0px) * var(--p, 0) * -1), 0, 0); } }
