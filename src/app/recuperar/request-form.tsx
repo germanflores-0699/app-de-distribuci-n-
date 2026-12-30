@@ -9,7 +9,7 @@ export function RequestForm() {
   if (state?.sent) {
     return (
       <div className="card mx-auto max-w-sm space-y-4">
-        <h1 className="text-2xl font-extrabold tracking-tight">Revisa tu correo</h1>
+        <h1 className="display text-4xl">Revisa tu correo</h1>
         <p className="text-muted">Si ese correo tiene cuenta en Mu9, te llegó un enlace para poner una contraseña nueva. Dura 1 hora. Revisa también la carpeta de spam.</p>
         <Link href="/entrar" className="btn-secondary w-full">Volver a entrar</Link>
       </div>
@@ -17,7 +17,7 @@ export function RequestForm() {
   }
   return (
     <form action={action} className="card mx-auto max-w-sm space-y-4">
-      <h1 className="text-2xl font-extrabold tracking-tight">¿Olvidaste tu contraseña?</h1>
+      <h1 className="display text-4xl">¿Olvidaste tu contraseña?</h1>
       <p className="text-muted">Escribe el correo con el que te registraste y te mandamos un enlace para poner una nueva.</p>
       <div>
         <label className="label" htmlFor="email">Correo</label>

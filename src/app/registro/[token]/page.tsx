@@ -47,7 +47,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ token
 
   const header = (
     <div className="space-y-3">
-      <h1 className="text-3xl font-extrabold tracking-tight">
+      <h1 className="display text-5xl leading-[1]">
         {invite.kind === "BRAND" ? "Registra tu marca" : brand ? `Prueba ${brand.name} en tu negocio` : "Registra tu comercio"}
       </h1>
       {brand && (

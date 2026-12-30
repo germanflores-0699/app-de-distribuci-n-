@@ -39,13 +39,14 @@ export function WelcomeTour({ kind }: { kind: Kind }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(null);
 
-  // Primera vez en la pantalla de la intro (o si la pidieron con el botón "?").
+  // Primera vez en la pantalla de la intro (o si la pidieron con el botón "?"). En la portada espera a
+  // que se abra el telón y llegue la camioneta.
   useEffect(() => {
     if (path !== tour.route) return;
     const asked = sessionStorage.getItem(START_FLAG) === "1";
     if (asked || !localStorage.getItem(seenKey(kind))) {
       sessionStorage.removeItem(START_FLAG);
-      const t = setTimeout(() => setMode({ kind: "slides", i: 0 }), asked ? 50 : 500);
+      const t = setTimeout(() => setMode({ kind: "slides", i: 0 }), asked ? 50 : path === "/" ? 3200 : 500);
       return () => clearTimeout(t);
     }
   }, [path, kind, tour.route]);

@@ -1,17 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Bodoni_Moda, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { currentUser } from "@/lib/session";
 import { isAdmin } from "@/lib/admin";
 import { logout } from "./entrar/actions";
 import { Avatar, Logo } from "@/components/ui";
+import { HeaderShell } from "@/components/HeaderShell";
 import { NavLinks, TabBar } from "@/components/TabBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { VisitTracker } from "@/components/VisitTracker";
 import { TourButton, WelcomeTour } from "@/components/WelcomeTour";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+/** Letra de los títulos grandes. */
+const bodoni = Bodoni_Moda({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-bodoni", display: "swap" });
 
 export const metadata: Metadata = {
   // Para que las imágenes al compartir links lleven la dirección completa (WhatsApp la necesita).
@@ -25,9 +28,9 @@ export const viewport: Viewport = { themeColor: "#111317", width: "device-width"
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   return (
-    <html lang="es" className={jakarta.variable}>
+    <html lang="es" className={`${jakarta.variable} ${bodoni.variable}`}>
       <body>
-        <header className="sticky top-0 z-[1000] border-b border-line bg-canvas/90 backdrop-blur">
+        <HeaderShell>
           <nav className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
             <Link href="/"><Logo /></Link>
             <NavLinks loggedIn={Boolean(user)} />
@@ -52,8 +55,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               )}
             </div>
           </nav>
-        </header>
-        <main className="mx-auto max-w-6xl px-4 pt-6 pb-16 md:pt-10 md:pb-24">{children}</main>
+        </HeaderShell>
+        <main className="mu9-main mx-auto max-w-6xl px-4 pt-6 pb-16 md:pt-10 md:pb-24">{children}</main>
         <SiteFooter loggedIn={Boolean(user)} />
         <TabBar loggedIn={Boolean(user)} />
         <VisitTracker />

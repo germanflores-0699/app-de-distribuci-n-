@@ -50,7 +50,7 @@ export default async function Store({ searchParams }: { searchParams: Promise<{ 
   return (
     <div className="space-y-10">
       <section className="space-y-3">
-        <h1 className="text-4xl leading-[1.05] font-extrabold tracking-tight md:text-5xl">Tienda</h1>
+        <h1 className="display text-5xl leading-[1] md:text-7xl">Tienda</h1>
         <p className="max-w-xl text-muted">Compra directo a marcas nuevas de México. Pagas seguro con tarjeta en Stripe.</p>
         {products.length > 0 && (
           <p className="text-sm font-semibold">
@@ -64,7 +64,7 @@ export default async function Store({ searchParams }: { searchParams: Promise<{ 
       {failed && <p className="card text-red-300">No pudimos cargar los productos. Intenta de nuevo en un momento.</p>}
 
       <section className="space-y-3">
-        <h2 className="text-2xl font-extrabold tracking-tight">Productos</h2>
+        <h2 className="display text-3xl md:text-4xl">Productos</h2>
         {on && !failed && products.length === 0 && <p className="card text-muted">Todavía no hay productos a la venta.</p>}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((p) => {
@@ -92,7 +92,7 @@ export default async function Store({ searchParams }: { searchParams: Promise<{ 
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-2xl font-extrabold tracking-tight">Marcas</h2>
+        <h2 className="display text-3xl md:text-4xl">Marcas</h2>
         {brands.length === 0 ? (
           <p className="card text-muted">Todavía no hay marcas con cobros activos.</p>
         ) : (

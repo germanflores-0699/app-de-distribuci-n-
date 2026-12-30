@@ -46,6 +46,11 @@ body {
 .btn-sm {
   @apply px-4 py-2 text-sm;
 }
+/* Títulos grandes de las páginas públicas */
+.display {
+  font-family: var(--font-bodoni), "Bodoni MT", Didot, serif;
+  font-weight: 450; letter-spacing: -0.03em; text-wrap: balance; font-optical-sizing: auto;
+}
 .input {
   @apply w-full rounded-2xl border-0 bg-canvas px-4 py-3 text-ink ring-1 ring-line transition outline-none placeholder:text-muted focus:bg-surface focus:ring-2 focus:ring-brand-500;
 }
@@ -142,62 +147,62 @@ body {
 .mu9-loading .mu9-road-dash { animation: mu9-road 0.35s linear infinite; }
 @keyframes mu9-road { from { background-position-x: 0; } to { background-position-x: -28px; } }
 
-/*
- * Portada: un solo viaje de 12 s. Recoge la caja en "Sube", pasa por "Encuentra" y la entrega en
- * "Vende". Todo comparte duración, así que las paradas siempre coinciden. cqw = ancho de la ruta.
- */
-.mu9-route { container-type: inline-size; --trip: 12s; }
-.mu9-route-truck { position: absolute; bottom: 0; left: 0; width: var(--truck); transform: translateX(calc(50cqw - 50%)); animation: mu9-trip var(--trip) infinite; }
-@keyframes mu9-trip {
-  0% { transform: translateX(-110%); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
-  13%, 25% { transform: translateX(calc(16.667cqw - 50%)); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
-  42%, 51% { transform: translateX(calc(50cqw - 50%)); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
-  68%, 82% { transform: translateX(calc(83.333cqw - 50%)); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6); }
-  95%, 100% { transform: translateX(105cqw); }
-}
-.mu9-route .mu9-wheel { animation: mu9-trip-wheel var(--trip) infinite; }
-@keyframes mu9-trip-wheel {
-  0% { transform: rotate(0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
-  13%, 25% { transform: rotate(var(--r1)); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
-  42%, 51% { transform: rotate(var(--r2)); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
-  68%, 82% { transform: rotate(var(--r3)); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6); }
-  95%, 100% { transform: rotate(var(--r4)); }
-}
-.mu9-route .mu9-body { animation: mu9-idle 0.45s ease-in-out infinite; }
-.mu9-route .mu9-box { animation: mu9-trip-box var(--trip) infinite; }
-@keyframes mu9-trip-box {
-  0%, 15% { transform: translateY(-64px); opacity: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
-  16% { opacity: 1; }
-  20% { transform: none; opacity: 1; }
-  21% { transform: translateY(-4px); }
-  22%, 71% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
-  76% { transform: translateY(-64px); opacity: 1; }
-  78%, 100% { transform: translateY(-72px); opacity: 0; }
-}
-/* La línea azul es lo ya recorrido. */
-.mu9-route-done { transform-origin: left; transform: scaleX(0.5); animation: mu9-trip-done var(--trip) infinite; }
-@keyframes mu9-trip-done {
-  0% { transform: scaleX(0); opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
-  13%, 25% { transform: scaleX(0.16667); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
-  42%, 51% { transform: scaleX(0.5); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
-  68%, 82% { transform: scaleX(0.83333); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6); }
-  95% { transform: scaleX(1); opacity: 1; }
-  100% { transform: scaleX(1); opacity: 0; }
-}
-/* Cada paso se enciende cuando la camioneta está en su parada. */
-.mu9-stop { opacity: 0; animation: mu9-stop-1 var(--trip) infinite; }
-.mu9-stop-2 { animation-name: mu9-stop-2; }
-.mu9-stop-3 { animation-name: mu9-stop-3; }
-@keyframes mu9-stop-1 { 0%, 9% { opacity: 0; } 13%, 26% { opacity: 1; } 32%, 100% { opacity: 0; } }
-@keyframes mu9-stop-2 { 0%, 37% { opacity: 0; } 41%, 52% { opacity: 1; } 58%, 100% { opacity: 0; } }
-@keyframes mu9-stop-3 { 0%, 63% { opacity: 0; } 67%, 84% { opacity: 1; } 90%, 100% { opacity: 0; } }
-.mu9-paused, .mu9-paused * { animation-play-state: paused !important; }
-
 /* Rutas del mapa de México */
 .mu9-map-route { stroke-dasharray: 1; stroke-dashoffset: 0; animation: mu9-draw 1.6s ease-out both; animation-delay: var(--d); }
 @keyframes mu9-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-/* Quien pide menos movimiento ve la camioneta quieta, con su caja, a media ruta. */
+/* Quien pide menos movimiento ve la camioneta quieta. */
 @media (prefers-reduced-motion: reduce) {
-  .mu9-drive-in, .mu9-brand *, .mu9-loading *, .mu9-route, .mu9-route *, .mu9-map-route { animation: none !important; }
+  .mu9-drive-in, .mu9-brand *, .mu9-loading *, .mu9-map-route { animation: none !important; }
+}
+
+/* ---------- Página de inicio: escenas que se mueven con el scroll (--p va de 0 a 1) ---------- */
+.mu9-main:has(.mu9-inicio) { max-width: none; padding: 0; }
+.mu9-inicio { overflow-x: clip; }
+/* Tramo de --p entre dos puntos, como 0 a 1. */
+.mu9-portada { --sale: clamp(0, (var(--p, 0) - 0.12) / 0.2, 1); --entra: clamp(0, (var(--p, 0) - 0.4) / 0.2, 1); }
+.mu9-portada-foto { transform: scale(calc(1.02 + var(--p, 0) * 0.16)); transform-origin: 60% 100%; }
+.mu9-frase-1 { opacity: calc(1 - var(--sale)); transform: translateY(calc(var(--sale) * -48px)); }
+.mu9-frase-2 { opacity: var(--entra); transform: translateY(calc((1 - var(--entra)) * 48px)); pointer-events: none; }
+/* La llanta pisa el asfalto: la carretera es el 26% de abajo de la foto, que siempre llena la pantalla. */
+.mu9-camioneta { --alto: max(100svh, 56.25vw); width: clamp(230px, min(28vw, 46svh), 520px); bottom: calc(var(--alto) * 0.125); filter: brightness(0.82) contrast(1.05); }
+.mu9-camioneta canvas { filter: drop-shadow(0 10px 7px rgb(0 0 0 / 0.75)); transform: translate3d(-100vw, 0, 0); }
+.mu9-tramo { transform-origin: left; transform: scaleX(var(--p, 0)); }
+
+.mu9-palabra { opacity: clamp(0.13, (var(--p, 1) - var(--i) * 0.86) / 0.1, 1); }
+
+.mu9-crece { --k: clamp(0, var(--p, 1) / 0.5, 1); clip-path: inset(calc((1 - var(--k)) * 28%) calc((1 - var(--k)) * 35%) round calc((1 - var(--k)) * 24px)); }
+.mu9-crece img { transform: scale(calc(1.25 - var(--k) * 0.25)); }
+.mu9-abre { --k: clamp(0, var(--p, 1) / 0.42, 1); opacity: calc(1 - var(--k)); }
+.mu9-abre > :first-child { transform: translateX(calc(var(--k) * -18vw)); }
+.mu9-abre > :last-child { transform: translateX(calc(var(--k) * 18vw)); }
+.mu9-aparece { opacity: clamp(0, (var(--p, 1) - 0.52) / 0.16, 1); }
+.mu9-circulo { --k: clamp(0, var(--p, 1) / 0.5, 1); clip-path: circle(calc(14vmin + var(--k) * var(--k) * 110vmax) at 52% 50%); }
+.mu9-circulo img { transform: scale(calc(1.2 - var(--k) * 0.2)); }
+@media (max-width: 767px) { .mu9-crece { clip-path: inset(calc((1 - var(--k)) * 32%) calc((1 - var(--k)) * 14%) round calc((1 - var(--k)) * 24px)); } }
+@media (min-width: 768px) { .mu9-riel { transform: translate3d(calc(var(--sobra, 0px) * var(--p, 0) * -1), 0, 0); } }
+
+.mu9-rueda { --k: var(--p, 0); transform: translateY(calc((clamp(0, (var(--k) - 0.2) / 0.12, 1) + clamp(0, (var(--k) - 0.7) / 0.12, 1)) * -1em)); }
+.mu9-avanza { transform: translateX(calc(var(--p, 0) * (100% - 78px))); }
+.mu9-avanza .mu9-wheel { transform: rotate(calc(var(--p, 0) * 1500deg)); }
+
+.mu9-franja { animation: mu9-franja 60s linear infinite; }
+@keyframes mu9-franja { to { transform: translateX(-50%); } }
+
+/* Telón de entrada */
+.mu9-telon { animation: mu9-fuera 0s linear 1.75s forwards; }
+.mu9-telon-hoja { animation: mu9-abre-arriba 0.7s cubic-bezier(0.76, 0, 0.24, 1) 1s forwards; }
+.mu9-telon-hoja + .mu9-telon-hoja { animation-name: mu9-abre-abajo; }
+.mu9-telon-logo { animation: mu9-cruza 1s cubic-bezier(0.6, 0, 0.3, 1) both; }
+.mu9-telon-linea { transform: scaleX(0); transform-origin: left; animation: mu9-linea 0.95s cubic-bezier(0.6, 0, 0.3, 1) both, mu9-apaga 0.3s linear 1s forwards; }
+@keyframes mu9-fuera { to { visibility: hidden; } }
+@keyframes mu9-abre-arriba { to { transform: translateY(-100%); } }
+@keyframes mu9-abre-abajo { to { transform: translateY(100%); } }
+@keyframes mu9-cruza { 0% { transform: translate(-30vw, -28px); opacity: 0; } 25%, 80% { opacity: 1; } 100% { transform: translate(30vw, -28px); opacity: 0; } }
+@keyframes mu9-linea { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes mu9-apaga { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mu9-telon { display: none; }
+  .mu9-franja { animation: none; }
 }

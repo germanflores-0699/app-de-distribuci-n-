@@ -23,7 +23,7 @@ export default async function Market({ searchParams }: { searchParams: Promise<{
     <div className="space-y-10">
       <section className="space-y-7">
         <div className="space-y-3">
-          <h1 className="text-4xl leading-[1.05] font-extrabold tracking-tight md:text-5xl">{active ? active.name : "Mercado"}</h1>
+          <h1 className="display text-5xl leading-[1] md:text-7xl">{active ? active.name : "Mercado"}</h1>
           <p className="max-w-xl text-muted">
             Marcas nuevas de todo México. Pide una prueba y decide si vuelves a pedir.
           </p>
@@ -69,7 +69,7 @@ export default async function Market({ searchParams }: { searchParams: Promise<{
         </div>
       ) : (
         <section className="space-y-5">
-          <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">{active ? `Productos de ${active.name.toLowerCase()}` : "Lo más nuevo"}</h2>
+          <h2 className="display text-3xl md:text-4xl">{active ? `Productos de ${active.name.toLowerCase()}` : "Lo más nuevo"}</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {products.map((p) => (
               <div key={p.id} className="group overflow-hidden rounded-3xl bg-surface shadow-soft ring-1 ring-white/5 transition hover:-translate-y-1 hover:shadow-lift">

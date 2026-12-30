@@ -7,7 +7,7 @@ export function NewPasswordForm({ token, email }: { token: string; email: string
   const [error, action, pending] = useActionState(resetPassword, null);
   return (
     <form action={action} className="card mx-auto max-w-sm space-y-4">
-      <h1 className="text-2xl font-extrabold tracking-tight">Pon tu contraseña nueva</h1>
+      <h1 className="display text-4xl">Pon tu contraseña nueva</h1>
       <p className="text-muted">Para la cuenta <strong className="text-ink">{email}</strong>.</p>
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="email" value={email} autoComplete="username" />
